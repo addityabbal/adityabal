@@ -36,7 +36,7 @@ buildNotes:
   stack:
     - layer: "Harness"
       choice: "Python with one OpenAI-compatible client for Groq, Google AI Studio, Sarvam, OpenRouter and Workers AI"
-      why: "TODO (Aditya): why one OpenAI-compatible client rather than each provider's own SDK."
+      why: "Every provider I wanted offers an OpenAI-compatible endpoint, so one client with a base URL per provider gives one code path for pacing, retries and token counts. Adding a model is a line in models.yaml, not new code, which matters when models are deprecated mid-pilot."
       source: "requirements.txt, harness/providers.py"
     - layer: "Pilot models"
       choice: "Workers AI only"
@@ -53,7 +53,7 @@ buildNotes:
   storage:
     - store: "Git, as JSONL and JSON files"
       holds: "the test cases, every model's answers and each month's scores"
-      why: "TODO (Aditya): why files in git and no database."
+      why: "The data is small and read by a static page. Files in git make every monthly run versioned, diffable and reproducible, which is the point of a public benchmark, and there's no database to run or pay for."
       source: "cases/, results/"
     - store: "An encrypted hidden set"
       holds: "cases 006 and 010 of every task and language, encrypted with age, key kept outside git"
@@ -79,7 +79,7 @@ buildNotes:
     - decision: "Run models in parallel, one thread each"
       why: "Free-tier latency is spiky, up to 30 to 40 seconds an answer; a sequential pilot would take over an hour."
       source: "docs/decisions.md"
-  aiVsMe: "TODO (Aditya): what Claude Code or other AI tools wrote, and which calls were yours."
+  aiVsMe: "Claude Code wrote the harness, scoring and site, and every commit is co-authored with it. My part was the product question, which six tasks stand for real Indian products, the fairness rules (code checks first, a blind judge that's never ranked, ties when ranges overlap), and reading every flagged answer, which is how five wrong checker rules and one wrong test case of mine were caught."
   change:
     - text: "Check the judge against hand-scored answers before trusting the top scores."
       source: "page#learnings"

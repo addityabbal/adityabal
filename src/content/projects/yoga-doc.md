@@ -36,7 +36,7 @@ buildNotes:
       source: "page#architecture, wrangler.jsonc"
     - layer: "Open-source version"
       choice: "A Vite app that calls Claude Haiku 4.5 straight from the browser with the visitor's own Anthropic key, deployed to GitHub Pages"
-      why: "TODO (Aditya): why a bring-your-own-key browser app for the open-source version."
+      why: "It's a static site on GitHub Pages, so there's no server to hide a key on. Each visitor's own key stays in their browser, keeps mine out of the repo, and keeps the bill with the person using it."
       source: "Yoga-Doc: src/main.js, .github/workflows/deploy.yml"
   storage:
     - store: "D1 (adityabal-demos)"
@@ -51,15 +51,15 @@ buildNotes:
       why: "The PDF RAG demo shares the same free 10,000 Workers AI neurons a day, so both were capped lower when it launched."
       source: "migrations/0002_rag.sql"
     - decision: "A body map and three poses per answer"
-      why: "TODO (Aditya): why a body map, why three poses, and what you tried and dropped."
-      source: "aditya"
-    - decision: "Beginner-only poses, a stop-if-sharp-pain line and a not-medical-advice note on every result"
-      why: "TODO (Aditya): the product reasoning behind these safety choices."
+      why: "People in pain know where it hurts, not what to call it, so a tap is faster and more accurate than typing, and fixed zones keep the prompt on the server. Three poses gives a choice without turning quick relief into a routine to plan."
       source: "page#approach"
-  aiVsMe: "TODO (Aditya): what Claude Code or other AI tools wrote, and which calls were yours."
+    - decision: "Beginner-only poses, a stop-if-sharp-pain line and a not-medical-advice note on every result"
+      why: "It touches health, and the model can't examine anyone. Limiting it to beginner poses with a stop rule trades advanced guidance for a worst case of a gentle stretch."
+      source: "page#approach"
+  aiVsMe: "Claude Code wrote the code, and every commit is co-authored with it. My part was the problem, the fixed-zone design that blocks prompt injection, the safety rules, and the guards that keep a public AI demo inside a free budget."
   change:
-    - text: "TODO (Aditya): what you'd do differently."
-      source: "aditya"
+    - text: "Measure whether it helps: a one-tap 'did this ease it?' after each answer, counted in the existing D1 log. I'd also have a yoga teacher review the poses per zone, and have the model pick from that reviewed set instead of writing poses freely."
+      source: "migrations/0001_demos.sql"
 ---
 
 ## Overview

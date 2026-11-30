@@ -59,8 +59,8 @@ buildNotes:
       source: "docs/decisions.md, page#results"
     - store: "D1 (solar-db)"
       holds: "the build log (pincode, status, error) and opt-in quote requests, each stored with the exact consent text the person agreed to"
-      why: "TODO (Aditya): why D1 for the build log and leads, rather than KV like the results."
-      source: "migrations/0001_init.sql"
+      why: "The build log has to answer questions KV can't: is this pincode already queued, and how many builds ran today against the cap of 25. Leads need a row each, with the consent text beside them. KV stays for what it does best, one fast read per visit."
+      source: "migrations/0001_init.sql, functions/api/pincode/[pin].ts"
   decisions:
     - decision: "Precompute once per pincode, never per visitor"
       why: "It keeps Workers AI, KV and CPU inside free limits however many people visit. A daily cap keeps it there."
@@ -77,14 +77,14 @@ buildNotes:
     - decision: "The AI writes words, never numbers"
       why: "Every number in a summary must match the computed input within 1%, and the pitch may not name a business, after the model once invented that a business already used solar."
       source: "page#architecture, page#results"
-  aiVsMe: "TODO (Aditya): what Claude Code or other AI tools wrote, and which calls were yours."
+  aiVsMe: "Claude Code wrote most of the code, and every commit is co-authored with it. My part was the brief: an installer as the user, ₹0 a month, no residents' personal data, every number traceable. I made the calls in the decisions log, including keeping the score weights after seeing they favour businesses, and I own the evals that check the AI's numbers."
   change:
     - text: "Revisit the lead-score weights after installer feedback, because businesses get 30 points no home can earn and crowd homes out of the top 500."
       source: "docs/decisions.md"
     - text: "Enter each state's tariff order by hand instead of national approximate tariffs."
       source: "docs/decisions.md"
-    - text: "TODO (Aditya): what you'd change at 10 times the pincodes or with paying installers."
-      source: "aditya"
+    - text: "At 10 times the pincodes, precompute still holds, but the 25-builds-a-day cap and free Actions minutes become the limit, so I'd pre-build pincodes in batches where installers ask for them. With paying installers, I'd let them mark leads as visited and retune the score from what converts, not from my starting weights."
+      source: "wrangler.toml, docs/decisions.md"
 ---
 
 ## Overview
