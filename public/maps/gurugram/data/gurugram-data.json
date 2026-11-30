@@ -1,0 +1,4073 @@
+{
+ "city": "Gurugram",
+ "generated": "2026-11-30",
+ "sources": {
+  "sy": {
+   "name": "Square Yards, Property Rates in Gurgaon (asking prices; micromarket price, 1-yr change, rent)",
+   "url": "https://www.squareyards.com/property-rates-in-gurgaon",
+   "date": "Sep 2026 data, page updated Nov 2026",
+   "accessed": "2026-11-30"
+  },
+  "syc": {
+   "name": "Square Yards, Central Gurgaon property rates (asking prices by locality)",
+   "url": "https://www.squareyards.com/property-rates/central-gurgaon",
+   "date": "Sep 2026 data, page updated Nov 2026",
+   "accessed": "2026-11-30"
+  },
+  "hc": {
+   "name": "Housing.com, Property Rates in Gurgaon, Haryana 2026 (listing averages, pages 1-4)",
+   "url": "https://housing.com/price-trends/property-rates-for-buy-in-gurgaon_haryana-P1od1w26jrfqap1jl",
+   "date": "2026 (no exact date on page)",
+   "accessed": "2026-11-30"
+  },
+  "gmda26": {
+   "name": "The Tribune: GMDA list of waterlogging-vulnerable spots",
+   "url": "https://www.tribuneindia.com/news/haryana/waterlogging-hotspots-down-from-90-to-7-in-gurugram-claims-gmda/",
+   "date": "25 Jul 2026",
+   "accessed": "2026-11-30"
+  },
+  "gmda26b": {
+   "name": "The Tribune: Narsinghpur fixed, hotspots drop from 7 to 6 (GMDA)",
+   "url": "https://www.tribuneindia.com/news/gurugram/narsinghpur-beats-decade-long-waterlogging-gurugram-hotspots-drop-from-7-to-6/",
+   "date": "28 Jul 2026",
+   "accessed": "2026-11-30"
+  },
+  "trib0711": {
+   "name": "The Tribune: waterlogging at Gurugram hotspots, citing MCG and GMDA",
+   "url": "https://www.tribuneindia.com/news/haryana/illegal-construction-pg-boom-worsen-waterlogging-at-20-gurugram-hotspots/",
+   "date": "11 Jul 2026",
+   "accessed": "2026-11-30"
+  },
+  "ians24": {
+   "name": "The Tribune (IANS): heavy rain causes waterlogging in Gurugram",
+   "url": "https://www.tribuneindia.com/news/delhi/heavy-rain-causes-waterlogging-in-gurugram-traffic-disrupted",
+   "date": "11 Aug 2024",
+   "accessed": "2026-11-30"
+  },
+  "metro": {
+   "name": "Wikipedia: Gurgaon Metro (Rapid Metro station list) and Yellow Line (Delhi Metro)",
+   "url": "https://en.wikipedia.org/wiki/Yellow_Line_(Delhi_Metro)",
+   "date": "read Nov 2026",
+   "accessed": "2026-11-30"
+  }
+ },
+ "micromarkets": {
+  "Golf Course Road": {
+   "price": 23550,
+   "chg1y": 10.24,
+   "rent": 47
+  },
+  "Golf Course Extension": {
+   "price": 19300,
+   "chg1y": 0.43,
+   "rent": 38
+  },
+  "Sohna Road": {
+   "price": 17250,
+   "chg1y": 1.63,
+   "rent": 31
+  },
+  "Southern Peripheral Road": {
+   "price": 14750,
+   "chg1y": -5.46,
+   "rent": 32
+  },
+  "Central Gurgaon": {
+   "price": 17250,
+   "chg1y": -1.89,
+   "rent": 31
+  },
+  "Sohna": {
+   "price": 11150,
+   "chg1y": 13.02,
+   "rent": 25
+  },
+  "New Gurgaon": {
+   "price": 12200,
+   "chg1y": 1.34,
+   "rent": 24
+  },
+  "Dwarka Expressway": {
+   "price": 13600,
+   "chg1y": -2.95,
+   "rent": 27
+  },
+  "Manesar": {
+   "price": 11150,
+   "chg1y": -5.86,
+   "rent": 42
+  }
+ },
+ "unplaced_hotspots": [
+  "Jwala Mill Road",
+  "Sheetla Mata Road",
+  "Krishna Chowk"
+ ],
+ "tiles": [
+  {
+   "id": "palam-vihar-ext",
+   "name": "Palam Vihar Ext.",
+   "short": "PV Ext",
+   "hex": {
+    "q": 4,
+    "r": -9
+   },
+   "corridor": "Central Gurgaon",
+   "price": 13900,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -20.21,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 26,
+   "rent_src": "syc",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-23a",
+   "name": "Sector 23A",
+   "short": "23A",
+   "hex": {
+    "q": 5,
+    "r": -7
+   },
+   "corridor": "Central Gurgaon",
+   "price": 29489,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-22",
+   "name": "Sector 22",
+   "short": "22",
+   "hex": {
+    "q": 6,
+    "r": -7
+   },
+   "corridor": "Central Gurgaon",
+   "price": 21250,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 30312,
+     "src": "hc",
+     "note": ""
+    },
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.1,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "ashok-vihar",
+   "name": "Ashok Vihar",
+   "short": "Ashok V",
+   "hex": {
+    "q": 3,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 12350,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -5.67,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 27,
+   "rent_src": "syc",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "udyog-vihar",
+   "name": "Udyog Vihar",
+   "short": "Udyog V",
+   "hex": {
+    "q": 8,
+    "r": -7
+   },
+   "corridor": "Central Gurgaon",
+   "price": 16650,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 20,
+   "rent_src": "syc",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-20",
+   "name": "Sector 20",
+   "short": "20",
+   "hex": {
+    "q": 7,
+    "r": -6
+   },
+   "corridor": "Central Gurgaon",
+   "price": 18850,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-1",
+   "name": "Sector 1",
+   "short": "1",
+   "hex": {
+    "q": 2,
+    "r": -6
+   },
+   "corridor": "Central Gurgaon",
+   "price": 7200,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "syc",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-3",
+   "name": "Sector 3",
+   "short": "3",
+   "hex": {
+    "q": 1,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 11069,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-3a",
+   "name": "Sector 3A",
+   "short": "3A",
+   "hex": {
+    "q": 2,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 12744,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-4",
+   "name": "Sector 4",
+   "short": "4",
+   "hex": {
+    "q": 2,
+    "r": -4
+   },
+   "corridor": "Central Gurgaon",
+   "price": 19655,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sector-5",
+   "name": "Sector 5",
+   "short": "5",
+   "hex": {
+    "q": 0,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17586,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sector-6",
+   "name": "Sector 6",
+   "short": "6",
+   "hex": {
+    "q": 1,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 11461,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sector-7",
+   "name": "Sector 7",
+   "short": "7",
+   "hex": {
+    "q": 2,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 14331,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sector-8",
+   "name": "Sector 8",
+   "short": "8",
+   "hex": {
+    "q": 0,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 10561,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-9",
+   "name": "Sector 9",
+   "short": "9",
+   "hex": {
+    "q": -1,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 20929,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named as still flooding due to encroachments, July 2026 (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711",
+   "price_note": ""
+  },
+  {
+   "id": "sector-10",
+   "name": "Sector 10",
+   "short": "10",
+   "hex": {
+    "q": -2,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 23214,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-10a",
+   "name": "Sector 10A",
+   "short": "10A",
+   "hex": {
+    "q": -1,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 29779,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-11",
+   "name": "Sector 11",
+   "short": "11",
+   "hex": {
+    "q": 1,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 19037,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-13",
+   "name": "Sector 13",
+   "short": "13",
+   "hex": {
+    "q": 3,
+    "r": -4
+   },
+   "corridor": "Central Gurgaon",
+   "price": 6842,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sector-14",
+   "name": "Sector 14",
+   "short": "14",
+   "hex": {
+    "q": 3,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 35800,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 18759,
+     "src": "hc",
+     "note": ""
+    },
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 12.9,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "sector-15",
+   "name": "Sector 15",
+   "short": "15",
+   "hex": {
+    "q": 3,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 26190,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": "Housing.com row 'Sector 15 Part 1'"
+  },
+  {
+   "id": "sector-17",
+   "name": "Sector 17",
+   "short": "17",
+   "hex": {
+    "q": 4,
+    "r": -4
+   },
+   "corridor": "Central Gurgaon",
+   "price": 29697,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711",
+   "price_note": ""
+  },
+  {
+   "id": "jacobpura",
+   "name": "Jacobpura",
+   "short": "Jacobpura",
+   "hex": {
+    "q": 0,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17679,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": "listed as Jacombpura"
+  },
+  {
+   "id": "sector-37",
+   "name": "Sector 37",
+   "short": "37",
+   "hex": {
+    "q": 0,
+    "r": 0
+   },
+   "corridor": "Central Gurgaon",
+   "price": 13650,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-24",
+   "name": "Sector 24",
+   "short": "24",
+   "hex": {
+    "q": 8,
+    "r": -6
+   },
+   "corridor": "Central Gurgaon",
+   "price": 20750,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 67.7,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "dlf-phase-2",
+   "name": "DLF Phase 2",
+   "short": "DLF 2",
+   "hex": {
+    "q": 7,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 20700,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 2.4,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "mg-road",
+   "name": "MG Road",
+   "short": "MG Rd",
+   "hex": {
+    "q": 6,
+    "r": -4
+   },
+   "corridor": "Central Gurgaon",
+   "price": 28500,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Yellow Line: MG Road",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-26a",
+   "name": "Sector 26A",
+   "short": "26A",
+   "hex": {
+    "q": 8,
+    "r": -4
+   },
+   "corridor": "Central Gurgaon",
+   "price": 20550,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-26",
+   "name": "Sector 26",
+   "short": "26",
+   "hex": {
+    "q": 8,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 19800,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-28",
+   "name": "Sector 28",
+   "short": "28",
+   "hex": {
+    "q": 6,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 24250,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -8,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 3,
+   "flood_note": "Sector 28 near Chakkarpur is on GMDA's July 2026 list of vulnerable spots",
+   "flood_src": "gmda26"
+  },
+  {
+   "id": "sector-27",
+   "name": "Sector 27",
+   "short": "27",
+   "hex": {
+    "q": 6,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 21800,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 4.9,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-30",
+   "name": "Sector 30",
+   "short": "30",
+   "hex": {
+    "q": 4,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 21500,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -2.8,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-31",
+   "name": "Sector 31",
+   "short": "31",
+   "hex": {
+    "q": 2,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 21850,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 29791,
+     "src": "hc",
+     "note": ""
+    },
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -3.6,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-38",
+   "name": "Sector 38",
+   "short": "38",
+   "hex": {
+    "q": 1,
+    "r": 0
+   },
+   "corridor": "Central Gurgaon",
+   "price": 12000,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-39",
+   "name": "Sector 39",
+   "short": "39",
+   "hex": {
+    "q": 2,
+    "r": 0
+   },
+   "corridor": "Central Gurgaon",
+   "price": 34387,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24",
+   "price_note": ""
+  },
+  {
+   "id": "sushant-lok-i",
+   "name": "Sushant Lok I",
+   "short": "SL-I",
+   "hex": {
+    "q": 4,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 22700,
+   "price_src": "syc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 35.7,
+   "chg_src": "syc",
+   "chg_kind": "own",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "sector-58",
+   "name": "Sector 58",
+   "short": "58",
+   "hex": {
+    "q": 5,
+    "r": 3
+   },
+   "corridor": "Golf Course Extension",
+   "price": 24869,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-59",
+   "name": "Sector 59",
+   "short": "59",
+   "hex": {
+    "q": 4,
+    "r": 3
+   },
+   "corridor": "Golf Course Extension",
+   "price": 21306,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-60",
+   "name": "Sector 60",
+   "short": "60",
+   "hex": {
+    "q": 3,
+    "r": 3
+   },
+   "corridor": "Golf Course Extension",
+   "price": 20567,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-61",
+   "name": "Sector 61",
+   "short": "61",
+   "hex": {
+    "q": 3,
+    "r": 4
+   },
+   "corridor": "Golf Course Extension",
+   "price": 17038,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-62",
+   "name": "Sector 62",
+   "short": "62",
+   "hex": {
+    "q": 4,
+    "r": 4
+   },
+   "corridor": "Golf Course Extension",
+   "price": 19351,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-65",
+   "name": "Sector 65",
+   "short": "65",
+   "hex": {
+    "q": 2,
+    "r": 6
+   },
+   "corridor": "Golf Course Extension",
+   "price": 20155,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-66",
+   "name": "Sector 66",
+   "short": "66",
+   "hex": {
+    "q": 1,
+    "r": 6
+   },
+   "corridor": "Golf Course Extension",
+   "price": 17806,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 19300,
+     "src": "sy",
+     "note": "Golf Course Extension corridor average"
+    }
+   ],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-68",
+   "name": "Sector 68",
+   "short": "68",
+   "hex": {
+    "q": -1,
+    "r": 6
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 12669,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14750,
+     "src": "sy",
+     "note": "Southern Peripheral Road corridor average"
+    }
+   ],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-69",
+   "name": "Sector 69",
+   "short": "69",
+   "hex": {
+    "q": -1,
+    "r": 5
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 13829,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14750,
+     "src": "sy",
+     "note": "Southern Peripheral Road corridor average"
+    }
+   ],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-70",
+   "name": "Sector 70",
+   "short": "70",
+   "hex": {
+    "q": -2,
+    "r": 4
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 12850,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14750,
+     "src": "sy",
+     "note": "Southern Peripheral Road corridor average"
+    }
+   ],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-72",
+   "name": "Sector 72",
+   "short": "72",
+   "hex": {
+    "q": -3,
+    "r": 6
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 13556,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14750,
+     "src": "sy",
+     "note": "Southern Peripheral Road corridor average"
+    }
+   ],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-76",
+   "name": "Sector 76",
+   "short": "76",
+   "hex": {
+    "q": -4,
+    "r": 4
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 11065,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14750,
+     "src": "sy",
+     "note": "Southern Peripheral Road corridor average"
+    }
+   ],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "bhondsi",
+   "name": "Bhondsi",
+   "short": "Bhondsi",
+   "hex": {
+    "q": -2,
+    "r": 8
+   },
+   "corridor": "Sohna Road",
+   "price": 7864,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Sohna Road corridor average"
+    }
+   ],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "maruti-kunj",
+   "name": "Maruti Kunj",
+   "short": "M Kunj",
+   "hex": {
+    "q": -3,
+    "r": 8
+   },
+   "corridor": "Sohna Road",
+   "price": 6011,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Sohna Road corridor average"
+    }
+   ],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sohna",
+   "name": "Sohna",
+   "short": "Sohna",
+   "hex": {
+    "q": -3,
+    "r": 11
+   },
+   "corridor": null,
+   "price": 11150,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [],
+   "chg1y": 13.02,
+   "chg_src": "sy",
+   "chg_kind": "own",
+   "rent": 25,
+   "rent_src": "sy",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-77",
+   "name": "Sector 77",
+   "short": "77",
+   "hex": {
+    "q": -5,
+    "r": 5
+   },
+   "corridor": "New Gurgaon",
+   "price": 12118,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-78",
+   "name": "Sector 78",
+   "short": "78",
+   "hex": {
+    "q": -6,
+    "r": 5
+   },
+   "corridor": "New Gurgaon",
+   "price": 10748,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-79",
+   "name": "Sector 79",
+   "short": "79",
+   "hex": {
+    "q": -6,
+    "r": 6
+   },
+   "corridor": "New Gurgaon",
+   "price": 11952,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-79a",
+   "name": "Sector 79A",
+   "short": "79A",
+   "hex": {
+    "q": -5,
+    "r": 6
+   },
+   "corridor": "New Gurgaon",
+   "price": 13050,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-82a",
+   "name": "Sector 82A",
+   "short": "82A",
+   "hex": {
+    "q": -9,
+    "r": 6
+   },
+   "corridor": "New Gurgaon",
+   "price": 16074,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-85",
+   "name": "Sector 85",
+   "short": "85",
+   "hex": {
+    "q": -6,
+    "r": 3
+   },
+   "corridor": "New Gurgaon",
+   "price": 12509,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-86",
+   "name": "Sector 86",
+   "short": "86",
+   "hex": {
+    "q": -7,
+    "r": 3
+   },
+   "corridor": "New Gurgaon",
+   "price": 11605,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-88a",
+   "name": "Sector 88A",
+   "short": "88A",
+   "hex": {
+    "q": -7,
+    "r": 1
+   },
+   "corridor": "New Gurgaon",
+   "price": 13494,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-89a",
+   "name": "Sector 89A",
+   "short": "89A",
+   "hex": {
+    "q": -6,
+    "r": 1
+   },
+   "corridor": "New Gurgaon",
+   "price": 11854,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-90",
+   "name": "Sector 90",
+   "short": "90",
+   "hex": {
+    "q": -5,
+    "r": 0
+   },
+   "corridor": "New Gurgaon",
+   "price": 10779,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-91",
+   "name": "Sector 91",
+   "short": "91",
+   "hex": {
+    "q": -6,
+    "r": -1
+   },
+   "corridor": "New Gurgaon",
+   "price": 12114,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-93",
+   "name": "Sector 93",
+   "short": "93",
+   "hex": {
+    "q": -4,
+    "r": -1
+   },
+   "corridor": "New Gurgaon",
+   "price": 9868,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 12200,
+     "src": "sy",
+     "note": "New Gurgaon corridor average"
+    }
+   ],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "manesar",
+   "name": "Manesar",
+   "short": "Manesar",
+   "hex": {
+    "q": -12,
+    "r": 8
+   },
+   "corridor": null,
+   "price": 11150,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 8618,
+     "src": "hc",
+     "note": ""
+    }
+   ],
+   "chg1y": -5.86,
+   "chg_src": "sy",
+   "chg_kind": "own",
+   "rent": 42,
+   "rent_src": "sy",
+   "rent_kind": "own",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-37c",
+   "name": "Sector 37C",
+   "short": "37C",
+   "hex": {
+    "q": -2,
+    "r": 0
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 9353,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-37d",
+   "name": "Sector 37D",
+   "short": "37D",
+   "hex": {
+    "q": -2,
+    "r": 1
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 11116,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-36",
+   "name": "Sector 36",
+   "short": "36",
+   "hex": {
+    "q": 1,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 15273,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 17250,
+     "src": "sy",
+     "note": "Central Gurgaon corridor average"
+    }
+   ],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-36a",
+   "name": "Sector 36A",
+   "short": "36A",
+   "hex": {
+    "q": -2,
+    "r": -3
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 18184,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-102",
+   "name": "Sector 102",
+   "short": "102",
+   "hex": {
+    "q": -1,
+    "r": -4
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13399,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-105",
+   "name": "Sector 105",
+   "short": "105",
+   "hex": {
+    "q": -1,
+    "r": -5
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13316,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-106",
+   "name": "Sector 106",
+   "short": "106",
+   "hex": {
+    "q": 1,
+    "r": -6
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 16450,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 14387,
+     "src": "hc",
+     "note": ""
+    },
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-107",
+   "name": "Sector 107",
+   "short": "107",
+   "hex": {
+    "q": -1,
+    "r": -6
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 9561,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-111",
+   "name": "Sector 111",
+   "short": "111",
+   "hex": {
+    "q": 1,
+    "r": -7
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 14869,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "sector-113",
+   "name": "Sector 113",
+   "short": "113",
+   "hex": {
+    "q": 3,
+    "r": -8
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 16557,
+   "price_src": "hc",
+   "price_kind": "own",
+   "alt_prices": [
+    {
+     "value": 13600,
+     "src": "sy",
+     "note": "Dwarka Expressway corridor average"
+    }
+   ],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null,
+   "price_note": ""
+  },
+  {
+   "id": "faridabad-road",
+   "name": "Faridabad Road",
+   "short": "Fbd Rd",
+   "hex": {
+    "q": 8,
+    "r": 0
+   },
+   "corridor": null,
+   "price": 12800,
+   "price_src": "sy",
+   "price_kind": "own",
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "palam-vihar",
+   "name": "Palam Vihar",
+   "short": "Palam V",
+   "hex": {
+    "q": 5,
+    "r": -8
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-23",
+   "name": "Sector 23",
+   "short": "23",
+   "hex": {
+    "q": 5,
+    "r": -6
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-21",
+   "name": "Sector 21",
+   "short": "21",
+   "hex": {
+    "q": 7,
+    "r": -8
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-18",
+   "name": "Sector 18",
+   "short": "18",
+   "hex": {
+    "q": 6,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-12",
+   "name": "Sector 12",
+   "short": "12",
+   "hex": {
+    "q": 2,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "laxman-vihar",
+   "name": "Laxman Vihar",
+   "short": "Laxman V",
+   "hex": {
+    "q": -1,
+    "r": 0
+   },
+   "corridor": null,
+   "price": null,
+   "price_src": null,
+   "price_kind": null,
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 3,
+   "flood_note": "On GMDA's July 2026 list of waterlogging-vulnerable spots",
+   "flood_src": "gmda26"
+  },
+  {
+   "id": "kadipur",
+   "name": "Kadipur",
+   "short": "Kadipur",
+   "hex": {
+    "q": 0,
+    "r": -4
+   },
+   "corridor": null,
+   "price": null,
+   "price_src": null,
+   "price_kind": null,
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named as still flooding due to encroachments, July 2026 (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "khandsa",
+   "name": "Khandsa",
+   "short": "Khandsa",
+   "hex": {
+    "q": -1,
+    "r": 1
+   },
+   "corridor": null,
+   "price": null,
+   "price_src": null,
+   "price_kind": null,
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 3,
+   "flood_note": "Khandsa Chowk is on GMDA's July 2026 list of vulnerable spots",
+   "flood_src": "gmda26"
+  },
+  {
+   "id": "narsinghpur",
+   "name": "Narsinghpur",
+   "short": "Narsinghpur",
+   "hex": {
+    "q": -2,
+    "r": 2
+   },
+   "corridor": null,
+   "price": null,
+   "price_src": null,
+   "price_kind": null,
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Was on GMDA's 2026 list; GMDA said in late July 2026 the spot no longer floods",
+   "flood_src": "gmda26b"
+  },
+  {
+   "id": "dlf-cyber-city",
+   "name": "DLF Cyber City",
+   "short": "Cyber City",
+   "hex": {
+    "q": 8,
+    "r": -5
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Cyber City",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "dlf-phase-3",
+   "name": "DLF Phase 3",
+   "short": "DLF 3",
+   "hex": {
+    "q": 9,
+    "r": -7
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "dlf-phase-1",
+   "name": "DLF Phase 1",
+   "short": "DLF 1",
+   "hex": {
+    "q": 7,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "sector-29",
+   "name": "Sector 29",
+   "short": "29",
+   "hex": {
+    "q": 4,
+    "r": -3
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "dlf-phase-4",
+   "name": "DLF Phase 4",
+   "short": "DLF 4",
+   "hex": {
+    "q": 5,
+    "r": -2
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "sector-40",
+   "name": "Sector 40",
+   "short": "40",
+   "hex": {
+    "q": 3,
+    "r": -1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-45",
+   "name": "Sector 45",
+   "short": "45",
+   "hex": {
+    "q": 3,
+    "r": 0
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-46",
+   "name": "Sector 46",
+   "short": "46",
+   "hex": {
+    "q": 2,
+    "r": 1
+   },
+   "corridor": "Central Gurgaon",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -1.89,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-43",
+   "name": "Sector 43",
+   "short": "43",
+   "hex": {
+    "q": 5,
+    "r": -1
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 42-43",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-42",
+   "name": "Sector 42",
+   "short": "42",
+   "hex": {
+    "q": 7,
+    "r": -2
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 42-43",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "dlf-phase-5",
+   "name": "DLF Phase 5",
+   "short": "DLF 5",
+   "hex": {
+    "q": 7,
+    "r": -1
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 2,
+   "flood_note": "Named among the worst-affected areas in July 2026 rains (MCG and GMDA, via The Tribune)",
+   "flood_src": "trib0711"
+  },
+  {
+   "id": "sector-53",
+   "name": "Sector 53",
+   "short": "53",
+   "hex": {
+    "q": 5,
+    "r": 0
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 53-54",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-54",
+   "name": "Sector 54",
+   "short": "54",
+   "hex": {
+    "q": 6,
+    "r": 1
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 53-54 and Sector 54 Chowk",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-52",
+   "name": "Sector 52",
+   "short": "52",
+   "hex": {
+    "q": 4,
+    "r": 0
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-55",
+   "name": "Sector 55",
+   "short": "55",
+   "hex": {
+    "q": 4,
+    "r": 1
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 55-56",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-56",
+   "name": "Sector 56",
+   "short": "56",
+   "hex": {
+    "q": 5,
+    "r": 2
+   },
+   "corridor": "Golf Course Road",
+   "price": 23550,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 10.24,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 47,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": "Rapid Metro: Sector 55-56",
+   "metro_src": "metro",
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-33",
+   "name": "Sector 33",
+   "short": "33",
+   "hex": {
+    "q": 0,
+    "r": 1
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-47",
+   "name": "Sector 47",
+   "short": "47",
+   "hex": {
+    "q": 1,
+    "r": 1
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-48",
+   "name": "Sector 48",
+   "short": "48",
+   "hex": {
+    "q": 0,
+    "r": 2
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-51",
+   "name": "Sector 51",
+   "short": "51",
+   "hex": {
+    "q": 2,
+    "r": 2
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 1,
+   "flood_note": "Waterlogging reported here in the August 2024 rains (IANS via The Tribune)",
+   "flood_src": "ians24"
+  },
+  {
+   "id": "sector-49",
+   "name": "Sector 49",
+   "short": "49",
+   "hex": {
+    "q": 0,
+    "r": 3
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-50",
+   "name": "Sector 50",
+   "short": "50",
+   "hex": {
+    "q": 1,
+    "r": 4
+   },
+   "corridor": "Sohna Road",
+   "price": 17250,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.63,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 31,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-57",
+   "name": "Sector 57",
+   "short": "57",
+   "hex": {
+    "q": 3,
+    "r": 2
+   },
+   "corridor": "Golf Course Extension",
+   "price": 19300,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-63",
+   "name": "Sector 63",
+   "short": "63",
+   "hex": {
+    "q": 4,
+    "r": 5
+   },
+   "corridor": "Golf Course Extension",
+   "price": 19300,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 0.43,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 38,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-67",
+   "name": "Sector 67",
+   "short": "67",
+   "hex": {
+    "q": 1,
+    "r": 5
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 14750,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-70a",
+   "name": "Sector 70A",
+   "short": "70A",
+   "hex": {
+    "q": -3,
+    "r": 5
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 14750,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-71",
+   "name": "Sector 71",
+   "short": "71",
+   "hex": {
+    "q": -1,
+    "r": 4
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 14750,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-74",
+   "name": "Sector 74",
+   "short": "74",
+   "hex": {
+    "q": -2,
+    "r": 3
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 14750,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-75",
+   "name": "Sector 75",
+   "short": "75",
+   "hex": {
+    "q": -3,
+    "r": 3
+   },
+   "corridor": "Southern Peripheral Road",
+   "price": 14750,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -5.46,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 32,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-80",
+   "name": "Sector 80",
+   "short": "80",
+   "hex": {
+    "q": -7,
+    "r": 7
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-81",
+   "name": "Sector 81",
+   "short": "81",
+   "hex": {
+    "q": -7,
+    "r": 6
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-82",
+   "name": "Sector 82",
+   "short": "82",
+   "hex": {
+    "q": -8,
+    "r": 7
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-83",
+   "name": "Sector 83",
+   "short": "83",
+   "hex": {
+    "q": -7,
+    "r": 5
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-84",
+   "name": "Sector 84",
+   "short": "84",
+   "hex": {
+    "q": -8,
+    "r": 4
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-95",
+   "name": "Sector 95",
+   "short": "95",
+   "hex": {
+    "q": -4,
+    "r": 0
+   },
+   "corridor": "New Gurgaon",
+   "price": 12200,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": 1.34,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 24,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-99",
+   "name": "Sector 99",
+   "short": "99",
+   "hex": {
+    "q": -2,
+    "r": -2
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-99a",
+   "name": "Sector 99A",
+   "short": "99A",
+   "hex": {
+    "q": -3,
+    "r": 1
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-103",
+   "name": "Sector 103",
+   "short": "103",
+   "hex": {
+    "q": -3,
+    "r": -3
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-104",
+   "name": "Sector 104",
+   "short": "104",
+   "hex": {
+    "q": 0,
+    "r": -5
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-108",
+   "name": "Sector 108",
+   "short": "108",
+   "hex": {
+    "q": 0,
+    "r": -7
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-109",
+   "name": "Sector 109",
+   "short": "109",
+   "hex": {
+    "q": 3,
+    "r": -6
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-110",
+   "name": "Sector 110",
+   "short": "110",
+   "hex": {
+    "q": 3,
+    "r": -7
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "sector-112",
+   "name": "Sector 112",
+   "short": "112",
+   "hex": {
+    "q": 2,
+    "r": -8
+   },
+   "corridor": "Dwarka Expressway",
+   "price": 13600,
+   "price_src": "sy",
+   "price_kind": "corridor",
+   "alt_prices": [],
+   "chg1y": -2.95,
+   "chg_src": "sy",
+   "chg_kind": "corridor",
+   "rent": 27,
+   "rent_src": "sy",
+   "rent_kind": "corridor",
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  },
+  {
+   "id": "gwal-pahari",
+   "name": "Gwal Pahari",
+   "short": "Gwal Pahari",
+   "hex": {
+    "q": 8,
+    "r": 2
+   },
+   "corridor": null,
+   "price": null,
+   "price_src": null,
+   "price_kind": null,
+   "alt_prices": [],
+   "chg1y": null,
+   "chg_src": null,
+   "chg_kind": null,
+   "rent": null,
+   "rent_src": null,
+   "rent_kind": null,
+   "school": null,
+   "metro": null,
+   "metro_src": null,
+   "commute_min": null,
+   "flood": 0,
+   "flood_note": "Not named in the waterlogging reports we reviewed. That is not proof it stays dry.",
+   "flood_src": null
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gurugram Property Map</title>
+<meta name="description" content="A strategy-game style hex map of Gurugram neighbourhoods: asking prices, rents, 1-year change and waterlogging reports, with a source on every number.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Hind:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="hud">
+    <div class="brandrow">
+      <div class="photo" id="photo" aria-label="Agent photo">YN</div>
+      <div class="who"><b id="agentName">Your Name</b><span id="agentLine">Gurugram property advisor</span></div>
+      <button class="btn ghost hidesm" id="srcBtn">Sources</button>
+      <button class="iconbtn" id="brandBtn" aria-label="Brand settings" title="Brand settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="btn primary" id="callTop">Book a Call</button>
+    </div>
+    <nav class="lenses" id="lenses" aria-label="Map lenses"></nav>
+  </header>
+  <div class="stage">
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-label="Hex map of Gurugram sectors"></svg>
+      <div class="overlay legend" id="legend"></div>
+      <div class="overlay top3" id="top3"></div>
+      <div class="overlay zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset view" style="font-size:14px">⤢</button></div>
+      <button class="btn primary fab" id="findBtn">Find My Area</button>
+      <div class="overlay tray" id="tray" hidden></div>
+    </div>
+    <aside class="card" id="card" hidden></aside>
+  </div>
+  <footer class="srcline"><span id="srcText"></span><button class="linkbtn" id="srcBtn2">All sources</button></footer>
+</div>
+
+<div class="intro" id="intro">
+  <div class="introbox">
+    <div class="hexrow" aria-hidden="true"><i style="background:#f3d27a"></i><i style="background:#e9a24c"></i><i style="background:#d2653a"></i><i style="background:#a63a3f"></i><i style="background:#6b2346"></i></div>
+    <div class="city">GURUGRAM</div>
+    <p id="introLine">Explore Gurugram neighbourhoods with Your Name</p>
+    <p class="note" id="introStats"></p>
+    <button class="btn primary start" id="startBtn">Explore the map</button>
+  </div>
+</div>
+<div id="modalRoot"></div>
+
+<script>
+/* Load the data first, then start the app. Data lives in its own file so a refresh never touches the code. */
+fetch("data/gurugram-data.json")
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(d => {
+    window.DATA = d;
+    const s = document.createElement("script");
+    s.src = "app.js";
+    document.body.appendChild(s);
+  })
+  .catch(err => {
+    const p = document.createElement("p");
+    p.style.cssText = "position:fixed;inset:auto 16px 16px;z-index:99;padding:12px;background:#fff;color:#b4442f;border:1px solid #b4442f;border-radius:8px;font:14px system-ui";
+    p.textContent = "Couldn't load the map data (" + err.message + "). If you opened this file directly, serve the folder instead: python3 -m http.server";
+    document.body.appendChild(p);
+  });
+</script>
+</body>
+</html>
