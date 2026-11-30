@@ -72,6 +72,8 @@ All seven headings are required, in that order; the build fails with a clear mes
 
 A blockquote starting with `**TODO (Aditya):**` is a note to yourself. It shows as a highlighted note in `npm run dev` and is removed from production builds, along with any section that has nothing else in it yet (the section reappears once it has content). Search for `TODO (Aditya)` to find content still to write.
 
+Optional `buildNotes` in the front matter adds a "How I built it" section (`#how-i-built-it`) answering how the project works end to end, why this stack, which database and why, and why these decisions. Every row names its `source`; rows with a `TODO (Aditya)` are hidden in production. `node scripts/build-notes-readme.mjs <slug>` prints the same answers for the project's own GitHub README.
+
 ## Where things live
 
 - `src/styles/tokens.css` — colour, type scale, spacing, radius. Change the look here.

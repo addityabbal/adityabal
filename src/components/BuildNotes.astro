@@ -1,0 +1,107 @@
+---
+// "How I built it": stack, database, design decisions and the end-to-end flow, in the
+// project's own words. Data comes from `buildNotes` in the project's front matter.
+// Each question is a <details> with its own anchor (#end-to-end, #stack, #database, …);
+// a link to one of them opens it.
+import { BUILD_NOTES_ID, BUILD_NOTES_QUESTIONS, hasTodo, type BuildNotes } from "../lib/build-notes";
+
+interface Props {
+  notes: BuildNotes;
+}
+
+const { notes } = Astro.props;
+const has: Record<(typeof BUILD_NOTES_QUESTIONS)[number]["id"], boolean> = {
+  "end-to-end": notes.endToEnd.length > 0,
+  stack: notes.stack.length > 0,
+  database: notes.storage.length > 0,
+  decisions: notes.decisions.length > 0,
+  "ai-vs-me": Boolean(notes.aiVsMe),
+  "what-id-change": notes.change.length > 0,
+};
+const questions = BUILD_NOTES_QUESTIONS.filter((question) => has[question.id]);
+const todo = (text: string) => (hasTodo(text) ? "todo" : undefined);
+---
+<section class="build-notes prose" aria-labelledby={BUILD_NOTES_ID} data-zone="build-notes">
+  <h2 id={BUILD_NOTES_ID}>How I built it</h2>
+  <p class="build-notes-lead">The questions I'd expect with the laptop closed, answered.</p>
+
+  {questions.map((question, index) => (
+    <details id={question.id} open={index === 0} data-cta={`project.build_notes:${question.id}`}>
+      <summary>{question.title}</summary>
+      <div class="answer">
+        {question.id === "end-to-end" && (
+          <ol>{notes.endToEnd.map((row) => <li class={todo(row.step)}>{row.step}</li>)}</ol>
+        )}
+        {question.id === "stack" && (
+          <ul>{notes.stack.map((row) => <li class={todo(row.why)}><strong>{row.layer}: {row.choice}.</strong> {row.why}</li>)}</ul>
+        )}
+        {question.id === "database" && (
+          <ul>{notes.storage.map((row) => <li class={todo(row.why)}><strong>{row.store}</strong> holds {row.holds}. {row.why}</li>)}</ul>
+        )}
+        {question.id === "decisions" && (
+          <ul>{notes.decisions.map((row) => <li class={todo(row.why)}><strong>{row.decision}.</strong> {row.why}</li>)}</ul>
+        )}
+        {question.id === "ai-vs-me" && <p class={todo(notes.aiVsMe ?? "")}>{notes.aiVsMe}</p>}
+        {question.id === "what-id-change" && (
+          <ul>{notes.change.map((row) => <li class={todo(row.text)}>{row.text}</li>)}</ul>
+        )}
+      </div>
+    </details>
+  ))}
+</section>
+
+<style>
+  .build-notes {
+    margin-top: var(--space-9);
+  }
+
+  .build-notes-lead {
+    color: var(--text-2);
+  }
+
+  details {
+    border-top: 1px solid var(--border);
+    padding-block: var(--space-4);
+    scroll-margin-top: calc(var(--nav-height) + 2.75rem + var(--space-5));
+  }
+
+  details:last-of-type {
+    border-bottom: 1px solid var(--border);
+  }
+
+  summary {
+    cursor: pointer;
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-heading);
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .answer {
+    margin-top: var(--space-4);
+  }
+
+  /* Unwritten answers: visible in `npm run dev` only (production drops these rows). */
+  .todo {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-s);
+    background: var(--todo-bg);
+    color: var(--todo-text);
+  }
+</style>
+
+<script>
+  // Following a link to #stack, #database, … opens that answer.
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target instanceof HTMLDetailsElement && target.closest(".build-notes")) {
+      target.open = true;
+      target.scrollIntoView();
+    }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+</script>

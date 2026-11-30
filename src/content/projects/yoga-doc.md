@@ -17,6 +17,49 @@ demoUrl: "/demos/yoga-doc"
 repoUrl: "https://github.com/addityabbal/Yoga-Doc"
 order: 1
 featured: true
+buildNotes:
+  endToEnd:
+    - step: "A visitor taps one of 14 body zones on the live demo. The browser sends only the zone id."
+      source: "src/pages/demos/yoga-doc.astro, src/pages/api/yoga.ts"
+    - step: "The /api/yoga route checks the origin, a per-IP limit of 10 requests a minute, and a Turnstile human check that issues a 30-minute signed session cookie."
+      source: "src/lib/demo-guard.ts, wrangler.jsonc"
+    - step: "It checks the demo's kill switch and daily cap in D1, then builds the prompt on the server from the zone id."
+      source: "src/lib/demo-guard.ts, src/pages/api/yoga.ts"
+    - step: "Llama 3.3 70B on Workers AI streams three poses back as plain text. If the AI is unavailable or the cap is used up, the page shows sample poses and says so."
+      source: "src/pages/api/yoga.ts, page#approach"
+    - step: "One anonymous row goes into D1: the demo, the outcome and a salted hash of the IP. No prompt and no raw IP is stored."
+      source: "src/lib/demo-guard.ts, migrations/0001_demos.sql"
+  stack:
+    - layer: "Live demo"
+      choice: "An Astro route on Cloudflare Workers calling Llama 3.3 70B on Workers AI"
+      why: "No third-party API key is involved."
+      source: "page#architecture, wrangler.jsonc"
+    - layer: "Open-source version"
+      choice: "A Vite app that calls Claude Haiku 4.5 straight from the browser with the visitor's own Anthropic key, deployed to GitHub Pages"
+      why: "TODO (Aditya): why a bring-your-own-key browser app for the open-source version."
+      source: "Yoga-Doc: src/main.js, .github/workflows/deploy.yml"
+  storage:
+    - store: "D1 (adityabal-demos)"
+      holds: "the kill switch and daily cap per demo, a count of requests per day, and the anonymous request log"
+      why: "The cap and kill switch can be changed with one SQL command, without redeploying."
+      source: "migrations/0001_demos.sql"
+  decisions:
+    - decision: "Fixed body zones, not free text"
+      why: "The prompt is built on the server, so visitors can't inject instructions."
+      source: "page#approach"
+    - decision: "A daily cap of 70 requests"
+      why: "The PDF RAG demo shares the same free 10,000 Workers AI neurons a day, so both were capped lower when it launched."
+      source: "migrations/0002_rag.sql"
+    - decision: "A body map and three poses per answer"
+      why: "TODO (Aditya): why a body map, why three poses, and what you tried and dropped."
+      source: "aditya"
+    - decision: "Beginner-only poses, a stop-if-sharp-pain line and a not-medical-advice note on every result"
+      why: "TODO (Aditya): the product reasoning behind these safety choices."
+      source: "page#approach"
+  aiVsMe: "TODO (Aditya): what Claude Code or other AI tools wrote, and which calls were yours."
+  change:
+    - text: "TODO (Aditya): what you'd do differently."
+      source: "aditya"
 ---
 
 ## Overview

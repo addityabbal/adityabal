@@ -6,6 +6,19 @@ import { z } from "astro/zod";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// "How I built it": answers to the questions an interviewer asks with the laptop closed.
+// Every row names what proves it (`source`: a path in the project's repo, or `page#section`).
+// A "why" not yet written is "TODO (Aditya): …"; such rows show in dev and are hidden in production.
+const sourced = { source: z.string() };
+const buildNotes = z.object({
+  endToEnd: z.array(z.object({ step: z.string(), ...sourced })).default([]),
+  stack: z.array(z.object({ layer: z.string(), choice: z.string(), why: z.string(), ...sourced })).default([]),
+  storage: z.array(z.object({ store: z.string(), holds: z.string(), why: z.string(), ...sourced })).default([]),
+  decisions: z.array(z.object({ decision: z.string(), why: z.string(), ...sourced })).default([]),
+  aiVsMe: z.string().optional(),
+  change: z.array(z.object({ text: z.string(), ...sourced })).default([]),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/projects" }),
   schema: ({ image }) => z.object({
@@ -31,6 +44,7 @@ const projects = defineCollection({
     logo: image().optional(),
     order: z.number(),
     featured: z.boolean().default(false),
+    buildNotes: buildNotes.optional(),
   }),
 });
 

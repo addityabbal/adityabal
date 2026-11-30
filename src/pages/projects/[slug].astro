@@ -5,6 +5,8 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import StatRow from "../../components/StatRow.astro";
+import BuildNotes from "../../components/BuildNotes.astro";
+import { BUILD_NOTES_ID, visibleBuildNotes } from "../../lib/build-notes";
 import {
   PROJECT_SECTIONS,
   getProjects,
@@ -51,7 +53,11 @@ if (hideTodos) {
     throw new Error(`src/content/projects/${project.id}.md: a TODO note is not a "> **TODO (Aditya):** …" blockquote, so it cannot be hidden.`);
   }
 }
-const sections = headings.filter((heading) => heading.depth === 2 && !emptySections.includes(heading.slug));
+const buildNotes = visibleBuildNotes(data.buildNotes, hideTodos);
+const sections = [
+  ...headings.filter((heading) => heading.depth === 2 && !emptySections.includes(heading.slug)),
+  ...(buildNotes ? [{ slug: BUILD_NOTES_ID, text: "How I built it" }] : []),
+];
 
 const path = projectPath(project);
 const shortUrl = absoluteUrl(shortPath(project));
@@ -146,6 +152,7 @@ const facts = [
         <div class="prose">
           {hideTodos ? <Fragment set:html={publicHtml} /> : <Content />}
         </div>
+        {buildNotes && <BuildNotes notes={buildNotes} />}
         <p class="link-row project-end" data-zone="end">
           <a class="link-chevron" href="/projects" data-cta="project.all">All projects</a>
           <a class="link-chevron" href="/contact" data-cta="project.get_in_touch">Get in touch</a>
