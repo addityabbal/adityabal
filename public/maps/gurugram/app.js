@@ -13,8 +13,10 @@ function money(n){ // rupees -> lakh / crore
   return "₹" + (n/1e5).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/,"") + " lakh";
 }
 const pct = v => (v > 0 ? "+" : "") + (Math.round(v*10)/10) + "%";
-const srcShort = k => k ? ({sy:"Square Yards",syc:"Square Yards",hc:"Housing.com",gmda26:"GMDA via The Tribune",gmda26b:"GMDA via The Tribune",trib0711:"MCG/GMDA via The Tribune",ians24:"IANS via The Tribune",metro:"Wikipedia"}[k] + " · " + SRC[k].date) : "";
+const srcShort = k => k ? ({sy:"Square Yards",syc:"Square Yards",sy_gcr:"Square Yards",sy_gce:"Square Yards",sy_sr:"Square Yards",sy_de:"Square Yards",sy_ng:"Square Yards",hc:"Housing.com",gmda26:"GMDA via The Tribune",gmda26b:"GMDA via The Tribune",trib0711:"MCG/GMDA via The Tribune",ians24:"IANS via The Tribune",metro:"Wikipedia",cr_ggn:"Collector rates, Tehsil Gurugram",cr_waz:"Collector rates, Tehsil Wazirabad",cr_bsp:"Collector rates, Tehsil Badshahpur",cr_kdp:"Collector rates, Tehsil Kadipur",cr_hrs:"Collector rates, Tehsil Harsaru",cr_mns:"Collector rates, Tehsil Manesar",cr_soh:"Collector rates, Tehsil Sohna",cr_index:"District Gurugram"}[k] + " · " + SRC[k].date) : "";
 const srcLink = k => k ? `<a href="${esc(SRC[k].url)}" target="_blank" rel="noopener">${esc(srcShort(k))}</a>` : "";
+const premText = v => v>=0 ? "+"+Math.round(v)+"%" : Math.round(v)+"%";
+const tehsilOf = k => (srcShort(k).split(" · ")[0]||"").replace("Collector rates, ","");
 const yieldOf = t => (t.price && t.rent) ? t.rent*12/t.price*100 : null;
 
 /* ---------- branding (per-viewer, localStorage) ---------- */
@@ -45,6 +47,7 @@ const PAL = {
   rent:["#dcefe6","#b0dccb","#7cc2ad","#4ea38f","#2c7f71","#155a53"],
   chg:{neg:["#b4442f","#d98a6c"], zero:"#e6e1d6", pos:["#9ccf9b","#3f8f55"]},
   flood:["#e5edf1","#a9cde0","#5c9fc9","#1f5f9c"],
+  circle:["#7fb7a4","#e9e1f2","#c4b3df","#9479c4","#68479f","#3f2470"],
 };
 function quantBreaks(vals, n){ const v=[...vals].sort((a,b)=>a-b); const br=[]; for(let i=1;i<n;i++) br.push(v[Math.floor(i*v.length/n)]); return br; }
 function classify(v, br){ let i=0; while(i<br.length && v>=br[i]) i++; return i; }
@@ -58,20 +61,25 @@ const LENSES = {
     legend(){ const b=[Math.min(...priceVals),...priceBr,Math.max(...priceVals)];
       return {title:"Asking price, ₹ per sq ft", rows:PAL.price.map((c,i)=>[c, inr(b[i])+" – "+inr(b[i+1])]),
         note:"Dashed ring = no figure for this sector, so the corridor average is shown."}; },
-    src:"Asking prices: Square Yards (Sep 2026) and Housing.com (2026 listing averages). Dashed ring marks a corridor average."},
+    src:"Asking prices: Square Yards (Sep 2026 quarter, re-read 7 Dec 2026) and Housing.com (undated 2026 listing averages). Dashed ring marks a corridor average."},
   rent:{label:"Rent", dot:"#2c7f71",
     val:t=>t.rent, color:t=>t.rent==null?null:PAL.rent[Math.min(5,classify(t.rent,rentBr))],
     legend(){ const u=[...new Set(rentVals)].sort((a,b)=>a-b); const rows=[]; const cs=PAL.rent;
       rentBr.forEach((b,i)=>{}); // ramp by distinct values
       const lo=Math.min(...rentVals), hi=Math.max(...rentVals);
       return {title:"Rent, ₹ per sq ft per month", rows:[[cs[0],"₹"+lo+" (lowest)"],[cs[2],"middle"],[cs[5],"₹"+hi+" (highest)"]],
-        note:"Most sectors show their corridor's average rent (dashed ring). Only 6 areas have their own figure."}; },
+        note:"Most sectors show their corridor's average rent (dashed ring). Only "+tiles.filter(t=>t.rent_kind==="own").length+" areas have their own figure."}; },
     src:"Rents: Square Yards micromarket and locality averages, Sep 2026. Dashed ring marks a corridor average."},
   chg:{label:"1-yr Change", dot:"#3f8f55",
     val:t=>t.chg1y, color:t=>{ const v=t.chg1y; if(v==null) return null; if(v<=-5) return PAL.chg.neg[0]; if(v<0) return PAL.chg.neg[1]; if(v<5) return PAL.chg.zero; if(v<12) return PAL.chg.pos[0]; return PAL.chg.pos[1]; },
     legend(){ return {title:"Asking price change, 1 year", rows:[[PAL.chg.neg[0],"−5% or more"],[PAL.chg.neg[1],"0 to −5%"],[PAL.chg.zero,"0 to +5%"],[PAL.chg.pos[0],"+5% to +12%"],[PAL.chg.pos[1],"+12% or more"]],
       note:"Square Yards year-on-year asking-price change. Dashed ring = corridor figure."}; },
     src:"1-year change: Square Yards, Sep 2026 vs a year earlier. Dashed ring marks a corridor figure."},
+  circle:{label:"vs Circle Rate", dot:"#68479f",
+    val:t=>t.premium_pct, color:t=>{ const v=t.premium_pct; if(v==null) return null; if(v<0) return PAL.circle[0]; if(v<50) return PAL.circle[1]; if(v<100) return PAL.circle[2]; if(v<150) return PAL.circle[3]; if(v<200) return PAL.circle[4]; return PAL.circle[5]; },
+    legend(){ return {title:"Asking price above the govt circle rate for flats", rows:[[PAL.circle[0],"Below circle rate"],[PAL.circle[1],"0 to 50% above"],[PAL.circle[2],"50% to 100% above"],[PAL.circle[3],"100% to 150% above"],[PAL.circle[4],"150% to 200% above"],[PAL.circle[5],"200% or more above"]],
+      note:"Circle rate = Gurugram's 2026-27 collector rate for group-housing flats, ₹ per sq ft, from the district's tehsil lists. Grey = no flat rate is listed for that sector (DLF phases, Sushant Lok and most villages have plot rates only), or no asking price. Dashed ring = asking price is the corridor average."}; },
+    src:"Circle rates: District Gurugram, Final Collector Rates 2026-27 (in force 1 Apr 2026). Asking prices as in the Home Price lens."},
   school:{label:"Schools", dot:"#8a8f8c",
     val:t=>t.school, color:()=>null,
     legend(){ return {title:"School rating", rows:[], note:"No data. We found no public, sector-level school rating for Gurugram, so every tile is grey rather than guessed."}; },
@@ -204,7 +212,7 @@ gTiles.addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && 
 const lensNav = $("#lenses");
 Object.entries(LENSES).forEach(([k,L]) => { const b = document.createElement("button"); b.className="lens"; b.dataset.k=k; b.innerHTML = `<i style="background:${L.dot}"></i>${esc(L.label)}`; b.onclick = () => setLens(k); lensNav.appendChild(b); });
 let matchSet = null; // from Find My Area
-function kindOf(t, k){ return {price:t.price_kind, rent:t.rent_kind, chg:t.chg_kind}[k]; }
+function kindOf(t, k){ return {price:t.price_kind, rent:t.rent_kind, chg:t.chg_kind, circle:t.premium_kind}[k]; }
 function renderLens(animate){
   const L = LENSES[lens];
   lensNav.querySelectorAll(".lens").forEach(b => b.setAttribute("aria-pressed", b.dataset.k===lens));
@@ -226,6 +234,7 @@ function lensValueText(t, k){
   if (k==="price") return t.price==null ? "No data" : inr(t.price)+"/sq ft";
   if (k==="rent") return t.rent==null ? "No data" : "₹"+t.rent+"/sq ft/mo";
   if (k==="chg") return t.chg1y==null ? "No data" : pct(t.chg1y);
+  if (k==="circle") return t.premium_pct==null ? (t.circle!=null ? "Circle rate "+inr(t.circle)+"/sq ft, no asking price" : "No data") : premText(t.premium_pct)+" vs circle rate";
   if (k==="metro") return t.metro || "No data";
   if (k==="flood") return ["Not named","Reported 2024 / fixed","Worst-affected 2026","GMDA list 2026"][t.flood];
   return "No data";
@@ -236,6 +245,7 @@ function renderTop3(){
   if (lens==="price"){ title="Highest asking price"; rows = own("price",t=>t.price).slice(0,3).map(t=>[t, inr(t.price)]); }
   else if (lens==="rent"){ title="Highest rent"; rows = tiles.filter(t=>t.rent!=null).sort((a,b)=>b.rent-a.rent || (a.rent_kind==="own"?-1:1)).slice(0,3).map(t=>[t, "₹"+t.rent+(t.rent_kind==="corridor"?" ◌":"")]); }
   else if (lens==="chg"){ title="Biggest 1-yr rise"; rows = own("chg",t=>t.chg1y).slice(0,3).map(t=>[t, pct(t.chg1y)]); }
+  else if (lens==="circle"){ title="Furthest above circle rate"; rows = own("circle",t=>t.premium_pct).slice(0,3).map(t=>[t, premText(t.premium_pct)]); }
   else if (lens==="metro"){ title="Station named here"; rows = tiles.filter(t=>t.metro).slice(0,3).map(t=>[t, t.metro.split(":")[0]]); }
   else if (lens==="flood"){ title="On GMDA's 2026 list"; rows = tiles.filter(t=>t.flood===3).map(t=>[t,"2026"]); }
   else { title="Schools"; empty="No data to rank."; }
@@ -260,6 +270,22 @@ function says(t){
   return bits.join("; ") + ".";
 }
 function statRow(k, v, src, extra=""){ return `<div class="stat"><span class="k">${esc(k)}</span><span class="v">${v}</span>${extra}${src?`<span class="src">${src}</span>`:""}</div>`; }
+function circleV(t){
+  if (t.circle==null) return `<span class="nd">No data</span>`;
+  let h = `<b class="num">${inr(t.circle)}</b>/sq ft`;
+  if (t.premium_pct!=null) h += ` <span class="pill ${t.premium_pct<0?"warn":""}">Asking price ${t.premium_pct<0?Math.abs(Math.round(t.premium_pct))+"% below":Math.round(t.premium_pct)+"% above"}${t.premium_kind==="corridor"?" (corridor average)":""}</span>`;
+  return h;
+}
+function circleExtra(t){
+  const bits = [];
+  if (t.circle==null) bits.push(`<span class="alt">The 2026-27 collector lists name no group-housing flat rate for this area.</span>`);
+  else if (t.price!=null) bits.push(`<span class="alt">Asking price is ${(t.price/t.circle).toFixed(1)}× the circle rate. For 1,200 sq ft: ${money(t.price*1200)} asking vs ${money(t.circle*1200)} at circle rate.</span>`);
+  const others = (t.circle_gh||[]).filter(g => !(g.value===t.circle && g.src===t.circle_src));
+  if (others.length) bits.push(`<span class="alt">Also listed: ${others.map(g=>inr(g.value)+"/sq ft in the "+esc(tehsilOf(g.src))+" list").join("; ")}. The gap uses the higher rate.</span>`);
+  if ((t.circle_plot||[]).length){ const v=t.circle_plot.map(p=>p.value); const lo=Math.min(...v), hi=Math.max(...v);
+    bits.push(`<span class="alt">Residential plot circle rate: ${lo===hi?inr(lo):inr(lo)+" to "+inr(hi)}/sq yd (land, not comparable with flat prices) · ${[...new Set(t.circle_plot.map(p=>p.src))].map(srcLink).join(", ")}</span>`); }
+  return bits.join("");
+}
 function openCard(t, recenter){
   cur = t; tiles.forEach(x => x.el.classList.toggle("sel", x===t));
   if (recenter) centerOn(t);
@@ -278,6 +304,7 @@ function openCard(t, recenter){
     <div class="cardhead"><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><h2>${esc(t.name)}</h2><div>${corridor}</div></div>
       <button class="iconbtn closebtn" id="cardClose" aria-label="Close card">✕</button></div>
     <div class="stat" style="border-top:0;padding-top:0"><span class="k">Median asking price</span>${priceBlock}${example}<span class="src">${srcLink(t.price_src)}${t.price_note?" · "+esc(t.price_note):""}</span>${alts}</div>
+    ${statRow("Govt circle rate (flats)", circleV(t), t.circle_src?srcLink(t.circle_src):"", circleExtra(t))}
     ${statRow("Price change, last year", chgV, srcLink(t.chg_src))}
     ${statRow("Average rent", rentV, srcLink(t.rent_src), y!=null?`<span class="alt">Gross yield ≈ ${y.toFixed(1)}% a year (rent × 12 ÷ price)</span>`:"")}
     ${statRow("Commute to Cyber City", `<span class="nd">No data</span>`, "", `<span class="alt">${t.metro?esc(t.metro):"No metro station is named for this area."}</span>${t.metro?`<span class="src">${srcLink("metro")}</span>`:""}`)}
@@ -314,6 +341,7 @@ function openCompare(){
     <tr><td></td>${ts.map(t=>`<th>${esc(t.name)}</th>`).join("")}</tr>
     ${row("Asking price", t => t.price!=null ? `<b class="num">${inr(t.price)}/sq ft</b>${t.price_kind==="corridor"?"<br><span class='alt'>corridor average</span>":""}<br><span class="alt">${esc(srcShort(t.price_src))}</span>` : nd)}
     ${row("1,200 sq ft", t => t.price!=null ? money(t.price*1200) : nd)}
+    ${row("Circle rate (flats)", t => t.circle!=null ? `<span class="num">${inr(t.circle)}/sq ft</span>${t.premium_pct!=null?`<br><span class="alt">asking ${premText(t.premium_pct)}${t.premium_kind==="corridor"?" (corridor)":""}</span>`:""}` : nd)}
     ${row("1-yr change", t => t.chg1y!=null ? `<span class="${t.chg1y>=0?"up":"down"}">${pct(t.chg1y)}</span>${t.chg_kind==="corridor"?"<br><span class='alt'>corridor</span>":""}` : nd)}
     ${row("Rent", t => t.rent!=null ? `₹${t.rent}/sq ft/mo${t.rent_kind==="corridor"?"<br><span class='alt'>corridor</span>":""}` : nd)}
     ${row("Gross yield", t => yieldOf(t)!=null ? yieldOf(t).toFixed(1)+"%" : nd)}
@@ -371,7 +399,8 @@ $("#brandBtn").onclick = openBrand;
 function openSources(){
   const used = Object.entries(SRC).map(([k,s]) => `<p><b>${esc(s.name)}</b><br>${esc(s.date)} · read ${esc(s.accessed)}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></p>`).join("");
   openModal("Sources and method", `<div class="srclist">${used}
-    <p class="note"><b>How tiles get a price.</b> A sector's own Square Yards figure first; otherwise its Housing.com listing average, used only where Housing.com lists that locality once and the average sits inside its own price range; otherwise the Square Yards average for its corridor, marked with a dashed ring. Corridor membership is our assignment by location. Prices are asking prices from listings, not registered sale prices.</p>
+    <p class="note"><b>How tiles get a price.</b> A sector's own Square Yards figure first (from its locality row on a Square Yards city or micromarket page); otherwise its Housing.com listing average, used only where Housing.com lists that locality once and the average sits inside its own price range; otherwise the Square Yards average for its corridor, marked with a dashed ring. Corridor membership is our assignment by location. Prices are asking prices from listings, not registered sale prices.</p>
+    <p class="note"><b>Circle rates.</b> Gurugram's collector (circle) rates for 2026-27, in force from 1 April 2026, typed in from the district's scanned tehsil PDFs. The map compares asking prices with the group-housing flat rate (₹ per sq ft), because most listings are flats; residential plot rates (₹ per sq yd) are shown in the area card as context only. Where two tehsil lists give a sector different flat rates, the card shows both and the gap uses the higher one. Areas with no flat rate in the lists show No data; nothing is estimated. Circle rate is the floor for stamp duty, not a valuation.</p>
     <p class="note"><b>Not shown, because we found no public source:</b> school ratings, travel times to Cyber City, household income and population by sector.</p>
     <p class="note"><b>Map layout</b> is schematic: each hexagon sits near its real location, but distances are not to scale.</p></div>`);
 }

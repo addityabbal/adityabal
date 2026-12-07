@@ -11,9 +11,9 @@ stack: ["HTML", "CSS", "vanilla JavaScript", "SVG", "Python (data build)", "stat
 metrics:
   - value: "128"
     label: "sectors and localities on the map"
-  - value: "75"
+  - value: "95"
     label: "tiles with their own price"
-  - value: "6"
+  - value: "7"
     label: "lenses"
 demoUrl: "/maps/gurugram/"
 repoUrl: "https://github.com/addityabbal/adityabal/tree/main/public/maps/gurugram"
@@ -26,7 +26,8 @@ featured: true
 A strategy-game style hex map of Gurugram that lets home buyers compare 128 sectors on asking price, rent, price trend, metro access and waterlogging, with a source on every number.
 
 - **Hex map of 128 sectors and localities**, drawn entirely in code, with roads, metro lines and the Aravalli ridge.
-- **Six lenses** recolour the map: Home Price, Rent, 1-yr Change, Schools, Metro & Commute and Waterlogging, each with a legend and a top-3 list.
+- **Seven lenses** recolour the map: Home Price, Rent, 1-yr Change, vs Circle Rate, Schools, Metro & Commute and Waterlogging, each with a legend and a top-3 list.
+- **vs Circle Rate**: compares each sector's asking price with the government circle (collector) rate for flats, so a buyer can see how far the market sits above the floor rate used for stamp duty.
 - **Area card** with asking price, 1-year change, rent, gross rental yield, metro and waterlogging, each figure linked to its source.
 - **Compare** up to three areas side by side.
 - **Find My Area**: enter a budget and flat size, tick "near metro" or "avoid waterlogging", and get the five best matches with a one-line reason each, ready to copy and send.
@@ -38,9 +39,13 @@ Buying a home in Gurugram means comparing dozens of sectors that look alike on a
 
 ## Approach
 
-**Never invent a number.** This was the rule I cared about most. Every value carries a source key and a "kind": its own figure, or its corridor's average. When a sector had no price of its own, I showed the corridor average (for example Golf Course Extension) and marked the tile with a dashed ring. 75 tiles have their own price, 48 use a corridor average and 5 show "No data". I couldn't find a public sector-level school rating or commute dataset, so those lenses are deliberately grey rather than guessed. Waterlogging is shown as "named in a report", and the card says plainly that an unnamed sector is not proven dry.
+**Never invent a number.** This was the rule I cared about most. Every value carries a source key and a "kind": its own figure, or its corridor's average. When a sector had no price of its own, I showed the corridor average (for example Golf Course Extension) and marked the tile with a dashed ring. 95 tiles have their own price, 29 use a corridor average and 4 show "No data". I couldn't find a public sector-level school rating or commute dataset, so those lenses are deliberately grey rather than guessed. Waterlogging is shown as "named in a report", and the card says plainly that an unnamed sector is not proven dry.
 
 **Data sources I could defend.** Asking prices, 1-year change and rents come from Square Yards (September 2026), with Housing.com listing averages filling gaps. Waterlogging comes from GMDA and MCG lists reported by The Tribune, and metro stations from the Rapid Metro and Yellow Line station lists. When two sources disagreed, I kept the more specific locality figure and showed the other as an alternate on the card. I only used a Housing.com figure if the locality appeared once and its average sat inside the listed range. Prices are asking prices, not sale prices, and the page says so.
+
+The government circle rates come from District Gurugram's collector rate lists for 2026-27, in force from 1 April 2026: one scanned PDF per tehsil, typed in by hand with nothing estimated. I matched each sector to its group-housing flat rate (₹ per sq ft), so the asking price and the floor rate use the same unit. Where two tehsil lists give a sector different rates, the card shows both and the gap uses the higher one. Residential plot rates (₹ per sq yd) appear on the area card as context only. 98 of the 128 tiles have a flat circle rate, and 75 have both their own asking price and a circle rate.
+
+In the same update I refreshed the market data. Square Yards' newest figures were still for the July to September 2026 quarter, but its micromarket pages added figures for 44 more sectors, so 95 tiles now have their own asking price (up from 75), 57 their own 1-year change (up from 13) and 23 their own rent (up from 6). Where Square Yards and Housing.com both have a figure, the dated Square Yards figure now wins.
 
 ## Architecture
 
@@ -63,6 +68,8 @@ Buying a home in Gurugram means comparing dozens of sectors that look alike on a
 > **TODO (Aditya):** Add results. For example how buyers or agents used it, or what you measured.
 
 ## Learnings
+
+A circle rate is the floor for stamp duty, not a valuation, and the asking prices are listing prices, not sale prices, so the gap is a guide rather than a measurement. A few old Gurgaon sectors (1 and 13) list below their circle rate, probably because their listing averages include older stock. The collector lists also don't say whether flat rates are on carpet or super area.
 
 What I'd do next:
 
