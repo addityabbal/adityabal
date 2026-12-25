@@ -17,7 +17,7 @@
 	"vars": {
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAF_O6R3MA5HcxYls",
 		// The last entry is the astrology branch preview. Remove it before merging.
-		"ALLOWED_ORIGINS": "https://adityabal.com,https://www.adityabal.com,https://astrology-app-adityabal.adityahbal.workers.dev",
+		"ALLOWED_ORIGINS": "https://adityabal.com,https://www.adityabal.com",
 		"YOGA_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		"RAG_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		// First-party analytics (/api/e): pages allowed to send events. See analytics/README.md.
