@@ -16,6 +16,7 @@
 	//   npx wrangler secret put TURNSTILE_SECRET_KEY   (etc.)
 	"vars": {
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAF_O6R3MA5HcxYls",
+		// The last entry is the astrology branch preview. Remove it before merging.
 		"ALLOWED_ORIGINS": "https://adityabal.com,https://www.adityabal.com",
 		"YOGA_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		"RAG_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
