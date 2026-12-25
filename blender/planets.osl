@@ -1,0 +1,136 @@
+// Every flat texture for the 3D kundli, painted in longitude and latitude.
+// The plane is 2 by 1, so x runs -180° to 180° and y runs -90° to 90°.
+// 1 below a, 0 above b.
+float fade(float a, float b, float x) { return 1 - smoothstep(a, b, x); }
+float fbm(point p, int oct, float gain) {
+  float a = 0.5, s = 0; point q = p;
+  for (int i = 0; i < oct; i++) { s += a * snoise(q); q = q * 2.03 + 17.1; a *= gain; }
+  return s;
+}
+float ridged(point p, int oct) {
+  float a = 0.5, s = 0; point q = p;
+  for (int i = 0; i < oct; i++) { s += a * (1 - abs(snoise(q))); q = q * 2.07 + 9.7; a *= 0.5; }
+  return s;
+}
+vector warp(point p, float k) { return vector(fbm(p + k, 4, 0.5), fbm(p + k + 31.4, 4, 0.5), fbm(p + k + 71.9, 4, 0.5)); }
+color ramp(float t, color c[5], float at[5]) {
+  if (t <= at[0]) return c[0];
+  for (int i = 1; i < 5; i++) if (t < at[i]) return mix(c[i-1], c[i], smoothstep(at[i-1], at[i], t));
+  return c[4];
+}
+// One layer of craters. Returns the height; ray gets the bright ejecta.
+float craters(point p, float scale, float density, output float ray) {
+  point q = p * scale; point c = point(floor(q[0]), floor(q[1]), floor(q[2]));
+  float h = 0;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
+    point cell = c + point(i, j, k);
+    if (noise("cell", cell + 0.5, 3.0) > density) continue;
+    vector o = noise("cell", cell + 0.5, 7.0);
+    point centre = normalize(vector(cell + o)) * scale;
+    float r = 0.12 + 0.34 * pow(noise("cell", cell + 0.5, 11.0), 2.5);
+    float d = distance(q, centre) / r;
+    if (d > 3) continue;
+    float bowl = d < 1 ? (d * d - 1) * 0.9 : 0;
+    float rim = exp(-pow((d - 1.0) / 0.22, 2)) * 0.55;
+    h += (bowl + rim) * r;
+    if (noise("cell", cell + 0.5, 19.0) > 0.86) ray = max(ray, exp(-d * 1.1) * (0.6 + 0.4 * snoise(normalize(q - centre) * 7)));
+  }
+  return h / scale;
+}
+
+shader planets(int which = 0, output color Col = 0, output float Height = 0) {
+  float lon = P[0] * M_PI, lat = P[1] * M_PI;
+  point p = point(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
+  float ray = 0;
+
+  if (which == 0) { // Sun
+    vector w = warp(p * 3, 0) * 0.5;
+    float g = 1 - ridged(p * 14 + w * 2, 5), big = fbm(p * 2.4 + w, 6, 0.55);
+    float spot = smoothstep(0.34, 0.5, fbm(p * 3.1 + 40, 5, 0.5)) * fade(0.3, 0.75, abs(p[2]));
+    float t = clamp(0.62 + big * 0.7 - g * 0.55 - spot * 0.55, 0, 1);
+    color c[5] = { color(0.16, 0.012, 0.0), color(0.62, 0.075, 0.004), color(1.0, 0.27, 0.02), color(1.0, 0.56, 0.11), color(1.0, 0.86, 0.45) };
+    float a[5] = { 0.05, 0.3, 0.52, 0.72, 0.95 };
+    Col = ramp(t, c, a); Height = t;
+  } else if (which == 1) { // Moon
+    float m = fbm(p * 1.5 + point(3.3, 1.2, 0.4) + warp(p * 2, 5) * 0.5, 7, 0.52);
+    float mare = smoothstep(0.02, 0.2, m + 0.12 * p[0]);
+    float h = craters(p, 4, 0.55, ray) + craters(p + 0, 9, 0.6, ray) + 0.9 * craters(p, 20, 0.6, ray) + 0.8 * craters(p, 44, 0.65, ray) + 0.7 * craters(p, 95, 0.65, ray);
+    h *= mix(1, 0.4, mare);
+    float grain = fbm(p * 30, 5, 0.6);
+    float t = mix(0.42, 0.13, mare * 0.9) + grain * 0.07 + h * 1.6 + ray * 0.24;
+    Col = clamp(t, 0.02, 0.9) * color(1.0, 0.965, 0.91);
+    Height = h * 3 + grain * 0.006 - mare * 0.01;
+  } else if (which == 2) { // Mars
+    vector w = warp(p * 2.2, 9) * 0.6;
+    float al = fbm(p * 1.9 + w, 9, 0.56), fine = fbm(p * 22, 6, 0.6);
+    float dark = smoothstep(-0.12, 0.2, al - 0.3 * abs(p[2] + 0.15));
+    float h = craters(p, 7, 0.4, ray) + 0.8 * craters(p, 17, 0.5, ray) + 0.6 * craters(p, 40, 0.5, ray);
+    // A long canyon near the equator.
+    float cy = lat + 0.12 + 0.05 * snoise(lon * 5.0) + 0.02 * snoise(lon * 21.0);
+    float canyon = exp(-pow(cy / (0.022 + 0.012 * snoise(lon * 9.0)), 2)) * fade(0.45, 0.75, abs(lon - 0.3));
+    color dust = mix(color(0.55, 0.19, 0.07), color(0.78, 0.36, 0.15), smoothstep(-0.4, 0.4, al + fine * 0.5));
+    Col = mix(dust, color(0.17, 0.066, 0.038), dark * 0.82) * (1 + fine * 0.28 + h * 3);
+    Col = mix(Col, color(0.12, 0.035, 0.018), canyon * 0.8);
+    float edge = abs(lat) + 0.09 * fbm(p * 5, 6, 0.55);
+    float ice = max(smoothstep(1.27, 1.33, edge) * step(0, lat), smoothstep(1.36, 1.41, edge));
+    Col = mix(Col, color(0.86, 0.85, 0.83), ice);
+    Height = h * 2.2 + al * 0.05 + fine * 0.008 - canyon * 0.05 + ice * 0.008;
+  } else if (which == 3) { // Mercury
+    float al = fbm(p * 2.3 + warp(p * 2, 3) * 0.5, 8, 0.55), grain = fbm(p * 34, 5, 0.6);
+    float h = craters(p, 5, 0.6, ray) + craters(p, 11, 0.7, ray) + craters(p, 24, 0.7, ray) + 0.8 * craters(p, 52, 0.7, ray) + 0.7 * craters(p, 105, 0.7, ray);
+    color base = mix(color(0.13, 0.105, 0.085), color(0.36, 0.3, 0.24), smoothstep(-0.45, 0.45, al));
+    Col = base * (1 + grain * 0.35 + h * 4) + ray * color(0.3, 0.32, 0.34);
+    Height = h * 3 + grain * 0.008;
+  } else if (which == 4) { // Jupiter
+    point q = point(p[0] * 2.2, p[1] * 2.2, lat * 9);
+    vector w = warp(q, 0) * 0.55; vector w2 = warp(q * 2.3 + w * 2.0, 13) * 0.4;
+    // The Great Red Spot, turning the flow around it.
+    float dx = (lon - 0.5) * cos(lat) / 0.27, dy = (lat + 0.38) / 0.13, r = sqrt(dx * dx + dy * dy);
+    float in = fade(0.75, 1.25, r), near = exp(-pow(max(r - 1, 0) / 0.6, 2));
+    float swirl = fbm(point(r * 5, atan2(dy, dx) * 0.8 + r * 3, 2) , 5, 0.5);
+    float y = lat + w[2] * 0.075 + w2[2] * 0.045 + near * 0.05 * sign(dy) * (1 - in);
+    float b = 0.5 + 0.5 * sin(y * 15.5 + 0.7 + 0.9 * sin(y * 5.0)) ;
+    b = mix(b, 0.45, smoothstep(0.85, 1.25, abs(lat)));
+    float fine = fbm(point(q[0], q[1], lat * 34) + w * 2.2 + w2 * 2.5, 8, 0.6);
+    float t = clamp(b * 0.8 + 0.1 + fine * 0.42, 0, 1);
+    color c[5] = { color(0.24, 0.085, 0.035), color(0.46, 0.2, 0.09), color(0.66, 0.42, 0.24), color(0.8, 0.66, 0.48), color(0.92, 0.86, 0.75) };
+    float a[5] = { 0.05, 0.28, 0.5, 0.7, 0.95 };
+    Col = ramp(t, c, a);
+    Col = mix(Col, color(0.33, 0.3, 0.29), smoothstep(0.85, 1.35, abs(lat)) * 0.65);
+    Col = mix(Col, color(0.9, 0.82, 0.7), near * (1 - in) * 0.45);
+    Col = mix(Col, mix(color(0.5, 0.13, 0.05), color(0.74, 0.3, 0.15), clamp(0.5 + swirl, 0, 1)), in);
+    Height = t * 0.03;
+  } else if (which == 5) { // Venus
+    // Clouds swept into sideways chevrons.
+    point q = point(cos(lon + abs(lat) * 0.9), sin(lon + abs(lat) * 0.9), lat * 3.2);
+    vector w = warp(q * 1.1, 4) * 0.8; vector w2 = warp(q * 2 + w, 21) * 0.5;
+    float t = clamp(0.55 + fbm(q * 1.3 + w + w2, 8, 0.52) * 0.95, 0, 1);
+    color c[5] = { color(0.42, 0.24, 0.1), color(0.62, 0.42, 0.2), color(0.78, 0.61, 0.36), color(0.88, 0.76, 0.54), color(0.96, 0.91, 0.78) };
+    float a[5] = { 0.1, 0.34, 0.52, 0.7, 0.92 };
+    Col = ramp(t, c, a); Height = t * 0.04;
+  } else if (which == 6) { // Saturn
+    point q = point(p[0] * 1.6, p[1] * 1.6, lat * 10);
+    vector w = warp(q, 8);
+    float y = lat + w[2] * 0.022;
+    float t = clamp(0.58 + 0.22 * sin(y * 13 + 1) + 0.14 * sin(y * 31) + 0.06 * sin(y * 67) + fbm(point(q[0], q[1], lat * 40) + w, 6, 0.55) * 0.13, 0, 1);
+    color c[5] = { color(0.4, 0.27, 0.14), color(0.58, 0.42, 0.24), color(0.72, 0.56, 0.35), color(0.83, 0.7, 0.48), color(0.92, 0.84, 0.66) };
+    float a[5] = { 0.15, 0.36, 0.54, 0.72, 0.92 };
+    Col = mix(ramp(t, c, a), color(0.4, 0.4, 0.34), smoothstep(1.1, 1.45, abs(lat)) * 0.6);
+    Height = t * 0.01;
+  } else { // Milky Way, in galactic longitude and latitude. The centre of the galaxy is in the middle.
+    vector w = warp(p * 3.2, 2);
+    float toCentre = exp(-pow(lon / 1.1, 2));
+    float b = lat + w[2] * 0.09;
+    float width = 0.13 + 0.12 * toCentre;
+    float cloud = clamp(0.62 + 1.1 * fbm(p * 5 + w * 0.9, 9, 0.6), 0, 2);
+    float glow = exp(-pow(b / width, 2)) * cloud * (0.62 + 0.75 * toCentre) + exp(-abs(b) / 0.32) * 0.1 + 0.8 * exp(-(pow(lon / 0.26, 2) + pow(lat / 0.17, 2)));
+    // Dust lanes along the middle of the band.
+    float lane = ridged(p * 4.2 + w * 1.3, 8);
+    float dust = smoothstep(0.62, 0.86, lane + 0.12 * fbm(p * 14, 5, 0.6)) * exp(-pow((b - 0.02) / 0.1, 2));
+    float rift = exp(-pow((b - 0.035 * sin(lon * 1.7 + 0.6)) / (0.03 + 0.022 * snoise(lon * 4.0)), 2)) * fade(0.4, 1.9, abs(lon)) * smoothstep(-0.5, 0.25, fbm(p * 9 + w, 6, 0.6));
+    glow *= 1 - 0.86 * clamp(dust + rift, 0, 1);
+    color tint = mix(color(0.42, 0.55, 0.95), color(1.0, 0.74, 0.46), clamp(toCentre * exp(-abs(lat) * 2.4) * 1.05, 0, 1));
+    float pink = smoothstep(0.36, 0.55, fbm(p * 13 + 50, 5, 0.55)) * exp(-pow(b / 0.06, 2));
+    Col = pow(glow, 1.25) * tint * 0.5 + pink * color(0.5, 0.1, 0.2) * 0.35 * cloud + color(0.0016, 0.0024, 0.006);
+  }
+}

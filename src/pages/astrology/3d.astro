@@ -1,0 +1,220 @@
+---
+// /astrology/3d: a birth chart as a sky to look around in, which folds into a North Indian kundli.
+// Everything is worked out in the browser. Code in src/kundli3d, artwork from blender/.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { t } from "../../kundli3d/content/en";
+
+const f = t.form;
+---
+<BaseLayout
+  path="/astrology/3d"
+  title="3D kundli | Aditya Hemant Bal"
+  description="See a Vedic birth chart as a 3D sky you can look around in, then fold it into a North Indian kundli and move it through time."
+  ogImage="/kundli-3d/share.jpg"
+  ogImageAlt="The setting Sun, Mercury and Mars along the zodiac above a dark range of hills"
+>
+  <Fragment slot="head">
+    <link rel="manifest" href="/kundli-3d/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/kundli-3d/icon-192.png" />
+  </Fragment>
+
+  <section id="k3" class="tone-dark" aria-labelledby="k3-title">
+    <canvas id="k3-canvas" tabindex="0" aria-label={t.hintSky} aria-describedby="k3-hint"></canvas>
+    <div id="k3-labels"></div>
+    <p id="k3-loading" role="status">{t.loading}</p>
+    <div id="k3-plain" hidden></div>
+
+    <header id="k3-top">
+      <div class="k3-heading" id="k3-heading">
+        <p id="k3-tag">{t.sample.tag}</p>
+        <h1 id="k3-title">{t.sample.title}</h1>
+        <p id="k3-line"></p>
+        <p class="k3-actions">
+          <button type="button" class="k3-link" id="k3-open" data-cta="kundli3d.open_form">{t.openForm}</button>
+          <button type="button" class="k3-link" id="k3-reset" data-cta="kundli3d.sample" hidden>{t.showSample}</button>
+        </p>
+      </div>
+      <div class="k3-view" id="k3-view" role="group" aria-label="View">
+        <button type="button" id="k3-sky" aria-pressed="true" data-cta="kundli3d.view_sky">{t.view.sky}</button>
+        <button type="button" id="k3-kundli" aria-pressed="false" data-cta="kundli3d.view_kundli">{t.view.kundli}</button>
+      </div>
+    </header>
+
+    <aside id="k3-panel" aria-labelledby="k3-panel-title" aria-live="polite" hidden>
+      <div class="k3-panel-head">
+        <div><h2 id="k3-panel-title"></h2><p id="k3-panel-sub"></p></div>
+        <button type="button" class="k3-link" id="k3-back" data-cta="kundli3d.close_panel">{t.close}</button>
+      </div>
+      <div id="k3-panel-body"></div>
+    </aside>
+
+    <div id="k3-dock">
+      <p id="k3-hint"></p>
+      <div class="k3-when">
+        <p><strong id="k3-date"></strong> <span id="k3-age"></span></p>
+        <p class="k3-dasha"><span id="k3-dasha"></span> <span id="k3-until"></span></p>
+      </div>
+      <div class="k3-track">
+        <div id="k3-band" aria-hidden="true"></div>
+        <input id="k3-slider" type="range" min="0" max="32873" step="1" value="0" />
+      </div>
+      <div class="k3-buttons">
+        <button type="button" id="k3-play" aria-pressed="false" data-cta="kundli3d.play">{t.play}</button>
+        <button type="button" id="k3-start" data-cta="kundli3d.to_start">{t.toStart}</button>
+        <button type="button" id="k3-today" data-cta="kundli3d.to_today">{t.toToday}</button>
+        <span class="k3-gap"></span>
+        <button type="button" id="k3-table-open" data-cta="kundli3d.positions">{t.positions}</button>
+        <button type="button" id="k3-about-open" data-cta="kundli3d.about">{t.about}</button>
+      </div>
+    </div>
+
+    <dialog id="k3-form" aria-labelledby="k3-form-title">
+      <form id="k3-birth" novalidate autocomplete="off">
+        <div class="k3-panel-head"><h2 id="k3-form-title">{f.title}</h2><button type="button" class="k3-link" data-close data-cta="kundli3d.close_form">{t.close}</button></div>
+        <div class="k3-field">
+          <label for="k3-date-input">{f.date}</label>
+          <input id="k3-date-input" type="date" min="1900-01-01" aria-describedby="k3-date-error" />
+          <p class="k3-error" id="k3-date-error" hidden></p>
+        </div>
+        <div class="k3-field">
+          <label for="k3-time">{f.time}</label>
+          <input id="k3-time" type="text" inputmode="numeric" maxlength="5" placeholder={f.timeExample} aria-describedby="k3-time-error" />
+          <p class="k3-error" id="k3-time-error" hidden></p>
+          <label class="k3-check"><input id="k3-unknown" type="checkbox" /> {f.unknown}</label>
+        </div>
+        <div class="k3-field">
+          <label for="k3-place">{f.place}</label>
+          <input id="k3-place" type="text" role="combobox" aria-expanded="false" aria-controls="k3-places" aria-autocomplete="list" placeholder={f.placeExample} aria-describedby="k3-place-error k3-place-info" />
+          <ul id="k3-places" role="listbox" aria-label={f.place} hidden></ul>
+          <p class="k3-error" id="k3-place-error" hidden></p>
+          <p class="k3-quiet" id="k3-place-info" aria-live="polite">{f.placeHint}</p>
+        </div>
+        <div class="k3-field" id="k3-twice" hidden>
+          <label for="k3-which">{f.twice}</label>
+          <select id="k3-which"></select>
+        </div>
+        <button type="submit" class="cta" data-cta="kundli3d.submit">{f.submit}</button>
+        <p class="k3-quiet">{f.private}</p>
+      </form>
+    </dialog>
+
+    <dialog id="k3-about" aria-labelledby="k3-about-title">
+      <div class="k3-panel-head"><h2 id="k3-about-title">{t.about}</h2><button type="button" class="k3-link" data-close data-cta="kundli3d.close_about">{t.close}</button></div>
+      {t.aboutText.map((p) => <p>{p}</p>)}
+      <p class="k3-quiet">{t.credits}</p>
+      <p><a href="/astrology" data-cta="kundli3d.report">{t.report}</a></p>
+    </dialog>
+
+    <dialog id="k3-table" aria-labelledby="k3-table-title">
+      <div class="k3-panel-head"><div><h2 id="k3-table-title">{t.positions}</h2><p id="k3-table-date"></p></div><button type="button" class="k3-link" data-close data-cta="kundli3d.close_positions">{t.close}</button></div>
+      <div id="k3-table-body"></div>
+    </dialog>
+    <noscript><p class="k3-noscript">This page needs JavaScript.</p></noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  import { run } from "../../kundli3d/ui/app";
+  run();
+</script>
+
+<style is:global>
+  /* The picture fills the screen, so this page is always dark and has no footer. */
+  body { background: #000; overscroll-behavior: none; }
+  body > footer, header.nav [data-theme-toggle] { display: none; }
+  header.nav { color-scheme: dark; --bg: #000; --text: #f5f5f7; --text-2: #a1a1a6; --accent: #2997ff; --border: rgb(255 255 255 / 0.16); --nav-bg: rgb(0 0 0 / 0.72); color: var(--text); }
+
+  #k3.tone-dark { --bg: #000; --glass: rgb(14 17 27 / 0.86); --bad: #ff8a80; position: relative; height: calc(100svh - var(--nav-height)); min-height: 30rem; overflow: hidden; background: #000; font-size: var(--fs-small); }
+  #k3 [hidden] { display: none !important; }
+  #k3 h1, #k3 h2 { font-size: var(--fs-h4); }
+  #k3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -4px; }
+  #k3-canvas:active { cursor: grabbing; }
+  #k3-loading { position: absolute; inset: 45% 0 auto; text-align: center; color: var(--text-2); pointer-events: none; }
+
+  /* Text that follows the picture. */
+  #k3-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #k3-labels > * { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; text-shadow: 0 0 4px #000, 0 0 10px #000; }
+  .k3-planet { pointer-events: auto; border: 0; padding: 0 0.4rem; background: none; font-weight: var(--fw-medium); cursor: pointer; line-height: 1.4; }
+  .k3-planet.is-low { color: #b4b8c4; }
+  .k3-planet.is-flat { font-size: var(--fs-micro); }
+  .k3-sign { color: #ded6bd; font-size: var(--fs-micro); text-align: center; line-height: 1.3; }
+  .k3-sign small { display: block; font-size: inherit; color: var(--text-2); }
+  .k3-number { color: #c9c2ac; font-size: var(--fs-micro); }
+  .k3-rising { color: #7dbdff; font-size: var(--fs-micro); font-weight: var(--fw-semibold); }
+  .k3-compass { color: var(--text-2); font-size: var(--fs-small); }
+
+  #k3-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--gutter); pointer-events: none; }
+  #k3-top button { pointer-events: auto; }
+  .k3-heading { text-shadow: 0 0 6px #000, 0 0 14px #000; min-width: 0; }
+  #k3-tag, #k3-line, #k3-panel-sub, #k3-age, #k3-until, #k3-hint, .k3-quiet, #k3-table-date { color: var(--text-2); }
+  .k3-actions { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+  .k3-link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-align: left; }
+  .k3-link:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+  .k3-view { display: flex; flex: none; padding: 3px; border-radius: var(--radius-pill); background: var(--glass); }
+  .k3-view button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+  .k3-view [aria-pressed="true"] { background: var(--text); color: #000; }
+
+  #k3-panel { position: absolute; z-index: 2; right: var(--gutter); top: 5.5rem; width: 21rem; max-height: calc(100% - 17rem); overflow: auto; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-m); background: var(--glass); line-height: var(--lh-body); }
+  .k3-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+  .k3-panel-head .k3-link { flex: none; margin-top: -0.6rem; }
+  #k3-panel-body > * + *, #k3-about > * + * { margin-top: var(--space-3); }
+  #k3-panel-body { margin-top: var(--space-3); }
+  .k3-facts { font-weight: var(--fw-medium); }
+
+  #k3-dock { position: absolute; inset: auto 0 0; padding: var(--space-6) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / 0.82) 32%); pointer-events: none; }
+  #k3-dock :is(button, input) { pointer-events: auto; }
+  #k3-hint { margin-bottom: var(--space-2); text-shadow: 0 0 6px #000; }
+  .k3-when { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-5); }
+  #k3-date { font-size: var(--fs-body); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+  .k3-track { position: relative; height: 2.75rem; }
+  #k3-band { position: absolute; inset: 0.45rem 0; background: rgb(255 255 255 / 0.08); }
+  #k3-band span { position: absolute; top: 0; bottom: 0; border-left: 1px solid #000; background: rgb(255 255 255 / 0.13); color: var(--text-2); font-size: var(--fs-micro); line-height: 1.85rem; text-align: center; overflow: hidden; }
+  #k3-band .is-now { background: rgb(41 151 255 / 0.38); color: var(--text); }
+  #k3-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; touch-action: pan-y; }
+  #k3-slider::-webkit-slider-thumb { appearance: none; width: 10px; height: 2.75rem; border: 0; border-radius: 5px; background: #fff; }
+  #k3-slider::-moz-range-thumb { width: 10px; height: 2.75rem; border: 0; border-radius: 5px; background: #fff; }
+  .k3-buttons { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+  .k3-buttons button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
+  .k3-buttons button:disabled { color: var(--text-2); opacity: 0.6; cursor: default; }
+  #k3-play { min-width: 2.8rem; text-align: left; }
+  .k3-gap { flex: 1; }
+
+  #k3 dialog { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); margin: auto; padding: var(--space-5); border: 0; border-radius: var(--radius-m); background: #14161f; color: var(--text); line-height: var(--lh-body); overflow: auto; }
+  #k3 dialog#k3-table { width: min(40rem, calc(100vw - 2rem)); }
+  #k3 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  #k3-birth { display: grid; gap: var(--space-4); }
+  .k3-field { position: relative; display: grid; gap: var(--space-2); }
+  .k3-field > label { font-weight: var(--fw-medium); }
+  .k3-field input:not([type="checkbox"]), .k3-field select { width: 100%; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border: 1px solid var(--text-2); border-radius: var(--radius-s); background: #000; color: var(--text); font: inherit; font-size: 1rem; }
+  .k3-field input:disabled { opacity: 0.45; }
+  .k3-field [aria-invalid="true"] { outline: 2px solid var(--bad); }
+  .k3-field .k3-check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 400; }
+  .k3-check input { width: 1.2rem; height: 1.2rem; }
+  .k3-error { color: var(--bad); }
+  #k3-places { position: absolute; z-index: 5; top: 5rem; left: 0; right: 0; max-height: 13rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); background: #000; }
+  #k3-places li { padding: var(--space-3) var(--space-4); cursor: pointer; }
+  #k3-places [aria-selected="true"], #k3-places li:hover { background: var(--accent); color: #000; }
+  #k3-birth .cta { justify-self: start; }
+  #k3-table-body, #k3-plain { overflow-x: auto; }
+  .k3-table { width: 100%; border-collapse: collapse; }
+  .k3-table :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
+  .is-plain #k3-canvas, .is-plain #k3-hint, .is-plain .k3-view { display: none; }
+  #k3-plain { position: absolute; inset: 9rem 0 13rem; padding-inline: var(--gutter); overflow: auto; }
+  .k3-noscript { position: absolute; inset: 40% 0 auto; text-align: center; }
+
+  @media (max-width: 47.99rem) {
+    #k3-top { padding-top: var(--space-3); gap: var(--space-3); }
+    #k3 h1 { font-size: 1.0625rem; }
+    #k3-line { font-size: var(--fs-micro); }
+    #k3-panel { inset: auto 0 0; width: auto; max-height: 46%; padding: var(--space-4) var(--gutter) max(var(--space-5), env(safe-area-inset-bottom)); border-radius: var(--radius-m) var(--radius-m) 0 0; }
+    .has-panel #k3-dock { visibility: hidden; }
+    .k3-view button { padding: 0 0.85rem; }
+    .k3-buttons { column-gap: var(--space-4); }
+    .k3-gap { display: none; }
+    #k3-hint { font-size: var(--fs-micro); }
+    .k3-table { font-size: 0.8125rem; }
+    .k3-table :is(th, td) { padding-right: var(--space-2); }
+    .k3-planet { min-height: 1.75rem; }
+    .k3-planet.is-flat { min-height: 0; padding: 0; }
+  }
+</style>

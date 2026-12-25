@@ -7,7 +7,7 @@ type: "ai"
 status: "live"
 year: "2026"
 role: "Personal project"
-stack: ["TypeScript", "Astronomy Engine", "Cloudflare Workers AI", "Llama 3.3 70B", "Astro", "Cloudflare D1", "Turnstile"]
+stack: ["TypeScript", "Astronomy Engine", "Cloudflare Workers AI", "Llama 3.3 70B", "Astro", "Cloudflare D1", "Turnstile", "Three.js", "Blender"]
 metrics:
   - value: "9"
     label: "sections in the life report"
@@ -77,6 +77,8 @@ buildNotes:
 ## Overview
 
 Enter your name, birth date, birth time and birthplace. The app works out your Vedic birth chart, then shows a report for today and a nine-part life report. You can download it all as a PDF.
+
+There is also a [3D kundli](/astrology/3d): the birth chart as a sky you can look around in, which folds into a flat North Indian chart. Its artwork was [made in Blender](/astrology/how-i-built-this#3d-kundli).
 
 ## Problem
 

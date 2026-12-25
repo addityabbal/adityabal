@@ -32,3 +32,7 @@ pnpm-debug.log*
 # generated link-preview images (src/integrations/og-images.mjs)
 public/og/
 public/og-image.jpg
+
+# Compiled Blender shaders
+*.oso
+__pycache__/

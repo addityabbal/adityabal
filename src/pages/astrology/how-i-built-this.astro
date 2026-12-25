@@ -14,14 +14,32 @@ const notes = visibleBuildNotes(project.data.buildNotes, import.meta.env.PROD);
 <BaseLayout
   path="/astrology/how-i-built-this"
   title="How I built the astrology app | Aditya Hemant Bal"
-  description="The development choices behind the Vedic astrology report: chart calculation, book rules, AI wording, privacy and testing."
+  description="The development choices behind the Vedic astrology report: chart calculation, book rules, AI wording, the 3D kundli and its Blender artwork, privacy and testing."
 >
-  <Hero size="page" title="How I built this" lead="Code works out the chart, rules from books give the meaning, and AI only helps with the wording." links={[{ href: "/astrology", label: "Try the app", cta: "astro.try" }]} />
+  <Hero size="page" title="How I built this" lead="Code works out the chart, rules from books give the meaning, and AI only helps with the wording." links={[{ href: "/astrology", label: "Try the app", cta: "astro.try" }, { href: "/astrology/3d", label: "Open the 3D kundli", cta: "astro.open_3d" }]} />
   <section class="section tone-alt" aria-label="Development choices">
     <div class="wrap prose">
       {notes && <BuildNotes notes={notes} />}
+      <h2 id="3d-kundli">The 3D kundli</h2>
+      <p>The <a href="/astrology/3d">3D kundli</a> shows a birth chart as a sky you can look around in. The strip of twelve signs then folds into a flat North Indian chart, and a slider moves the planets from birth to age 90.</p>
+      <ul>
+        <li><strong>Calculations:</strong> it uses the same chart code as the written report. Here it runs in your browser, so your birth details are never sent.</li>
+        <li><strong>Sky:</strong> each planet stands at its real direction from the birthplace at the moment of birth, and the Moon shows its real phase. More than 3,000 real stars sit behind them. Planets are drawn far larger than life so you can see them.</li>
+        <li><strong>3D:</strong> Three.js draws the scene. The Sun's glow, Rahu's burning ring, Ketu's smoke and the fold itself are small programs that run on your graphics chip.</li>
+        <li><strong>Explanations:</strong> the notes on planets, signs and houses follow the same astrology books as the report, written in fresh words.</li>
+      </ul>
+      <h3>Made in Blender</h3>
+      <p>The seven planet surfaces, Saturn's rings, the Milky Way and the landscape were made with Blender 5.3. No photographs were used. Claude Code wrote the scripts and ran Blender without its window on a cloud computer.</p>
+      <ul>
+        <li><strong>Planets:</strong> one shader paints each surface from layered noise: craters for the Moon, Mercury and Mars, and swirling bands for Jupiter and Saturn. Blender's Cycles renderer turns each one into a colour picture, plus a relief picture for every planet except the Sun.</li>
+        <li><strong>Landscape:</strong> a real 3D scene of hills with mist and a small lamplit temple on the eastern ridge, near where the rising sign comes up. It is rendered as one 360° picture.</li>
+        <li><strong>Size:</strong> all the artwork together is under 3 MB. Phones get smaller versions, and a sharper surface loads only when you fly to that planet.</li>
+        <li><strong>Repeatable:</strong> one command, <code>blender --background --python blender/build_assets.py</code>, makes every picture again.</li>
+      </ul>
+      <p>The code is on GitHub: <a href="https://github.com/addityabbal/adityabal/tree/main/src/kundli3d">the 3D app</a> and <a href="https://github.com/addityabbal/adityabal/tree/main/blender">the Blender scripts</a>.</p>
       <h2>How it was checked</h2>
       <ul>
+        <li>For the 3D kundli, five more charts from 1943 to 2023 were compared with the Swiss Ephemeris, at birth and about 44 years later. Every position was within 24 seconds of arc, and every main dasha date within 4 hours.</li>
         <li>Five public birth charts were compared with AstroSage on the same settings. Every planet landed in the same sign and the same quarter of its birth star, within about two minutes of arc.</li>
         <li>Planet positions on 1,500 dates from 1900 to 2026 were compared with the Swiss Ephemeris. The largest difference was 0.3 minutes of arc.</li>
       </ul>
@@ -33,7 +51,7 @@ const notes = visibleBuildNotes(project.data.buildNotes, import.meta.env.PROD);
         <li>It is for guidance and entertainment.</li>
       </ul>
       <h2>Credits</h2>
-      <p>Planet positions use <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> (MIT licence). Town data comes from <a href="https://www.geonames.org">GeoNames</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and reshaped into small search files.</p>
+      <p>Planet positions use <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> (MIT licence). Town data comes from <a href="https://www.geonames.org">GeoNames</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and reshaped into small search files. Star positions come from <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> (<a href="/kundli-3d/CREDITS.txt">BSD licence</a>). The 3D view uses <a href="https://threejs.org">Three.js</a> (MIT licence). The idea for the 3D kundli came from <a href="https://apoorvspeaks.com/free-resources/3d-astrology-app-claude-blender">Apoorv Sharma's guide</a>.</p>
     </div>
   </section>
 </BaseLayout>

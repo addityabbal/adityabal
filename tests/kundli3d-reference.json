@@ -1,0 +1,735 @@
+{
+ "source": "Swiss Ephemeris 2.10.03, Lahiri, mean node",
+ "charts": [
+  {
+   "name": "Chandrayaan-3 landing",
+   "utc": "2023-08-23T12:34:00Z",
+   "lat": 12.9716,
+   "lon": 77.5946,
+   "ascendant": 297.74772,
+   "planets": {
+    "Sun": {
+     "lon": 125.95697,
+     "lat": 2.2e-05,
+     "retrograde": false
+    },
+    "Moon": {
+     "lon": 205.265334,
+     "lat": -2.004825,
+     "retrograde": false
+    },
+    "Mars": {
+     "lon": 153.237376,
+     "lat": 0.716908,
+     "retrograde": false
+    },
+    "Mercury": {
+     "lon": 147.662223,
+     "lat": -4.003468,
+     "retrograde": false
+    },
+    "Jupiter": {
+     "lon": 21.156646,
+     "lat": -1.28908,
+     "retrograde": false
+    },
+    "Venus": {
+     "lon": 110.649664,
+     "lat": -8.047322,
+     "retrograde": true
+    },
+    "Saturn": {
+     "lon": 309.938932,
+     "lat": -1.776152,
+     "retrograde": true
+    },
+    "Rahu": {
+     "lon": 3.600252,
+     "lat": 0,
+     "retrograde": true
+    },
+    "Ketu": {
+     "lon": 183.600252,
+     "lat": 0,
+     "retrograde": true
+    }
+   },
+   "dasha": [
+    {
+     "lord": "Jupiter",
+     "start": "2017-04-28T17:27:54.913921+00:00"
+    },
+    {
+     "lord": "Saturn",
+     "start": "2033-04-28T17:27:54.913921+00:00"
+    },
+    {
+     "lord": "Mercury",
+     "start": "2052-04-28T11:27:54.913921+00:00"
+    },
+    {
+     "lord": "Ketu",
+     "start": "2069-04-28T17:27:54.913921+00:00"
+    },
+    {
+     "lord": "Venus",
+     "start": "2076-04-28T11:27:54.913921+00:00"
+    },
+    {
+     "lord": "Sun",
+     "start": "2096-04-28T11:27:54.913921+00:00"
+    },
+    {
+     "lord": "Moon",
+     "start": "2102-04-29T23:27:54.913921+00:00"
+    },
+    {
+     "lord": "Mars",
+     "start": "2112-04-29T11:27:54.913921+00:00"
+    },
+    {
+     "lord": "Rahu",
+     "start": "2119-04-30T05:27:54.913921+00:00"
+    }
+   ],
+   "sun": {
+    "azimuth": 280.17667,
+    "altitude": 6.93727
+   },
+   "later": {
+    "utc": "2067-06-13T12:34:00+00:00",
+    "planets": {
+     "Sun": {
+      "lon": 57.818653,
+      "lat": -0.000115,
+      "retrograde": false
+     },
+     "Moon": {
+      "lon": 76.389905,
+      "lat": -1.860077,
+      "retrograde": false
+     },
+     "Mars": {
+      "lon": 320.779831,
+      "lat": -2.849043,
+      "retrograde": false
+     },
+     "Mercury": {
+      "lon": 56.03956,
+      "lat": -3.451373,
+      "retrograde": true
+     },
+     "Jupiter": {
+      "lon": 255.06605,
+      "lat": 0.129188,
+      "retrograde": true
+     },
+     "Venus": {
+      "lon": 44.623278,
+      "lat": -0.656769,
+      "retrograde": false
+     },
+     "Saturn": {
+      "lon": 130.546219,
+      "lat": 1.773346,
+      "retrograde": false
+     },
+     "Rahu": {
+      "lon": 235.728773,
+      "lat": 0,
+      "retrograde": true
+     },
+     "Ketu": {
+      "lon": 55.728773,
+      "lat": 0,
+      "retrograde": true
+     }
+    }
+   }
+  },
+  {
+   "name": "Pune, wartime clock",
+   "utc": "1943-11-02T00:45:00Z",
+   "lat": 18.5196,
+   "lon": 73.8553,
+   "ascendant": 190.374378,
+   "planets": {
+    "Sun": {
+     "lon": 195.656057,
+     "lat": 0.000177,
+     "retrograde": false
+    },
+    "Moon": {
+     "lon": 245.278664,
+     "lat": 3.436386,
+     "retrograde": false
+    },
+    "Mars": {
+     "lon": 58.993819,
+     "lat": 0.453515,
+     "retrograde": true
+    },
+    "Mercury": {
+     "lon": 190.337986,
+     "lat": 0.955805,
+     "retrograde": false
+    },
+    "Jupiter": {
+     "lon": 121.31015,
+     "lat": 0.70916,
+     "retrograde": false
+    },
+    "Venus": {
+     "lon": 149.867897,
+     "lat": -0.18428,
+     "retrograde": false
+    },
+    "Saturn": {
+     "lon": 63.070904,
+     "lat": -1.416118,
+     "retrograde": true
+    },
+    "Rahu": {
+     "lon": 108.290957,
+     "lat": 0,
+     "retrograde": true
+    },
+    "Ketu": {
+     "lon": 288.290957,
+     "lat": 0,
+     "retrograde": true
+    }
+   },
+   "dasha": [
+    {
+     "lord": "Ketu",
+     "start": "1941-01-23T19:32:47.300640+00:00"
+    },
+    {
+     "lord": "Venus",
+     "start": "1948-01-24T13:32:47.300640+00:00"
+    },
+    {
+     "lord": "Sun",
+     "start": "1968-01-24T13:32:47.300640+00:00"
+    },
+    {
+     "lord": "Moon",
+     "start": "1974-01-24T01:32:47.300640+00:00"
+    },
+    {
+     "lord": "Mars",
+     "start": "1984-01-24T13:32:47.300640+00:00"
+    },
+    {
+     "lord": "Rahu",
+     "start": "1991-01-24T07:32:47.300640+00:00"
+    },
+    {
+     "lord": "Jupiter",
+     "start": "2009-01-23T19:32:47.300640+00:00"
+    },
+    {
+     "lord": "Saturn",
+     "start": "2025-01-23T19:32:47.300640+00:00"
+    },
+    {
+     "lord": "Mercury",
+     "start": "2044-01-24T13:32:47.300640+00:00"
+    }
+   ],
+   "sun": {
+    "azimuth": 103.45272,
+    "altitude": -5.28104
+   },
+   "later": {
+    "utc": "1987-08-23T00:45:00+00:00",
+    "planets": {
+     "Sun": {
+      "lon": 125.69645,
+      "lat": 8.8e-05,
+      "retrograde": false
+     },
+     "Moon": {
+      "lon": 109.566665,
+      "lat": 3.94346,
+      "retrograde": false
+     },
+     "Mars": {
+      "lon": 126.445307,
+      "lat": 1.129431,
+      "retrograde": false
+     },
+     "Mercury": {
+      "lon": 128.534509,
+      "lat": 1.71524,
+      "retrograde": false
+     },
+     "Jupiter": {
+      "lon": 6.029754,
+      "lat": -1.459111,
+      "retrograde": true
+     },
+     "Venus": {
+      "lon": 125.631721,
+      "lat": 1.346245,
+      "retrograde": false
+     },
+     "Saturn": {
+      "lon": 230.860119,
+      "lat": 1.414269,
+      "retrograde": false
+     },
+     "Rahu": {
+      "lon": 340.418233,
+      "lat": 0,
+      "retrograde": true
+     },
+     "Ketu": {
+      "lon": 160.418233,
+      "lat": 0,
+      "retrograde": true
+     }
+    }
+   }
+  },
+  {
+   "name": "Chennai, 23:58",
+   "utc": "1968-02-29T18:28:00Z",
+   "lat": 13.0878,
+   "lon": 80.2785,
+   "ascendant": 219.49846,
+   "planets": {
+    "Sun": {
+     "lon": 316.833129,
+     "lat": -0.000145,
+     "retrograde": false
+    },
+    "Moon": {
+     "lon": 334.111777,
+     "lat": -1.909122,
+     "retrograde": false
+    },
+    "Mars": {
+     "lon": 346.219007,
+     "lat": -0.406561,
+     "retrograde": false
+    },
+    "Mercury": {
+     "lon": 293.791573,
+     "lat": 1.624749,
+     "retrograde": false
+    },
+    "Jupiter": {
+     "lon": 126.251209,
+     "lat": 1.248207,
+     "retrograde": true
+    },
+    "Venus": {
+     "lon": 288.362584,
+     "lat": -0.445113,
+     "retrograde": false
+    },
+    "Saturn": {
+     "lon": 347.636066,
+     "lat": -2.255265,
+     "retrograde": false
+    },
+    "Rahu": {
+     "lon": 357.417436,
+     "lat": 0,
+     "retrograde": true
+    },
+    "Ketu": {
+     "lon": 177.417436,
+     "lat": 0,
+     "retrograde": true
+    }
+   },
+   "dasha": [
+    {
+     "lord": "Saturn",
+     "start": "1967-01-20T14:29:55.256340+00:00"
+    },
+    {
+     "lord": "Mercury",
+     "start": "1986-01-20T08:29:55.256340+00:00"
+    },
+    {
+     "lord": "Ketu",
+     "start": "2003-01-20T14:29:55.256340+00:00"
+    },
+    {
+     "lord": "Venus",
+     "start": "2010-01-20T08:29:55.256340+00:00"
+    },
+    {
+     "lord": "Sun",
+     "start": "2030-01-20T08:29:55.256340+00:00"
+    },
+    {
+     "lord": "Moon",
+     "start": "2036-01-20T20:29:55.256340+00:00"
+    },
+    {
+     "lord": "Mars",
+     "start": "2046-01-20T08:29:55.256340+00:00"
+    },
+    {
+     "lord": "Rahu",
+     "start": "2053-01-20T02:29:55.256340+00:00"
+    },
+    {
+     "lord": "Jupiter",
+     "start": "2071-01-20T14:29:55.256340+00:00"
+    }
+   ],
+   "sun": {
+    "azimuth": 312.38469,
+    "altitude": -82.13722
+   },
+   "later": {
+    "utc": "2011-12-20T18:28:00+00:00",
+    "planets": {
+     "Sun": {
+      "lon": 244.484308,
+      "lat": 4e-06,
+      "retrograde": false
+     },
+     "Moon": {
+      "lon": 190.74892,
+      "lat": -3.362414,
+      "retrograde": false
+     },
+     "Mars": {
+      "lon": 142.878084,
+      "lat": 2.644739,
+      "retrograde": false
+     },
+     "Mercury": {
+      "lon": 222.95815,
+      "lat": 2.393324,
+      "retrograde": false
+     },
+     "Jupiter": {
+      "lon": 6.382311,
+      "lat": -1.287897,
+      "retrograde": true
+     },
+     "Venus": {
+      "lon": 275.97285,
+      "lat": -1.824084,
+      "retrograde": false
+     },
+     "Saturn": {
+      "lon": 183.464625,
+      "lat": 2.378412,
+      "retrograde": false
+     },
+     "Rahu": {
+      "lon": 229.545088,
+      "lat": 0,
+      "retrograde": true
+     },
+     "Ketu": {
+      "lon": 49.545088,
+      "lat": 0,
+      "retrograde": true
+     }
+    }
+   }
+  },
+  {
+   "name": "London, summer time",
+   "utc": "1985-06-21T03:15:00Z",
+   "lat": 51.5085,
+   "lon": -0.1257,
+   "ascendant": 57.546377,
+   "planets": {
+    "Sun": {
+     "lon": 66.051517,
+     "lat": 0.00012,
+     "retrograde": false
+    },
+    "Moon": {
+     "lon": 97.286388,
+     "lat": 4.93915,
+     "retrograde": false
+    },
+    "Mars": {
+     "lon": 74.113835,
+     "lat": 0.914611,
+     "retrograde": false
+    },
+    "Mercury": {
+     "lon": 81.372637,
+     "lat": 1.967218,
+     "retrograde": false
+    },
+    "Jupiter": {
+     "lon": 292.896383,
+     "lat": -0.714614,
+     "retrograde": true
+    },
+    "Venus": {
+     "lon": 20.533432,
+     "lat": -2.841334,
+     "retrograde": false
+    },
+    "Saturn": {
+     "lon": 208.749353,
+     "lat": 2.289426,
+     "retrograde": true
+    },
+    "Rahu": {
+     "lon": 22.435389,
+     "lat": 0,
+     "retrograde": true
+    },
+    "Ketu": {
+     "lon": 202.435389,
+     "lat": 0,
+     "retrograde": true
+    }
+   },
+   "dasha": [
+    {
+     "lord": "Saturn",
+     "start": "1979-11-02T15:28:11.922960+00:00"
+    },
+    {
+     "lord": "Mercury",
+     "start": "1998-11-02T09:28:11.922960+00:00"
+    },
+    {
+     "lord": "Ketu",
+     "start": "2015-11-02T15:28:11.922960+00:00"
+    },
+    {
+     "lord": "Venus",
+     "start": "2022-11-02T09:28:11.922960+00:00"
+    },
+    {
+     "lord": "Sun",
+     "start": "2042-11-02T09:28:11.922960+00:00"
+    },
+    {
+     "lord": "Moon",
+     "start": "2048-11-01T21:28:11.922960+00:00"
+    },
+    {
+     "lord": "Mars",
+     "start": "2058-11-02T09:28:11.922960+00:00"
+    },
+    {
+     "lord": "Rahu",
+     "start": "2065-11-02T03:28:11.922960+00:00"
+    },
+    {
+     "lord": "Jupiter",
+     "start": "2083-11-02T15:28:11.922960+00:00"
+    }
+   ],
+   "sun": {
+    "azimuth": 43.2953,
+    "altitude": -3.9625
+   },
+   "later": {
+    "utc": "2029-04-11T03:15:00+00:00",
+    "planets": {
+     "Sun": {
+      "lon": 357.255379,
+      "lat": 0.000156,
+      "retrograde": false
+     },
+     "Moon": {
+      "lon": 327.122395,
+      "lat": 4.794333,
+      "retrograde": false
+     },
+     "Mars": {
+      "lon": 154.564163,
+      "lat": 2.759746,
+      "retrograde": true
+     },
+     "Mercury": {
+      "lon": 12.768819,
+      "lat": 1.454898,
+      "retrograde": false
+     },
+     "Jupiter": {
+      "lon": 178.403712,
+      "lat": 1.562863,
+      "retrograde": true
+     },
+     "Venus": {
+      "lon": 1.918956,
+      "lat": -0.999473,
+      "retrograde": false
+     },
+     "Saturn": {
+      "lon": 17.246201,
+      "lat": -2.124265,
+      "retrograde": false
+     },
+     "Rahu": {
+      "lon": 254.563317,
+      "lat": 0,
+      "retrograde": true
+     },
+     "Ketu": {
+      "lon": 74.563317,
+      "lat": 0,
+      "retrograde": true
+     }
+    }
+   }
+  },
+  {
+   "name": "Sydney",
+   "utc": "2004-12-31T20:05:00Z",
+   "lat": -33.8678,
+   "lon": 151.2073,
+   "ascendant": 272.020122,
+   "planets": {
+    "Sun": {
+     "lon": 256.57504,
+     "lat": 0.00013,
+     "retrograde": false
+    },
+    "Moon": {
+     "lon": 133.388795,
+     "lat": 3.952112,
+     "retrograde": false
+    },
+    "Mars": {
+     "lon": 220.312377,
+     "lat": 0.159573,
+     "retrograde": false
+    },
+    "Mercury": {
+     "lon": 234.29489,
+     "lat": 1.673761,
+     "retrograde": false
+    },
+    "Jupiter": {
+     "lon": 173.347284,
+     "lat": 1.294344,
+     "retrograde": false
+    },
+    "Venus": {
+     "lon": 234.97109,
+     "lat": 0.745536,
+     "retrograde": false
+    },
+    "Saturn": {
+     "lon": 91.018362,
+     "lat": -0.01413,
+     "retrograde": true
+    },
+    "Rahu": {
+     "lon": 4.406167,
+     "lat": 0,
+     "retrograde": true
+    },
+    "Ketu": {
+     "lon": 184.406167,
+     "lat": 0,
+     "retrograde": true
+    }
+   },
+   "dasha": [
+    {
+     "lord": "Venus",
+     "start": "2004-12-01T10:49:04.362001+00:00"
+    },
+    {
+     "lord": "Sun",
+     "start": "2024-12-01T10:49:04.362001+00:00"
+    },
+    {
+     "lord": "Moon",
+     "start": "2030-12-01T22:49:04.362001+00:00"
+    },
+    {
+     "lord": "Mars",
+     "start": "2040-12-01T10:49:04.362001+00:00"
+    },
+    {
+     "lord": "Rahu",
+     "start": "2047-12-02T04:49:04.362001+00:00"
+    },
+    {
+     "lord": "Jupiter",
+     "start": "2065-12-01T16:49:04.362001+00:00"
+    },
+    {
+     "lord": "Saturn",
+     "start": "2081-12-01T16:49:04.362001+00:00"
+    },
+    {
+     "lord": "Mercury",
+     "start": "2100-12-02T10:49:04.362001+00:00"
+    },
+    {
+     "lord": "Ketu",
+     "start": "2117-12-02T16:49:04.362001+00:00"
+    }
+   ],
+   "sun": {
+    "azimuth": 108.63767,
+    "altitude": 13.86115
+   },
+   "later": {
+    "utc": "2048-10-21T20:05:00+00:00",
+    "planets": {
+     "Sun": {
+      "lon": 184.560313,
+      "lat": 0.000117,
+      "retrograde": false
+     },
+     "Moon": {
+      "lon": 5.368891,
+      "lat": 3.906049,
+      "retrograde": false
+     },
+     "Mars": {
+      "lon": 267.670038,
+      "lat": -2.240753,
+      "retrograde": false
+     },
+     "Mercury": {
+      "lon": 169.50946,
+      "lat": 2.014253,
+      "retrograde": false
+     },
+     "Jupiter": {
+      "lon": 66.465348,
+      "lat": -0.497196,
+      "retrograde": true
+     },
+     "Venus": {
+      "lon": 222.010627,
+      "lat": -1.482797,
+      "retrograde": false
+     },
+     "Saturn": {
+      "lon": 256.046776,
+      "lat": 0.340101,
+      "retrograde": false
+     },
+     "Rahu": {
+      "lon": 236.534401,
+      "lat": 0,
+      "retrograde": true
+     },
+     "Ketu": {
+      "lon": 56.534401,
+      "lat": 0,
+      "retrograde": true
+     }
+    }
+   }
+  }
+ ]
+}
