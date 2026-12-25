@@ -133,6 +133,13 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .part details { margin-top: var(--space-4); font-size: var(--fs-small); color: var(--text-2); }
   .part summary { cursor: pointer; color: var(--accent); min-height: 2.75rem; display: inline-flex; align-items: center; }
   .why { display: grid; gap: var(--space-2); }
+  .styles { display: flex; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .styles button { min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--text-2); font: inherit; cursor: pointer; }
+  .styles button[aria-pressed="true"] { border-color: var(--text); color: var(--text); font-weight: var(--fw-medium); }
+  .north { display: block; width: 100%; max-width: 30rem; margin: 0 auto var(--space-4); fill: none; stroke: var(--text-2); stroke-width: 1.2; }
+  .north text { stroke: none; fill: var(--text); font-size: 16px; font-weight: var(--fw-medium); text-anchor: middle; dominant-baseline: central; }
+  .north .sign { fill: var(--text-2); font-size: 13px; font-weight: 400; }
+  .key { max-width: 30rem; margin: 0 auto var(--space-6); }
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 30rem; margin: 0 auto var(--space-6); border: 1px solid var(--text-2); }
   .grid > div { aspect-ratio: 1; padding: 0.35rem; border: 1px solid var(--border); font-size: clamp(0.62rem, 2.4vw, 0.8rem); line-height: 1.25; }
   .grid .mid { grid-column: 2 / 4; grid-row: 2 / 4; aspect-ratio: auto; display: grid; place-content: center; text-align: center; color: var(--text-2); }
