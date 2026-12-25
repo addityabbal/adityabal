@@ -1,0 +1,39 @@
+---
+// /astrology/how-i-built-this: development choices for the astrology app.
+// The answers live in src/content/projects/astrology.md (buildNotes), so they are written once.
+// Rows still marked TODO (Aditya) show in `npm run dev` and are left out of production.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/Hero.astro";
+import BuildNotes from "../../components/BuildNotes.astro";
+import { visibleBuildNotes } from "../../lib/build-notes";
+import { getProjects } from "../../lib/projects";
+
+const project = (await getProjects()).find((p) => p.data.slug === "astrology")!;
+const notes = visibleBuildNotes(project.data.buildNotes, import.meta.env.PROD);
+---
+<BaseLayout
+  path="/astrology/how-i-built-this"
+  title="How I built the astrology app | Aditya Hemant Bal"
+  description="The development choices behind the Vedic astrology report: chart calculation, book rules, AI wording, privacy and testing."
+>
+  <Hero size="page" title="How I built this" lead="Code works out the chart, rules from books give the meaning, and AI only helps with the wording." links={[{ href: "/astrology", label: "Try the app", cta: "astro.try" }]} />
+  <section class="section tone-alt" aria-label="Development choices">
+    <div class="wrap prose">
+      {notes && <BuildNotes notes={notes} />}
+      <h2>How it was checked</h2>
+      <ul>
+        <li>Five public birth charts were compared with AstroSage on the same settings. Every planet landed in the same sign and the same quarter of its birth star, within about two minutes of arc.</li>
+        <li>Planet positions on 1,500 dates from 1900 to 2026 were compared with the Swiss Ephemeris. The largest difference was 0.3 minutes of arc.</li>
+      </ul>
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It does not predict death, illness or disaster.</li>
+        <li>It does not give medical, legal or financial advice.</li>
+        <li>It says so when a part needs a birth time you don't have.</li>
+        <li>It is for guidance and entertainment.</li>
+      </ul>
+      <h2>Credits</h2>
+      <p>Planet positions use <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> (MIT licence). Town data comes from <a href="https://www.geonames.org">GeoNames</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and reshaped into small search files.</p>
+    </div>
+  </section>
+</BaseLayout>

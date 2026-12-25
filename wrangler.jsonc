@@ -16,7 +16,8 @@
 	//   npx wrangler secret put TURNSTILE_SECRET_KEY   (etc.)
 	"vars": {
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAF_O6R3MA5HcxYls",
-		"ALLOWED_ORIGINS": "https://adityabal.com,https://www.adityabal.com",
+		// The last entry is the astrology branch preview. Remove it before merging.
+		"ALLOWED_ORIGINS": "https://adityabal.com,https://www.adityabal.com,https://astrology-app-adityabal.adityahbal.workers.dev",
 		"YOGA_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		"RAG_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
 		// First-party analytics (/api/e): pages allowed to send events. See analytics/README.md.
