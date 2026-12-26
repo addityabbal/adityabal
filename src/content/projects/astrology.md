@@ -96,7 +96,7 @@ There is also a [3D kundli](/astrology/3d): the birth chart as a sky you can loo
 - **Interface:** an Astro page. The town search, birth time conversion and PDF run in the browser.
 - **API:** one server route calculates the chart and matches the rules stored in Cloudflare D1.
 - **Model:** Llama 3.3 70B on Cloudflare Workers AI rewords the matched rules. A check then drops any sentence that strays from them.
-- **Protection:** origin check, per-IP rate limit, Cloudflare Turnstile before any AI use and before a 3D kundli opens, and a daily limit on AI wording.
+- **Protection:** origin check, per-IP rate limit, Cloudflare Turnstile before a 3D kundli opens or a report is made, and a daily limit on AI wording.
 - **Privacy:** birth details are used for one answer and not stored or logged. The name never leaves the browser.
 
 More detail is on the [How I built this](/astrology/how-i-built-this) page.

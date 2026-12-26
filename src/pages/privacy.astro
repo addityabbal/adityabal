@@ -32,7 +32,8 @@ import { site } from "../data/site";
         Your name and the birthplace you type stay in your browser. Your birth moment and the birthplace's latitude and
         longitude are sent to this site once to work out the chart, and are not saved or logged. The AI that smooths the
         wording runs on this site's Cloudflare account and sees only general statements, never your name, birth details or
-        birthplace. The PDF is made in your browser. A short-lived security cookie records that the human check was passed.
+        birthplace. The PDF is made in your browser. Before a report is made, Cloudflare Turnstile checks that you are not a bot.
+        That check is not given your birth details. A short-lived security cookie records that the human check was passed.
       </p>
       <h2>The 3D kundli</h2>
       <p>
