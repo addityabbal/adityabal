@@ -1,8 +1,8 @@
 // Browser side of /astrology: place search, birth time checks, the report view and the PDF button.
 import { CHART_KEY, LINES, SIGN_KEY, diamond } from "../lib/astrology/diamond";
 import { resolveBirthTime, type Moment } from "../lib/astrology/time";
+import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
 
-type Row = [name: string, region: string, country: string, lat: number, lon: number, zone: number, alias?: string];
 interface Point { text: string; why: string }
 interface Position { name: string; sign: string; degrees: number; minutes: number; star: string; quarter: number; house: number | null; retrograde: boolean }
 export interface Report {
@@ -124,7 +124,7 @@ const MESSAGES: Record<string, string> = {
   unavailable: "The report service isn't available right now. Please try again later.",
 };
 const post = (body: object) => fetch("/api/astrology", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-let current: { report: Report; name: string; born: string; wording: Record<string, string[]> } | null = null, run = 0;
+let current: { report: Report; name: string; born: string; wording: Record<string, string[]>; sky: Handoff } | null = null, run = 0;
 
 $("birth").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -145,6 +145,7 @@ $("birth").addEventListener("submit", async (e) => {
   if (bad.length) { if (bad[0] === "offset") ($("offset-box") as HTMLDetailsElement).open = true; $(bad[0]!).focus(); return; }
   if (utc!.getTime() > Date.now()) utc = new Date(Date.now() - 60000);
 
+  const sky: Handoff = { utc: utc!.toISOString(), date, clock: unknown.checked ? null : clock(), zone: zones[picked![5]]!, town: picked! };
   const turn = ++run, birth = { utc: utc!.toISOString(), timeKnown: !unknown.checked, lat: picked![3], lon: picked![4] };
   go.disabled = true; go.textContent = "Working out your chart…";
   try {
@@ -154,7 +155,7 @@ $("birth").addEventListener("submit", async (e) => {
     const data = (await res.json().catch(() => ({}))) as Report & { error?: string };
     if (!res.ok) { fail("form", MESSAGES[data.error ?? ""] ?? "Something went wrong. Please try again."); return; }
     const shown = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    current = { report: data, name, born: `Born ${shown}${unknown.checked ? "" : ` at ${clock()}`}, ${label(picked!)}`, wording: {} };
+    current = { report: data, name, born: `Born ${shown}${unknown.checked ? "" : ` at ${clock()}`}, ${label(picked!)}`, wording: {}, sky };
     render(); show("today");
     $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView();
     if (data.ai) void improve(birth, turn);
@@ -263,6 +264,9 @@ tabs.forEach((t, i) => {
   $(`tab-${t}`).addEventListener("click", () => show(t));
   $(`tab-${t}`).addEventListener("keydown", (e) => { const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? 2 : 0; if (step) { e.preventDefault(); show(tabs[(i + step) % 3]!, true); } });
 });
+
+// Once there is a report, the links to the 3D page open this chart instead of the sample.
+document.querySelectorAll('a[href="/astrology/3d"]').forEach((a) => a.addEventListener("click", () => { if (current) leave(current.sky); }));
 
 pdf.addEventListener("click", async () => {
   if (!current) return;

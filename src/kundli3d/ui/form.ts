@@ -2,13 +2,13 @@
 import type { Birth } from "../astro/sky.ts";
 import { t } from "../content/en.ts";
 import { resolveBirthTime, type Moment } from "../../lib/astrology/time.ts";
+import type { Handoff, Town as Row } from "./handoff.ts";
 
-type Row = [name: string, region: string, country: string, lat: number, lon: number, zone: number, alias?: string];
 export interface Entered { birth: Birth; place: string; clock: string | null }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const label = (r: Row) => [r[6] ? `${r[0]} (${r[6]})` : r[0], r[1], r[2]].filter(Boolean).join(", ");
+export const label = (r: Row) => [r[6] ? `${r[0]} (${r[6]})` : r[0], r[1], r[2]].filter(Boolean).join(", ");
 const offsetText = (min: number) => { const a = Math.abs(Math.round(min)); return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`; };
 
 export function setUpForm(done: (e: Entered) => void) {
@@ -103,4 +103,11 @@ export function setUpForm(done: (e: Entered) => void) {
     dialog.close();
     done({ birth: { utc: utc!, lat: picked![3], lon: picked![4], zone: zones[picked![5]]!, timeKnown: !unknown.checked }, place: label(picked!), clock: unknown.checked ? null : clock() });
   });
+
+  /** Fills the form with details typed on the report page, so they can be changed here. */
+  return async (h: Handoff) => {
+    date.value = h.date; time.value = h.clock ?? ""; unknown.checked = time.disabled = !h.clock;
+    picked = h.town; place.value = label(h.town);
+    try { if (!zones.length) zones = await fetch("/places/zones.json").then((r) => r.json()); showZone(); } catch { if (picked === h.town) { picked = null; place.value = ""; } }
+  };
 }

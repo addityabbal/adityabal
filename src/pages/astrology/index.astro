@@ -78,7 +78,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <button role="tab" id="tab-life" aria-controls="panel-life" aria-selected="false" tabindex="-1" data-cta="astro.tab_life">Life report</button>
           <button role="tab" id="tab-chart" aria-controls="panel-chart" aria-selected="false" tabindex="-1" data-cta="astro.tab_chart">Birth chart</button>
         </div>
-        <button class="cta cta-quiet" id="pdf" type="button" data-cta="astro.pdf">Download PDF</button>
+        <div class="actions"><a class="cta" href="/astrology/3d" data-cta="astro.open_mine_3d">See my chart in 3D</a><button class="cta cta-quiet" id="pdf" type="button" data-cta="astro.pdf">Download PDF</button></div>
       </div>
       <p class="sub" id="status" role="status"></p>
       <div role="tabpanel" id="panel-today" aria-labelledby="tab-today" tabindex="0"></div>
@@ -122,6 +122,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   #result { scroll-margin-top: var(--nav-height); outline: none; }
   #result h2 { font-size: var(--fs-h2); margin-bottom: var(--space-2); }
   .bar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; margin-block: var(--space-5) var(--space-3); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .tabs { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--bg-alt); }
   .tabs button { border: 0; border-radius: var(--radius-pill); background: none; min-height: 2.75rem; padding: 0 clamp(0.7rem, 3vw, 1.2rem); cursor: pointer; white-space: nowrap; }
   .tabs [aria-selected="true"] { background: var(--text); color: var(--bg); }

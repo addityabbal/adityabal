@@ -2,7 +2,8 @@
 import { ageOn, bodiesAt, dashaOn, dateAt, daysToNinety, kundli, NAKSHATRAS, SIGNS, type Birth, type Body, type Kundli, type Planet } from "../astro/sky.ts";
 import { houses, planets, signs, t } from "../content/en.ts";
 import { createScene, type Mode, type Scene } from "../scene/scene.ts";
-import { setUpForm } from "./form.ts";
+import { label, setUpForm, type Entered } from "./form.ts";
+import { collect } from "./handoff.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -134,7 +135,10 @@ function measure() {
   scene?.setInsets(room(beside) > room(under) ? beside : under);
 }
 
-export function run() {
+/** Starts the 3D view. Until this runs, the page shows only the birth form and downloads no pictures. */
+function begin() {
+  if (!root.classList.contains("is-asking")) return;
+  root.classList.remove("is-asking");
   try {
     scene = createScene($<HTMLCanvasElement>("k3-canvas"), $("k3-labels"), {
       onPlanet: (name) => choose({ planet: name }),
@@ -142,15 +146,17 @@ export function run() {
       onReady: () => { $("k3-loading").hidden = true; },
       labels: { planet: (n) => n, short: (n, back) => planets[n].short + (back && n !== "Rahu" && n !== "Ketu" ? t.retrogradeMark : ""), sign: (s) => SIGNS[s]!, house: (h) => t.house(h + 1), rising: t.zodiacEast, compass: t.compass },
     });
-  } catch { root.classList.add("is-plain"); }
-  slider.max = String(daysToNinety);
-  openSample();
-  if (!scene) {
-    $("k3-loading").hidden = true;
+  } catch {
+    root.classList.add("is-plain");
+    $("k3-loading").hidden = true; $("k3-plain").hidden = false;
     const draw = () => $("k3-plain").replaceChildren(el("p", t.noWebgl), fillTable());
-    $("k3-plain").hidden = false; draw(); slider.addEventListener("input", draw);
+    slider.addEventListener("input", draw);
     new MutationObserver(draw).observe($("k3-date"), { childList: true });
   }
+}
+
+export function run() {
+  slider.max = String(daysToNinety);
 
   slider.addEventListener("input", () => { setPlaying(false); moveTo(Number(slider.value)); });
   play.addEventListener("click", () => setPlaying(!playing));
@@ -164,13 +170,22 @@ export function run() {
   $("k3-open").addEventListener("click", () => dialog("k3-form").showModal());
   $("k3-about-open").addEventListener("click", () => dialog("k3-about").showModal());
   $("k3-table-open").addEventListener("click", () => { $("k3-table-date").textContent = on(dateAt(chart.birth, day)); $("k3-table-body").replaceChildren(fillTable()); dialog("k3-table").showModal(); });
-  document.querySelectorAll<HTMLElement>("#k3 dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d || (e.target as HTMLElement).closest("[data-close]")) (d as HTMLDialogElement).close(); }));
+  document.querySelectorAll<HTMLElement>("#k3 dialog").forEach((d) => d.addEventListener("click", (e) => { if ((e.target === d && !root.classList.contains("is-asking")) || (e.target as HTMLElement).closest("[data-close]")) (d as HTMLDialogElement).close(); }));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chosen && !document.querySelector("#k3 dialog[open]")) choose(null); });
   new ResizeObserver(measure).observe(root); new ResizeObserver(measure).observe(panel); new ResizeObserver(measure).observe(dock);
 
-  setUpForm(({ birth, place, clock }) => {
-    sample = false;
+  const openOwn = ({ birth, place, clock }: Entered) => {
+    begin(); sample = false;
     const date = birth.utc.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: birth.zone });
     open(birth, t.yours, t.bornIn(`${date}, ${clock ?? t.noTime}`, place));
-  });
+  };
+  const fill = setUpForm(openOwn), brought = collect();
+  if (brought) {
+    openOwn({ birth: { utc: new Date(brought.utc), lat: brought.town[3], lon: brought.town[4], zone: brought.zone, timeKnown: !!brought.clock }, place: label(brought.town), clock: brought.clock });
+    void fill(brought);
+  } else {
+    // Not a modal, so the site menu still works around it.
+    dialog("k3-form").show();
+    $("k3-sample").addEventListener("click", () => { dialog("k3-form").close(); begin(); openSample(); });
+  }
 }

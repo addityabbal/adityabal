@@ -18,7 +18,7 @@ const f = t.form;
     <link rel="apple-touch-icon" href="/kundli-3d/icon-192.png" />
   </Fragment>
 
-  <section id="k3" class="tone-dark" aria-labelledby="k3-title">
+  <section id="k3" class="tone-dark is-asking" aria-labelledby="k3-title">
     <canvas id="k3-canvas" tabindex="0" aria-label={t.hintSky} aria-describedby="k3-hint"></canvas>
     <div id="k3-labels"></div>
     <p id="k3-loading" role="status">{t.loading}</p>
@@ -71,6 +71,7 @@ const f = t.form;
     <dialog id="k3-form" aria-labelledby="k3-form-title">
       <form id="k3-birth" novalidate autocomplete="off">
         <div class="k3-panel-head"><h2 id="k3-form-title">{f.title}</h2><button type="button" class="k3-link" data-close data-cta="kundli3d.close_form">{t.close}</button></div>
+        <p class="k3-first">{f.intro}</p>
         <div class="k3-field">
           <label for="k3-date-input">{f.date}</label>
           <input id="k3-date-input" type="date" min="1900-01-01" aria-describedby="k3-date-error" />
@@ -93,7 +94,10 @@ const f = t.form;
           <label for="k3-which">{f.twice}</label>
           <select id="k3-which"></select>
         </div>
-        <button type="submit" class="cta" data-cta="kundli3d.submit">{f.submit}</button>
+        <div class="k3-actions">
+          <button type="submit" class="cta" data-cta="kundli3d.submit">{f.submit}</button>
+          <button type="button" class="k3-link k3-first" id="k3-sample" data-cta="kundli3d.first_sample">{f.sample}</button>
+        </div>
         <p class="k3-quiet">{f.private}</p>
       </form>
     </dialog>
@@ -181,6 +185,10 @@ const f = t.form;
 
   #k3 dialog { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); margin: auto; padding: var(--space-5); border: 0; border-radius: var(--radius-m); background: #14161f; color: var(--text); line-height: var(--lh-body); overflow: auto; }
   #k3 dialog#k3-table { width: min(40rem, calc(100vw - 2rem)); }
+  /* The first screen: only the birth form. The 3D view starts once it is filled in. */
+  .is-asking > :is(canvas, #k3-labels, #k3-loading, #k3-top, #k3-dock) { visibility: hidden; }
+  #k3.is-asking #k3-form { position: absolute; inset: 0; height: fit-content; max-height: calc(100% - 2rem); }
+  .is-asking #k3-form [data-close], #k3:not(.is-asking) .k3-first { display: none; }
   #k3 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   #k3-birth { display: grid; gap: var(--space-4); }
   .k3-field { position: relative; display: grid; gap: var(--space-2); }
@@ -194,7 +202,7 @@ const f = t.form;
   #k3-places { position: absolute; z-index: 5; top: 5rem; left: 0; right: 0; max-height: 13rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); background: #000; }
   #k3-places li { padding: var(--space-3) var(--space-4); cursor: pointer; }
   #k3-places [aria-selected="true"], #k3-places li:hover { background: var(--accent); color: #000; }
-  #k3-birth .cta { justify-self: start; }
+  #k3-birth .k3-actions { gap: var(--space-2) var(--space-5); }
   #k3-table-body, #k3-plain { overflow-x: auto; }
   .k3-table { width: 100%; border-collapse: collapse; }
   .k3-table :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
