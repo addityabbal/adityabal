@@ -14,7 +14,7 @@ metrics:
   - value: "5"
     label: "charts checked against AstroSage"
 demoUrl: "/astrology/3d"
-order: 3
+order: -1
 featured: true
 buildNotes:
   endToEnd:
