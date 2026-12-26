@@ -80,6 +80,13 @@ const f = t.form;
       </div>
     </div>
 
+    <!-- What the page will look like, behind the first form. Pictures of the app itself, for an evening that is nobody's chart. -->
+    <div id="k3-example" hidden>
+      <picture><source media="(max-width: 47.99rem)" srcset="/kundli-3d/example-sky-small.webp" /><img class="k3-example-sky" src="/kundli-3d/example-sky.webp" alt="" loading="lazy" /></picture>
+      <img class="k3-example-kundli" src="/kundli-3d/example-kundli.webp" alt="" loading="lazy" />
+      <p><strong>{f.example}</strong><span>{f.exampleMore}</span></p>
+    </div>
+
     <dialog id="k3-form" aria-labelledby="k3-form-title">
       <form id="k3-birth" novalidate autocomplete="off">
         <div class="k3-panel-head"><h2 id="k3-form-title">{f.title}</h2><button type="button" class="k3-link" data-close data-cta="kundli3d.close_form">{t.close}</button></div>
@@ -224,7 +231,32 @@ const f = t.form;
   #k3 dialog#k3-table { width: min(40rem, calc(100vw - 2rem)); }
   /* The first screen: only the birth form. The 3D view starts once it is filled in. */
   .is-asking > :is(canvas, #k3-labels, #k3-loading, #k3-top, #k3-dock) { visibility: hidden; }
-  #k3.is-asking #k3-form { position: absolute; inset: 0; height: fit-content; max-height: calc(100% - 2rem); }
+  #k3.is-asking #k3-form { position: absolute; inset: 0 clamp(1.5rem, 5vw, 6rem) 0 auto; margin-block: auto; height: fit-content; max-height: calc(100% - 2rem); }
+  #k3-example { position: absolute; inset: 0; pointer-events: none; }
+  #k3:not(.is-asking) #k3-example { display: none; }
+  .k3-example-sky { position: absolute; left: 0; top: 0; width: 85%; height: 100%; object-fit: cover; object-position: 45% 50%; mask-image: linear-gradient(90deg, #000 70%, transparent); }
+  .k3-example-kundli { position: absolute; left: var(--gutter); bottom: var(--space-6); width: min(20rem, 22%); border-radius: var(--radius-s); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 12px 40px #000; }
+  #k3-example p { position: absolute; left: var(--gutter); top: var(--space-4); display: flex; flex-wrap: wrap; column-gap: var(--space-3); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: rgb(0 0 0 / 0.72); }
+  @media (max-width: 63.99rem) {
+    #k3 { --strip: 18rem; }
+    #k3.is-asking #k3-form { inset: var(--strip) 0 auto; margin: 0 auto; max-height: calc(100% - var(--strip) - 0.75rem); }
+    #k3-example { bottom: auto; height: calc(var(--strip) + 2rem); overflow: hidden; }
+    .k3-example-sky { width: 100%; object-position: 50% 45%; mask-image: linear-gradient(#000 70%, transparent); }
+    .k3-example-kundli { left: auto; right: var(--gutter); top: 0.75rem; bottom: auto; width: calc(var(--strip) - 1.5rem); }
+  }
+  @media (max-width: 47.99rem) {
+    #k3 { --strip: 10.75rem; }
+    #k3-example { background: linear-gradient(#070a15 60%, transparent); }
+    .k3-example-sky { height: auto; top: -3.6rem; left: -0.75rem; width: 22rem; mask-image: linear-gradient(#000 73%, transparent 78%); }
+    #k3-example p { top: 0.6rem; padding: 0 var(--space-2); font-size: var(--fs-micro); }
+    #k3-example p span { display: none; }
+    #k3.is-asking #k3-form { padding: var(--space-4) var(--space-5); }
+    .is-asking #k3-birth { gap: var(--space-3); }
+  }
+  @media (max-width: 47.99rem) and (max-height: 44rem) {
+    #k3 { --strip: 8.25rem; }
+    .k3-example-sky { top: -3.1rem; width: 18rem; }
+  }
   .is-asking #k3-form [data-close], #k3:not(.is-asking) .k3-first { display: none; }
   #k3 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   #k3-birth { display: grid; gap: var(--space-4); }

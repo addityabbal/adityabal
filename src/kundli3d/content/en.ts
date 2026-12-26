@@ -83,7 +83,7 @@ export const t = {
   editForm: "Change details",
   positions: "All positions", about: "About",
   form: {
-    title: "Your birth details", intro: "Enter them to see the sky at your birth in 3D and read your reports.",
+    title: "Your birth details", intro: "Enter them to see the sky at your birth in 3D and read your reports.", example: "Example only", exampleMore: "Yours will show the sky and kundli at your birth.",
     date: "Date of birth", time: "Birth time (24-hour)", timeExample: "18:45", unknown: "I don't know my birth time",
     place: "Birthplace", placeExample: "Start typing a town or city", placeHint: "If your town isn't listed, choose the nearest one.",
     twice: "The clocks went back that day, so this time happened twice. Which one?", first: "First time", second: "Second time",

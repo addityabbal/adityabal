@@ -224,6 +224,7 @@ export function run() {
     void fill(brought);
   } else {
     // Not a modal, so the site menu still works around it.
+    $("k3-example").hidden = false;
     dialog("k3-form").show();
   }
 }
