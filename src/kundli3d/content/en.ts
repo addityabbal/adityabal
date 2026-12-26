@@ -55,7 +55,7 @@ export const t = {
   hintSky: "Planets are all around you. Tap the arrows or drag to find them, and tap one to fly to it.",
   hintSkyNoTime: "Tap the arrows or drag to look around, and tap a planet to fly to it. Without a birth time, there is no horizon or houses.",
   hintKundli: "Tap a box or a planet to read about it. A small R means retrograde.",
-  zodiacEast: "Rising",
+  zodiacEast: "Rising", zodiacEastShort: "Asc",
   compass: { N: "N", E: "E", S: "S", W: "W" },
   look: { left: "Look left", right: "Look right", up: "Look up", down: "Look down" },
   back: "Back to the sky", close: "Close",
@@ -106,6 +106,7 @@ export const t = {
     offline: "We couldn't confirm the human check. Check your connection and try again.",
   },
   aboutText: [
+    "In the kundali, the shaded box is the 1st house and holds the rising sign, also called the ascendant (Asc). The numbers are signs, from 1 for Aries to 12 for Pisces, and a small R means retrograde.",
     "The planets are placed at their real positions among the stars for the date shown. They are drawn far larger than they look in the real sky, and the stars stay visible by day, so you can see them.",
     "The horizon is the one at the birthplace at the moment of birth. It stays fixed while the slider moves, so the planets drift through the signs instead of spinning around you once a day.",
     "Settings: sidereal zodiac, Lahiri ayanamsa, whole-sign houses, mean Rahu and Ketu, and a 365.25-day dasha year.",

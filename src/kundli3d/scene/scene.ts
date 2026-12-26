@@ -12,7 +12,7 @@ export interface Hooks {
   onHouse(index: number): void;
   onReady(): void;
   onOffScreen(planets: OffScreen): void;
-  labels: { planet(name: Planet): string; short(name: Planet, retrograde: boolean): string; sign(sign: number): string; house(index: number): string; rising: string; compass: Record<"N" | "E" | "S" | "W", string> };
+  labels: { planet(name: Planet): string; short(name: Planet, retrograde: boolean): string; sign(sign: number): string; house(index: number): string; rising: string; risingShort: string; compass: Record<"N" | "E" | "S" | "W", string> };
 }
 
 const ASSETS = "/kundli-3d/";
@@ -382,9 +382,13 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
     if (now !== offScreen) { offScreen = now; hooks.onOffScreen(out); }
   }
 
+  let flatText = "";
   /** Moves the text to match the picture. */
   function write(visit: number) {
     const taken: { x: number; y: number; w: number; h: number }[] = [], k = size.h / 2 / Math.tan((camera.fov / 2) * RAD), inKundli = foldClock > 0.93, moving = foldClock > 0.02 && !inKundli;
+    // Words in the kundli shrink with it, so they never crowd a small chart. A chart unit is FLAT long.
+    const side = (2 * FLAT * k) / camera.position.length(), flat = clamp(side * 0.04, 8, 12);
+    if (inKundli) { const px = `${flat.toFixed(1)}px`; if (px !== flatText) { flatText = px; layer.style.setProperty("--flat", px); } }
     const skyText = (1 - clamp(foldClock * 8, 0, 1)) * (1 - clamp(visit * 3, 0, 1));
     const rows = globes.map((g) => { const p = project(g.group.position); g.at.set(p.x, p.y); g.seen = p.ok && p.x > -60 && p.y > -60 && p.x < size.w + 60 && p.y < size.h + 60; return { g, p, r: (g.radius / camera.position.distanceTo(g.group.position)) * k }; }).sort((a, b) => a.p.y - b.p.y);
     for (const { g, p, r } of rows) {
@@ -393,7 +397,7 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
       if (g.label.textContent !== text) g.label.textContent = text;
       g.label.classList.toggle("is-low", !inKundli && hasGround && g.group.position.y < 0);
       g.label.classList.toggle("is-flat", inKundli);
-      let y = p.y + r * (g.name === "Rahu" ? 1.25 : 1) + (inKundli ? 9 : 16);
+      let y = p.y + r * (g.name === "Rahu" ? 1.25 : 1) + (inKundli ? flat * 0.75 : 16);
       const w = text.length * 7.6 + 14;
       if (show && !inKundli) for (let turn = 0; turn < 6; turn++) { const hit = taken.find((o) => Math.abs(o.x - p.x) < (o.w + w) / 2 && Math.abs(o.y - y) < (o.h + 20) / 2); if (!hit) break; y = hit.y + 21; }
       const drawn = show && (inKundli || y < size.h - insets.bottom + 6);
@@ -409,6 +413,9 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
       put(numberTags[h]!, n.x, n.y, inKundli ? 1 : 0);
     }
     const rise = lagnaLon === null ? null : inKundli ? project(flatPoint(0, 0.88)) : project(direction(lagnaLon, 0).multiplyScalar(BELT * 1.5));
+    const riseText = inKundli && side < 360 ? hooks.labels.risingShort : hooks.labels.rising;
+    if (risingTag.textContent !== riseText) risingTag.textContent = riseText;
+    risingTag.classList.toggle("is-flat", inKundli);
     if (rise) put(risingTag, rise.x, rise.y, inKundli ? 1 : rise.ok && clear(rise.y) && !taken.some((o) => Math.abs(o.x - rise.x) < o.w / 2 + 34 && Math.abs(o.y - rise.y) < 22) ? skyText : 0); else put(risingTag, 0, 0, 0);
     compassAt.forEach((d, i) => { const c = project(tmpDir.copy(d).multiplyScalar(100)); put(compassTags[i]!, c.x, c.y, hasGround && c.ok && clear(c.y) ? skyText : 0); });
   }

@@ -194,9 +194,9 @@ function fillTable() {
 /** Tells the scene how much of the picture is covered, so the chart sits in the clear part. */
 function measure() {
   const box = stage.getBoundingClientRect(), at = (id: string) => $(id).getBoundingClientRect(), lower = chosen && phone.matches ? "k3-panel" : "k3-dock";
-  const bottom = box.bottom - at(lower).top + 8, side = chosen && !phone.matches ? box.right - at("k3-panel").left + 8 : 8;
+  const bottom = box.bottom - at(lower).top + 8, side = chosen && !phone.matches ? box.right - at("k3-panel").left + 8 : phone.matches ? 20 : 8;
   // Either under the heading or beside it, whichever leaves more room for the square chart.
-  const under = { top: at("k3-top").bottom - box.top + 8, bottom, left: 8, right: side };
+  const under = { top: at("k3-top").bottom - box.top + 8, bottom, left: phone.matches ? 20 : 8, right: side };
   const beside = { top: 24, bottom, left: at("k3-heading").right - box.left + 16, right: Math.max(side, box.right - at("k3-reports").left + 16) };
   const room = (i: typeof under) => Math.min(box.width - i.left - i.right, box.height - i.top - i.bottom);
   scene?.setInsets(room(beside) > room(under) ? beside : under);
@@ -219,7 +219,7 @@ function begin() {
         b.setAttribute("aria-label", `${t.look[b.dataset.look as keyof typeof out]}${names.length ? `: ${names.join(", ")}` : ""}`);
       }),
       onReady: () => { $("k3-loading").hidden = true; },
-      labels: { planet: (n) => n, short: (n, back) => planets[n].short + (back && n !== "Rahu" && n !== "Ketu" ? t.retrogradeMark : ""), sign: (s) => SIGNS[s]!, house: (h) => t.house(h + 1), rising: t.zodiacEast, compass: t.compass },
+      labels: { planet: (n) => n, short: (n, back) => planets[n].short + (back && n !== "Rahu" && n !== "Ketu" ? t.retrogradeMark : ""), sign: (s) => SIGNS[s]!, house: (h) => t.house(h + 1), rising: t.zodiacEast, risingShort: t.zodiacEastShort, compass: t.compass },
     });
   } catch {
     root.classList.add("is-plain");
