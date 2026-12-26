@@ -88,7 +88,7 @@ export const t = {
     date: "Date of birth", time: "Birth time (24-hour)", timeExample: "18:45", unknown: "I don't know my birth time",
     place: "Birthplace", placeExample: "Start typing a town or city", placeHint: "If your town isn't listed, choose the nearest one.",
     twice: "The clocks went back that day, so this time happened twice. Which one?", first: "First time", second: "Second time",
-    submit: "Show my kundali", private: "Your 3D chart is worked out in this browser. When you scroll down to your reports, your birth moment and birthplace coordinates are sent once to create them. Nothing is saved. The town list is downloaded by the first two letters you type.",
+    submit: "Show my kundali", private: "Your 3D chart is worked out in this browser. When you scroll down to your reports, your birth moment and birthplace coordinates are sent once to create them. Nothing is saved. Cloudflare checks that you're not a bot, and your birth details aren't part of that check. The town list is downloaded by the first two letters you type.",
     zone: (at: string, offset: string) => `${at} Clocks there were set to ${offset} on that date.`,
     errors: {
       date: "Choose the day, month and year. It must be a real date and not in the future.", time: "Enter the time as HH:MM on a 24-hour clock, such as 18:45.",
@@ -97,6 +97,13 @@ export const t = {
       skipped: "The clocks jumped forward past this time that day. Check the birth time.", future: "This birth time is in the future.",
       polar: "Birthplaces this close to the poles aren't supported.",
     },
+  },
+  human: {
+    checking: "Checking that you're human…", tick: "Tick the box to show you're human.",
+    failed: "The human check didn't go through. Please try again.",
+    blocked: "The human check didn't load. Turn off any ad blocker for this page, or check your connection, then try again.",
+    busy: "That was a lot of tries in one minute. Please wait a minute and try again.",
+    offline: "We couldn't confirm the human check. Check your connection and try again.",
   },
   aboutText: [
     "The planets are placed at their real positions among the stars for the date shown. They are drawn far larger than they look in the real sky, and the stars stay visible by day, so you can see them.",

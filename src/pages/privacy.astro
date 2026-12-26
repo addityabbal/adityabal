@@ -38,7 +38,8 @@ import { site } from "../data/site";
       <p>
         Your birth date, time and place stay in your browser, and the 3D chart is worked out there. When you scroll down to the
         reports on that page, your birth moment and the birthplace's latitude and longitude are sent to this site once, as described above, and
-        are not saved or logged.
+        are not saved or logged. Before your kundali opens, Cloudflare Turnstile checks that you are not a bot. That check is not
+        given your birth details, and the same short-lived security cookie records that you passed.
         The town list is downloaded in small files, each named by the first two letters of the town you type. If you open it
         from your astrology report, your birth details are passed along inside your browser tab and deleted from it as soon as
         the 3D page has read them.

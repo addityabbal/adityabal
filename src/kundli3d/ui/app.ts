@@ -4,6 +4,7 @@ import { houses, planets, signs, t } from "../content/en.ts";
 import { createScene, type Mode, type OffScreen, type Scene } from "../scene/scene.ts";
 import { label, setUpForm, type Entered } from "./form.ts";
 import { collect } from "./handoff.ts";
+import { alreadyPassed } from "./human.ts";
 import { MESSAGES, post, renderReport, type Panels, type Report } from "../../scripts/astrology-view.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -229,7 +230,7 @@ function begin() {
   }
 }
 
-export function run() {
+export async function run() {
   slider.max = String(daysToNinety);
 
   slider.addEventListener("input", () => { setPlaying(false); moveTo(Number(slider.value)); });
@@ -258,12 +259,13 @@ export function run() {
     open(birth, t.yours, t.bornIn(`${date}, ${clock ?? t.noTime}`, place));
   };
   const fill = setUpForm(openOwn), brought = collect();
-  if (brought) {
+  if (brought && (await alreadyPassed())) {
     openOwn({ birth: { utc: new Date(brought.utc), lat: brought.town[3], lon: brought.town[4], zone: brought.zone, timeKnown: !!brought.clock }, place: label(brought.town), clock: brought.clock });
     void fill(brought);
   } else {
     // Not a modal, so the site menu still works around it.
     $("k3-example").hidden = false;
     dialog("k3-form").show();
+    if (brought) { await fill(brought); $<HTMLFormElement>("k3-birth").requestSubmit(); }
   }
 }

@@ -1,4 +1,5 @@
 // POST /api/astrology: birth chart, today's report and life report for /astrology.
+//   { action: "check", token? }                             -> human check for /astrology/3d, no birth details
 //   { action: "report", utc, timeKnown, lat, lon, token? }  -> JSON, no AI involved
 //   { action: "wording", utc, timeKnown, lat, lon }         -> one JSON line per section, reworded by AI
 // Birth details are used for this one answer and never stored or logged. The visitor's name is not sent.
@@ -94,6 +95,24 @@ export const POST: APIRoute = async ({ request }) => {
   } catch {
     /* handled below */
   }
+
+  if (body && typeof body === "object" && body.action === "check") {
+    if (await hasValidSession(request, COOKIE)) return json(200, { ok: true });
+    if (typeof body.token !== "string") return json(403, { error: "captcha_required" });
+    // Counted apart from reports, so the check never uses up a visitor's report allowance.
+    if (!(await rateLimitOk(`${DEMO}-check:${ip}`))) return json(429, { error: "rate_limited" }, { "retry-after": "60" });
+    let human = false;
+    try {
+      human = await verifyTurnstile(body.token, ip, DEMO);
+    } catch {
+      console.error("astrology: could not reach the human check");
+      return json(503, { error: "unavailable" });
+    }
+    await logRequest(DEMO, ip, human ? "ok" : "captcha_failed", "check");
+    if (!human) { track("turnstile_failed"); return json(403, { error: "captcha_required" }); }
+    return json(200, { ok: true }, { "set-cookie": await sessionCookie(COOKIE, "/api/astrology") });
+  }
+
   const birth = body && typeof body === "object" ? readBirth(body) : null;
   if (!body || !birth) return json(400, { error: "bad_birth_details" });
 

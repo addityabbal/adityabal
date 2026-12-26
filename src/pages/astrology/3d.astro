@@ -1,11 +1,18 @@
 ---
 // /astrology/3d: a birth chart as a sky to look around in, which folds into a North Indian kundli.
-// Everything is worked out in the browser. Code in src/kundli3d, artwork from blender/.
+// The chart is worked out in the browser. Code in src/kundli3d, artwork from blender/.
+// Rendered on demand so it can read the public Turnstile site key.
+import { env } from "cloudflare:workers";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BirthDate from "../../components/BirthDate.astro";
 import { t } from "../../kundli3d/content/en";
 
+export const prerender = false;
+const siteKey = env.TURNSTILE_SITE_KEY ?? "";
 const f = t.form;
+Astro.response.headers.set("cache-control", "public, max-age=300");
+Astro.response.headers.set("x-content-type-options", "nosniff");
+Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
 ---
 <BaseLayout
   path="/astrology/3d"
@@ -17,6 +24,7 @@ const f = t.form;
   <Fragment slot="head">
     <link rel="manifest" href="/kundli-3d/app.webmanifest" />
     <link rel="apple-touch-icon" href="/kundli-3d/icon-192.png" />
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   </Fragment>
 
   <section id="k3" class="tone-dark is-asking" aria-labelledby="k3-title">
@@ -118,8 +126,10 @@ const f = t.form;
           <label for="k3-which">{f.twice}</label>
           <select id="k3-which"></select>
         </div>
+        <div id="k3-human" data-sitekey={siteKey} hidden></div>
+        <p id="k3-human-status" role="status"></p>
         <div class="k3-actions">
-          <button type="submit" class="cta" data-cta="kundli3d.submit">{f.submit}</button>
+          <button type="submit" class="cta" id="k3-submit" data-cta="kundli3d.submit">{f.submit}</button>
         </div>
         <p class="k3-quiet">{f.private}</p>
       </form>
@@ -319,6 +329,9 @@ const f = t.form;
   #k3-places { position: absolute; z-index: 5; top: 5rem; left: 0; right: 0; max-height: 13rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); background: #000; }
   #k3-places li { padding: var(--space-3) var(--space-4); cursor: pointer; }
   #k3-places [aria-selected="true"], #k3-places li:hover { background: var(--accent); color: #000; }
+  #k3-human { min-height: 65px; }
+  #k3-human-status:empty { display: none; }
+  #k3-submit:disabled { opacity: 0.6; cursor: default; }
   #k3-birth .k3-actions { gap: var(--space-2) var(--space-5); }
   #k3-table-body, #k3-plain { overflow-x: auto; }
   .k3-table { width: 100%; border-collapse: collapse; }

@@ -4,8 +4,6 @@ import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
 import { birthDate } from "./birth-date";
 import { MESSAGES, paint, post, renderReport, type Panels, type Report } from "./astrology-view";
 
-declare global { interface Window { turnstile?: { render(el: HTMLElement, o: Record<string, unknown>): string; getResponse(id: string): string | undefined; reset(id: string): void } } }
-
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
 const input = { name: $<HTMLInputElement>("name"), date: birthDate("date"), time: $<HTMLInputElement>("time"), place: $<HTMLInputElement>("place"), offset: $<HTMLInputElement>("offset") };

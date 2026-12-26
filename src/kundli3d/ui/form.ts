@@ -3,6 +3,7 @@ import type { Birth } from "../astro/sky.ts";
 import { t } from "../content/en.ts";
 import { resolveBirthTime, type Moment } from "../../lib/astrology/time.ts";
 import { birthDate } from "../../scripts/birth-date.ts";
+import { checkHuman } from "./human.ts";
 import type { Handoff, Town as Row } from "./handoff.ts";
 
 export interface Entered { birth: Birth; place: string; clock: string | null }
@@ -86,8 +87,8 @@ export function setUpForm(done: (e: Entered) => void) {
   unknown.addEventListener("change", () => { time.disabled = unknown.checked; if (unknown.checked) { time.value = ""; fail("time", ""); } showZone(); });
   date.onChange(showZone); time.addEventListener("change", showZone);
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  /** The details as entered, or null with the problems marked. */
+  function read(): Entered | null {
     for (const f of ["date", "time", "place"] as const) fail(f, "");
     const bad: string[] = [], check = (ok: boolean, f: "date" | "time" | "place", m: string) => { if (!ok) { fail(f, m); bad.push(f); } };
     check(!!date.value && date.value >= "1900-01-01" && date.value <= today(), "date", t.form.errors.date);
@@ -100,9 +101,26 @@ export function setUpForm(done: (e: Entered) => void) {
       if (found === "skipped" || !found) check(false, "time", t.form.errors.skipped);
       else { utc = found[Math.max(0, found.length > 1 ? which.selectedIndex : 0)]!.utc; check(unknown.checked || utc.getTime() <= Date.now(), "time", t.form.errors.future); }
     }
-    if (bad.length) { (bad[0] === "date" ? date : $(`k3-${bad[0]}`)).focus(); return; }
-    dialog.close();
-    done({ birth: { utc: utc!, lat: picked![3], lon: picked![4], zone: zones[picked![5]]!, timeKnown: !unknown.checked }, place: label(picked!), clock: unknown.checked ? null : clock() });
+    if (bad.length) { (bad[0] === "date" ? date : $(`k3-${bad[0]}`)).focus(); return null; }
+    return { birth: { utc: utc!, lat: picked![3], lon: picked![4], zone: zones[picked![5]]!, timeKnown: !unknown.checked }, place: label(picked!), clock: unknown.checked ? null : clock() };
+  }
+
+  const submit = $<HTMLButtonElement>("k3-submit"), status = $("k3-human-status");
+  let check: AbortController | null = null;
+  const say = (text: string, problem = false) => { status.textContent = text; status.classList.toggle("k3-error", problem); };
+  dialog.addEventListener("close", () => { check?.abort(); say(""); });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (check || !read()) return;
+    const mine = (check = new AbortController());
+    submit.disabled = true;
+    const problem = await checkHuman($("k3-human"), say, mine.signal);
+    check = null; submit.disabled = false;
+    if (mine.signal.aborted) return;
+    say(problem, true);
+    // Read again, because the details can be changed while the check runs.
+    const entered = problem ? null : read();
+    if (entered) { dialog.close(); done(entered); }
   });
 
   /** Fills the form with details typed on the report page, so they can be changed here. */
