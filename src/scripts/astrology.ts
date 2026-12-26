@@ -119,7 +119,7 @@ $("birth").addEventListener("submit", async (e) => {
   const bad: string[] = [], check = (ok: boolean, f: string, m: string) => { if (!ok) { fail(f, m); bad.push(f); } };
   const name = input.name.value.trim(), date = input.date.value;
   check(!!name, "name", "Enter a name.");
-  check(!!date && date >= "1900-01-01" && date <= local, "date", "Choose the day, month and year. The date can't be in the future.");
+  check(!!date && date >= "1900-01-01" && date <= local, "date", "Choose the day, month and year. It must be a real date and not in the future.");
   check(/^([01]\d|2[0-3]):[0-5]\d$/.test(clock()), "time", "Enter the time as HH:MM on a 24-hour clock, such as 18:45.");
   check(!!picked, "place", "Choose your birthplace from the list.");
   let utc: Date | null = null;
