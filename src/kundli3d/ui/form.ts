@@ -2,6 +2,7 @@
 import type { Birth } from "../astro/sky.ts";
 import { t } from "../content/en.ts";
 import { resolveBirthTime, type Moment } from "../../lib/astrology/time.ts";
+import { birthDate } from "../../scripts/birth-date.ts";
 import type { Handoff, Town as Row } from "./handoff.ts";
 
 export interface Entered { birth: Birth; place: string; clock: string | null }
@@ -12,15 +13,15 @@ export const label = (r: Row) => [r[6] ? `${r[0]} (${r[6]})` : r[0], r[1], r[2]]
 const offsetText = (min: number) => { const a = Math.abs(Math.round(min)); return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`; };
 
 export function setUpForm(done: (e: Entered) => void) {
-  const dialog = $<HTMLDialogElement>("k3-form"), form = $<HTMLFormElement>("k3-birth"), date = $<HTMLInputElement>("k3-date-input"), time = $<HTMLInputElement>("k3-time"), unknown = $<HTMLInputElement>("k3-unknown"), place = $<HTMLInputElement>("k3-place"), list = $("k3-places"), which = $<HTMLSelectElement>("k3-which"), info = $("k3-place-info");
+  const dialog = $<HTMLDialogElement>("k3-form"), form = $<HTMLFormElement>("k3-birth"), date = birthDate("k3-date-input"), time = $<HTMLInputElement>("k3-time"), unknown = $<HTMLInputElement>("k3-unknown"), place = $<HTMLInputElement>("k3-place"), list = $("k3-places"), which = $<HTMLSelectElement>("k3-which"), info = $("k3-place-info");
   const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const files = new Map<string, Promise<Row[]>>();
   let zones: string[] = [], matches: Row[] = [], active = -1, picked: Row | null = null, search = 0;
-  date.max = today();
 
   function fail(field: "date" | "time" | "place", message: string) {
-    const box = $(`k3-${field}-error`), control = field === "date" ? date : $(`k3-${field}`);
-    box.textContent = message; box.hidden = !message; control.setAttribute("aria-invalid", String(!!message));
+    const box = $(`k3-${field}-error`), bad = !!message;
+    box.textContent = message; box.hidden = !bad;
+    if (field === "date") date.invalid(bad); else $(`k3-${field}`).setAttribute("aria-invalid", String(bad));
   }
   async function load(key: string): Promise<Row[]> {
     if (!files.has(key)) files.set(key, fetch(`/places/${key}.json`).then((r) => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(new Error("places")))));
@@ -83,7 +84,7 @@ export function setUpForm(done: (e: Entered) => void) {
   }
   time.addEventListener("input", () => { const d = time.value.replace(/\D/g, "").slice(0, 4); if (!time.value.includes(":") && d.length >= 3) time.value = `${d.slice(0, 2)}:${d.slice(2)}`; });
   unknown.addEventListener("change", () => { time.disabled = unknown.checked; if (unknown.checked) { time.value = ""; fail("time", ""); } showZone(); });
-  for (const i of [date, time]) i.addEventListener("change", showZone);
+  date.onChange(showZone); time.addEventListener("change", showZone);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();

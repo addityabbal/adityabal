@@ -4,6 +4,7 @@
 // Every control has a fixed data-cta, so analytics never receives what a visitor types or picks.
 import { env } from "cloudflare:workers";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import BirthDate from "../../components/BirthDate.astro";
 import Hero from "../../components/Hero.astro";
 
 export const prerender = false;
@@ -29,9 +30,8 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <p class="error" id="name-error" hidden></p>
         </div>
         <div class="pair">
-          <div class="field">
-            <label for="date">Date of birth</label>
-            <input id="date" name="date" type="date" min="1900-01-01" required />
+          <div class="field wide">
+            <BirthDate id="date" label="Date of birth" error="date-error" />
             <p class="error" id="date-error" hidden></p>
           </div>
           <div class="field">
@@ -108,7 +108,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   :root[data-theme="dark"] .card { --bad: #ff8a80; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { --bad: #ff8a80; } }
   .pair { display: grid; gap: var(--space-5); }
-  @media (min-width: 36rem) { .pair { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 36rem) { .pair { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
   .check { display: inline-flex; gap: var(--space-2); align-items: center; min-height: 2.75rem; font-size: var(--fs-small); }
   .check input { width: 1.2rem; height: 1.2rem; }
   .hint, .sub { color: var(--text-2); font-size: var(--fs-small); }

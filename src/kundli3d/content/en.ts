@@ -90,7 +90,7 @@ export const t = {
     submit: "Show my sky", private: "Your 3D chart is worked out in this browser. If you open a report, your birth moment and birthplace coordinates are sent once to create it. Nothing is saved. The town list is downloaded by the first two letters you type.",
     zone: (at: string, offset: string) => `${at} Clocks there were set to ${offset} on that date.`,
     errors: {
-      date: "Enter a date from 1900 to today.", time: "Enter the time as HH:MM on a 24-hour clock, such as 18:45.",
+      date: "Choose the day, month and year. The date can't be in the future.", time: "Enter the time as HH:MM on a 24-hour clock, such as 18:45.",
       place: "Choose your birthplace from the list.", noMatch: "No match. Check the spelling or try the nearest larger town.",
       townList: "The town list didn't load. Check your connection and type again.",
       skipped: "The clocks jumped forward past this time that day. Check the birth time.", future: "This birth time is in the future.",
