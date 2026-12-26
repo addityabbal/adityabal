@@ -1,6 +1,7 @@
 // Browser side of /astrology: place search, birth time checks, the report view and the PDF button.
 import { resolveBirthTime, type Moment } from "../lib/astrology/time";
 import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
+import { checkHuman, forgetPass } from "../kundli3d/ui/human";
 import { birthDate } from "./birth-date";
 import { MESSAGES, paint, post, renderReport, type Panels, type Report } from "./astrology-view";
 
@@ -98,16 +99,6 @@ unknown.addEventListener("change", () => { input.time.disabled = unknown.checked
 input.date.onChange(showZone);
 for (const i of [input.time, input.offset]) i.addEventListener("change", showZone);
 
-// ── Human check. It only unlocks AI wording, so a failure never blocks the reading. ─
-let widget: string | null = null;
-const box = $("human");
-function mountCheck(tries = 0) {
-  if (widget !== null || !box.dataset.sitekey) return;
-  if (window.turnstile) { try { widget = window.turnstile.render(box, { sitekey: box.dataset.sitekey, action: "astrology", appearance: "interaction-only" }); } catch { /* the plain reading still works */ } }
-  else if (tries < 40) setTimeout(() => mountCheck(tries + 1), 250);
-}
-mountCheck();
-
 // ── Submit ──────────────────────────────────────────────────────────────────
 let current: { report: Report; name: string; born: string; wording: Record<string, string[]>; sky: Handoff } | null = null, run = 0;
 
@@ -132,12 +123,16 @@ $("birth").addEventListener("submit", async (e) => {
 
   const sky: Handoff = { utc: utc!.toISOString(), date, clock: unknown.checked ? null : clock(), zone: zones[picked![5]]!, town: picked! };
   const turn = ++run, birth = { utc: utc!.toISOString(), timeKnown: !unknown.checked, lat: picked![3], lon: picked![4] };
-  go.disabled = true; go.textContent = "Working out your chart…";
+  const say = (text: string) => { $("human-status").textContent = text; };
+  go.disabled = true;
+  const problem = await checkHuman($("human"), say, new AbortController().signal);
+  say("");
+  if (problem) { fail("form", problem); go.disabled = false; return; }
+  go.textContent = "Working out your chart…";
   try {
-    const token = widget !== null ? window.turnstile?.getResponse(widget) : undefined;
-    const res = await post({ action: "report", ...birth, ...(token ? { token } : {}) });
-    if (widget !== null) window.turnstile?.reset(widget);
+    const res = await post({ action: "report", ...birth });
     const data = (await res.json().catch(() => ({}))) as Report & { error?: string };
+    if (data.error === "captcha_required") forgetPass();
     if (!res.ok) { fail("form", MESSAGES[data.error ?? ""] ?? "Something went wrong. Please try again."); return; }
     const shown = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     current = { report: data, name, born: `Born ${shown}${unknown.checked ? "" : ` at ${clock()}`}, ${label(picked!)}`, wording: {}, sky };

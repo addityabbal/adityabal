@@ -15,6 +15,7 @@ export interface Panels { today: HTMLElement; life: HTMLElement; chart: HTMLElem
 export const MESSAGES: Record<string, string> = {
   rate_limited: "That was a lot of reports in one minute. Please wait a minute and try again.",
   bad_birth_details: "Those details can't be used. Check the date, and note that birthplaces near the poles aren't supported.",
+  captcha_required: "The human check has run out. Please try again.",
   unavailable: "The report service isn't available right now. Please try again later.",
 };
 export const post = (body: object) => fetch("/api/astrology", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

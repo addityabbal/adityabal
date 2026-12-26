@@ -126,7 +126,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <label for="k3-which">{f.twice}</label>
           <select id="k3-which"></select>
         </div>
-        <div id="k3-human" data-sitekey={siteKey} hidden></div>
+        <div id="k3-human" data-sitekey={siteKey} data-theme="dark" hidden></div>
         <p id="k3-human-status" role="status"></p>
         <div class="k3-actions">
           <button type="submit" class="cta" id="k3-submit" data-cta="kundli3d.submit">{f.submit}</button>
@@ -152,6 +152,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
       <button type="button" id="k3-peek" data-cta="kundli3d.scroll_reports">{t.reports.scroll}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></button>
       <div class="k3-pages">
         <p id="k3-read-status" role="status"></p>
+        <div id="k3-read-human" data-sitekey={siteKey} data-theme="dark" hidden></div>
         <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
         {(["today", "life", "chart"] as const).map((k) => <section data-page={k} tabindex="-1" aria-labelledby={`k3-h-${k}`} hidden><h2 id={`k3-h-${k}`}>{t.reports[k]}</h2><div id={`k3-read-${k}`}></div></section>)}
         <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>

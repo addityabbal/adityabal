@@ -4,7 +4,7 @@ import { houses, planets, signs, t } from "../content/en.ts";
 import { createScene, type Mode, type OffScreen, type Scene } from "../scene/scene.ts";
 import { label, setUpForm, type Entered } from "./form.ts";
 import { collect } from "./handoff.ts";
-import { alreadyPassed } from "./human.ts";
+import { alreadyPassed, checkHuman, forgetPass } from "./human.ts";
 import { MESSAGES, post, renderReport, type Panels, type Report } from "../../scripts/astrology-view.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -97,6 +97,7 @@ const PAGES = ["today", "life", "chart"] as const;
 const stage = $("k3-stage"), reader = $("k3-read"), pages: Panels = { today: $("k3-read-today"), life: $("k3-read-life"), chart: $("k3-read-chart") }, reportButtons = [...document.querySelectorAll<HTMLButtonElement>("#k3-reports button")];
 const section = (k: Page) => document.querySelector<HTMLElement>(`[data-page="${k}"]`)!;
 const gently: ScrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+let recheck: AbortController | null = null;
 let reading = false, report: "none" | "loading" | "ready" = "none", asked = 0, wanted: Page | null = null;
 
 /** Lights up the one button that says where the visitor is. */
@@ -137,11 +138,17 @@ function goTo(page: Page) {
 async function loadReport() {
   const turn = ++asked, status = $("k3-read-status"), retry = $("k3-read-retry"), { utc, lat, lon, timeKnown } = chart.birth;
   report = "loading"; status.textContent = t.reports.working; retry.hidden = true;
-  let problem = "";
-  try {
+  // Most visitors passed this at the form. It asks again only if they stayed longer than a pass lasts.
+  recheck?.abort();
+  const mine = (recheck = new AbortController());
+  let problem = await checkHuman($("k3-read-human"), (text) => { if (turn === asked) status.textContent = text; }, mine.signal);
+  if (turn !== asked) return;
+  if (!problem) try {
+    status.textContent = t.reports.working;
     const res = await post({ action: "report", utc: new Date(Math.min(utc.getTime(), Date.now() - 60000)).toISOString(), timeKnown, lat, lon });
     const data = (await res.json().catch(() => null)) as (Report & { error?: string }) | null;
     if (turn !== asked) return;
+    if (data?.error === "captcha_required") forgetPass();
     if (res.ok && data) renderReport(data, {}, pages); else problem = MESSAGES[data?.error ?? ""] ?? t.reports.failed;
   } catch { problem = t.reports.offline; }
   if (turn !== asked) return;
@@ -151,7 +158,7 @@ async function loadReport() {
   if (!problem && wanted && reading) { const page = wanted; wanted = null; goTo(page); }
 }
 function clearReport() {
-  asked++; report = "none"; wanted = null;
+  asked++; recheck?.abort(); report = "none"; wanted = null;
   for (const k of PAGES) section(k).hidden = true;
   Object.values(pages).forEach((p: HTMLElement) => p.replaceChildren());
   $("k3-read-status").textContent = ""; $("k3-read-retry").hidden = $("k3-read-note").hidden = true;

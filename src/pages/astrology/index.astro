@@ -59,10 +59,11 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <p class="hint">Leave this empty unless you know the clocks were set differently.</p>
           <p class="error" id="offset-error" hidden></p>
         </details>
-        <div id="human" data-sitekey={siteKey}></div>
+        <div id="human" data-sitekey={siteKey} hidden></div>
+        <p class="hint" id="human-status" role="status"></p>
         <button class="cta" type="submit" id="go" data-cta="astro.submit">Create my report</button>
         <p class="error" id="form-error" role="alert" hidden></p>
-        <p class="hint">For guidance and entertainment. Your birth details are used once to create the report and are not saved. <a href="/privacy" data-cta="astro.privacy">Privacy</a></p>
+        <p class="hint">For guidance and entertainment. Your birth details are used once to create the report and are not saved. Cloudflare checks that you're not a bot, and your birth details aren't part of that check. <a href="/privacy" data-cta="astro.privacy">Privacy</a></p>
       </form>
       <noscript>This page needs JavaScript to create a report.</noscript>
     </div>
@@ -112,6 +113,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .check { display: inline-flex; gap: var(--space-2); align-items: center; min-height: 2.75rem; font-size: var(--fs-small); }
   .check input { width: 1.2rem; height: 1.2rem; }
   .hint, .sub { color: var(--text-2); font-size: var(--fs-small); }
+  #human-status:empty { display: none; }
   .error { color: var(--bad); font-size: var(--fs-small); }
   #places { position: absolute; z-index: 5; top: 5.4rem; left: 0; right: 0; max-height: 18rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg); box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); }
   #places li { padding: var(--space-3) var(--space-4); cursor: pointer; }

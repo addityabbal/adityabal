@@ -1,6 +1,6 @@
 // POST /api/astrology: birth chart, today's report and life report for /astrology.
-//   { action: "check", token? }                             -> human check for /astrology/3d, no birth details
-//   { action: "report", utc, timeKnown, lat, lon, token? }  -> JSON, no AI involved
+//   { action: "check", token? }                             -> human check for both pages, no birth details
+//   { action: "report", utc, timeKnown, lat, lon, token? }  -> JSON, no AI involved. Needs a passed check
 //   { action: "wording", utc, timeKnown, lat, lon }         -> one JSON line per section, reworded by AI
 // Birth details are used for this one answer and never stored or logged. The visitor's name is not sent.
 import type { APIRoute } from "astro";
@@ -122,6 +122,18 @@ export const POST: APIRoute = async ({ request }) => {
     return json(429, { error: "rate_limited" }, { "retry-after": "60" });
   }
 
+  // No report without a passed human check, whether or not AI is involved.
+  const headers: Record<string, string> = {};
+  if (!(await hasValidSession(request, COOKIE))) {
+    if (body.action !== "report" || typeof body.token !== "string") return json(403, { error: "captcha_required" });
+    if (!(await verifyTurnstile(body.token, ip, DEMO))) {
+      await logRequest(DEMO, ip, "captcha_failed", "report");
+      track("turnstile_failed");
+      return json(403, { error: "captcha_required" });
+    }
+    headers["set-cookie"] = await sessionCookie(COOKIE, "/api/astrology");
+  }
+
   let rules: Rule[] = [];
   try {
     rules = await loadRules();
@@ -134,18 +146,11 @@ export const POST: APIRoute = async ({ request }) => {
   const report = build(birth, rules, now);
 
   if (body.action === "report") {
-    // The human check only unlocks AI wording. Without it the reading still works in its plain form.
-    const headers: Record<string, string> = {};
-    let ai = await hasValidSession(request, COOKIE);
-    if (!ai && typeof body.token === "string" && (await verifyTurnstile(body.token, ip, DEMO))) {
-      headers["set-cookie"] = await sessionCookie(COOKIE, "/api/astrology");
-      ai = true;
-    }
     const change = report.today ? nextMoonSign(now, 24, moonSign) : null;
     await logRequest(DEMO, ip, "ok", "report");
     track("ok");
     return json(200, {
-      ai,
+      ai: true,
       now: now.toISOString(),
       chart: chartView(report.chart, report.moonSure, report.starSure),
       adult: report.adult,
@@ -156,7 +161,6 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (body.action !== "wording") return json(400, { error: "bad_action" });
-  if (!(await hasValidSession(request, COOKIE))) return json(403, { error: "captcha_required" });
   const quota = await consumeDailyQuota(DEMO);
   if (quota !== "ok") {
     await logRequest(DEMO, ip, quota, "wording");
