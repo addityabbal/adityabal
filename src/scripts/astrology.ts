@@ -2,20 +2,22 @@
 import { resolveBirthTime, type Moment } from "../lib/astrology/time";
 import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
 import { birthDate } from "./birth-date";
+import { birthTime } from "./birth-time";
 import { MESSAGES, paint, post, renderReport, type Panels, type Report } from "./astrology-view";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-const input = { name: $<HTMLInputElement>("name"), date: birthDate("date"), time: $<HTMLInputElement>("time"), place: $<HTMLInputElement>("place"), offset: $<HTMLInputElement>("offset") };
+const input = { name: $<HTMLInputElement>("name"), date: birthDate("date"), time: birthTime("time"), place: $<HTMLInputElement>("place"), offset: $<HTMLInputElement>("offset") };
 const unknown = $<HTMLInputElement>("unknown"), list = $("places"), which = $<HTMLSelectElement>("which"), go = $<HTMLButtonElement>("go"), pdf = $<HTMLButtonElement>("pdf");
 const local = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 function fail(field: string, message: string) {
   const box = $(`${field}-error`), control = document.getElementById(field);
   if (field === "date") input.date.invalid(!!message);
+  if (field === "time") input.time.invalid(!!message);
   box.textContent = message;
   box.hidden = !message;
-  if (control && control instanceof HTMLInputElement) { control.setAttribute("aria-invalid", String(!!message)); if (message) control.setAttribute("aria-describedby", box.id); }
+  if (field !== "time" && control && control instanceof HTMLInputElement) { control.setAttribute("aria-invalid", String(!!message)); if (message) control.setAttribute("aria-describedby", box.id); }
 }
 
 // ── Birthplace. The files are plain town lists, fetched by first two letters. ─
@@ -70,7 +72,7 @@ input.place.addEventListener("blur", closeList);
 
 // ── Birth time ──────────────────────────────────────────────────────────────
 const offsetText = (min: number) => { const a = Math.abs(Math.round(min)); return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`; };
-const clock = () => (unknown.checked ? "12:00" : input.time.value.trim());
+const clock = () => (unknown.checked ? "12:00" : input.time.value);
 function moments(): Moment[] | "skipped" | null {
   if (!picked) return null;
   const typed = input.offset.value.trim();
@@ -93,10 +95,10 @@ function showZone() {
   info.textContent = Array.isArray(found) ? `${at} Clocks there were set to ${found.map((m) => offsetText(m.offsetMinutes)).join(" or ")} on that date.` : at;
   if (Array.isArray(found) && found.length > 1) { const keep = which.selectedIndex; which.replaceChildren(...found.map((m, i) => el("option", `${i ? "Second" : "First"} time (${offsetText(m.offsetMinutes)})`))); which.selectedIndex = Math.max(0, keep); }
 }
-input.time.addEventListener("input", () => { const d = input.time.value.replace(/\D/g, "").slice(0, 4); if (!input.time.value.includes(":") && d.length >= 3) input.time.value = `${d.slice(0, 2)}:${d.slice(2)}`; });
 unknown.addEventListener("change", () => { input.time.disabled = unknown.checked; if (unknown.checked) { input.time.value = ""; fail("time", ""); } showZone(); });
 input.date.onChange(showZone);
-for (const i of [input.time, input.offset]) i.addEventListener("change", showZone);
+input.time.onChange(showZone);
+input.offset.addEventListener("change", showZone);
 
 // ── Human check. It only unlocks AI wording, so a failure never blocks the reading. ─
 let widget: string | null = null;
@@ -118,7 +120,7 @@ $("birth").addEventListener("submit", async (e) => {
   const name = input.name.value.trim(), date = input.date.value;
   check(!!name, "name", "Enter a name.");
   check(!!date && date >= "1900-01-01" && date <= local, "date", "Choose the day, month and year. It must be a real date and not in the future.");
-  check(/^([01]\d|2[0-3]):[0-5]\d$/.test(clock()), "time", "Enter the time as HH:MM on a 24-hour clock, such as 18:45.");
+  check(!!clock(), "time", input.time.missing === "period" ? "Choose AM or PM. If you typed a 24-hour time, choose 24-hour." : "Enter the hour and minutes, such as 6:45.");
   check(!!picked, "place", "Choose your birthplace from the list.");
   let utc: Date | null = null;
   if (!bad.length) {
@@ -127,7 +129,7 @@ $("birth").addEventListener("submit", async (e) => {
     else if (!found) check(false, "offset", "Enter the offset like +05:30, or leave it empty.");
     else { utc = (found[which.selectedIndex] && found.length > 1 ? found[which.selectedIndex]! : found[0]!).utc; check(utc.getTime() <= Date.now() || unknown.checked, "time", "This birth time is in the future."); }
   }
-  if (bad.length) { if (bad[0] === "offset") ($("offset-box") as HTMLDetailsElement).open = true; (bad[0] === "date" ? input.date : $(bad[0]!)).focus(); return; }
+  if (bad.length) { if (bad[0] === "offset") ($("offset-box") as HTMLDetailsElement).open = true; (bad[0] === "date" ? input.date : bad[0] === "time" ? input.time : $(bad[0]!)).focus(); return; }
   if (utc!.getTime() > Date.now()) utc = new Date(Date.now() - 60000);
 
   const sky: Handoff = { utc: utc!.toISOString(), date, clock: unknown.checked ? null : clock(), zone: zones[picked![5]]!, town: picked! };

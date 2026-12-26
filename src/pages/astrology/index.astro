@@ -5,6 +5,7 @@
 import { env } from "cloudflare:workers";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BirthDate from "../../components/BirthDate.astro";
+import BirthTime from "../../components/BirthTime.astro";
 import Hero from "../../components/Hero.astro";
 
 export const prerender = false;
@@ -35,8 +36,8 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
             <p class="error" id="date-error" hidden></p>
           </div>
           <div class="field">
-            <label for="time">Birth time (24-hour)</label>
-            <input id="time" name="time" type="text" inputmode="numeric" placeholder="18:45" maxlength="5" autocomplete="off" />
+            <label for="time">Birth time</label>
+            <BirthTime id="time" error="time-error" />
             <p class="error" id="time-error" hidden></p>
             <label class="check"><input id="unknown" type="checkbox" data-cta="astro.unknown_time" /> I don't know the time</label>
           </div>

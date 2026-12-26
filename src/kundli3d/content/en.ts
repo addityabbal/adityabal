@@ -85,13 +85,13 @@ export const t = {
   positions: "All positions", about: "About",
   form: {
     title: "Your birth details", intro: "Enter them to see your kundali, your reports and the sky at your birth in 3D.", example: "Example only", exampleMore: "Yours will show the sky and kundali at your birth.",
-    date: "Date of birth", time: "Birth time (24-hour)", timeExample: "18:45", unknown: "I don't know my birth time",
+    date: "Date of birth", time: "Birth time", unknown: "I don't know my birth time",
     place: "Birthplace", placeExample: "Start typing a town or city", placeHint: "If your town isn't listed, choose the nearest one.",
     twice: "The clocks went back that day, so this time happened twice. Which one?", first: "First time", second: "Second time",
     submit: "Show my kundali", private: "Your 3D chart is worked out in this browser. When you scroll down to your reports, your birth moment and birthplace coordinates are sent once to create them. Nothing is saved. Cloudflare checks that you're not a bot, and your birth details aren't part of that check. The town list is downloaded by the first two letters you type.",
     zone: (at: string, offset: string) => `${at} Clocks there were set to ${offset} on that date.`,
     errors: {
-      date: "Choose the day, month and year. It must be a real date and not in the future.", time: "Enter the time as HH:MM on a 24-hour clock, such as 18:45.",
+      date: "Choose the day, month and year. It must be a real date and not in the future.", time: "Enter the hour and minutes, such as 6:45.", period: "Choose AM or PM. If you typed a 24-hour time, choose 24-hour.",
       place: "Choose your birthplace from the list.", noMatch: "No match. Check the spelling or try the nearest larger town.",
       townList: "The town list didn't load. Check your connection and type again.",
       skipped: "The clocks jumped forward past this time that day. Check the birth time.", future: "This birth time is in the future.",

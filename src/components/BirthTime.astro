@@ -1,0 +1,17 @@
+---
+// Birth time box with an AM / PM / 24-hour list beside it. src/scripts/birth-time.ts adds the ":" and reads the time.
+interface Props { id: string; error: string }
+const { id, error } = Astro.props;
+---
+<div class="birth-time">
+  <input id={id} type="text" inputmode="numeric" maxlength="8" placeholder="6:45" autocomplete="off" aria-describedby={error} />
+  <select id={`${id}-period`} aria-label="AM, PM or 24-hour" aria-describedby={error}>
+    <option value="">AM / PM</option><option value="am">AM</option><option value="pm">PM</option><option value="24">24-hour</option>
+  </select>
+</div>
+
+<style is:global>
+  .birth-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.9rem, 0.8fr); gap: var(--space-2); }
+  .birth-time select { padding-inline: 0.6rem 0.2rem !important; cursor: pointer; }
+  .birth-time select:disabled { opacity: 0.45; }
+</style>

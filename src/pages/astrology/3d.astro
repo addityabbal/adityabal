@@ -5,6 +5,7 @@
 import { env } from "cloudflare:workers";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BirthDate from "../../components/BirthDate.astro";
+import BirthTime from "../../components/BirthTime.astro";
 import { t } from "../../kundli3d/content/en";
 
 export const prerender = false;
@@ -111,7 +112,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
         </div>
         <div class="k3-field">
           <label for="k3-time">{f.time}</label>
-          <input id="k3-time" type="text" inputmode="numeric" maxlength="5" placeholder={f.timeExample} aria-describedby="k3-time-error" />
+          <BirthTime id="k3-time" error="k3-time-error" />
           <p class="k3-error" id="k3-time-error" hidden></p>
           <label class="k3-check"><input id="k3-unknown" type="checkbox" /> {f.unknown}</label>
         </div>
