@@ -13,7 +13,7 @@ metrics:
     label: "sections in the life report"
   - value: "5"
     label: "charts checked against AstroSage"
-demoUrl: "/astrology"
+demoUrl: "/astrology/3d"
 order: 3
 featured: true
 buildNotes:
@@ -103,7 +103,7 @@ More detail is on the [How I built this](/astrology/how-i-built-this) page.
 
 ## Demo
 
-[Create your report](/astrology). It is for guidance and entertainment.
+[Create a report you can download as a PDF](/astrology). It is for guidance and entertainment.
 
 ## Results
 

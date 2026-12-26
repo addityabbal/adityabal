@@ -16,7 +16,7 @@ const notes = visibleBuildNotes(project.data.buildNotes, import.meta.env.PROD);
   title="How I built the astrology app | Aditya Hemant Bal"
   description="The development choices behind the Vedic astrology report: chart calculation, book rules, AI wording, the 3D kundli and its Blender artwork, privacy and testing."
 >
-  <Hero size="page" title="How I built this" lead="Code works out the chart, rules from books give the meaning, and AI only helps with the wording." links={[{ href: "/astrology", label: "Try the app", cta: "astro.try" }, { href: "/astrology/3d", label: "Open the 3D kundli", cta: "astro.open_3d" }]} />
+  <Hero size="page" title="How I built this" lead="Code works out the chart, rules from books give the meaning, and AI only helps with the wording." links={[{ href: "/astrology/3d", label: "Try the app", cta: "astro.try" }, { href: "/astrology", label: "Get a PDF report", cta: "astro.pdf_report" }]} />
   <section class="section tone-alt" aria-label="Development choices">
     <div class="wrap prose">
       {notes && <BuildNotes notes={notes} />}
