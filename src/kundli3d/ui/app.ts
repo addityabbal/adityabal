@@ -8,12 +8,11 @@ import { MESSAGES, post, renderReport, type Panels, type Report } from "../../sc
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-const SAMPLE: Birth = { utc: new Date("2023-08-23T12:34:00Z"), lat: 12.9716, lon: 77.5946, zone: "Asia/Kolkata", timeKnown: true };
 /** Days that pass each second while playing. */
 const PACE = 30;
 
 const root = $("k3"), slider = $<HTMLInputElement>("k3-slider"), play = $<HTMLButtonElement>("k3-play"), start = $<HTMLButtonElement>("k3-start"), todayButton = $<HTMLButtonElement>("k3-today"), panel = $("k3-panel"), dock = $("k3-dock"), phone = matchMedia("(max-width: 47.99rem)");
-let chart: Kundli, bodies: Body[], day = 0, mode: Mode = "sky", chosen: { planet?: Planet; house?: number } | null = null, sample = true, playing = false, scene: Scene | null = null;
+let chart: Kundli, bodies: Body[], day = 0, mode: Mode = "sky", chosen: { planet?: Planet; house?: number } | null = null, playing = false, scene: Scene | null = null;
 
 const on = (d: Date, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => d.toLocaleDateString("en-GB", { ...o, timeZone: chart.birth.zone });
 const spot = (b: { sign: number; deg: number }) => t.position(SIGNS[b.sign]!, Math.floor(b.deg), Math.floor((b.deg % 1) * 60));
@@ -61,7 +60,7 @@ function moveTo(d: number, instant = false) {
   scene?.setBodies(bodies, instant);
   slider.value = String(Math.round(day));
   $("k3-date").textContent = on(when);
-  $("k3-age").textContent = day < 1 ? (sample ? t.atLanding : t.atBirth) : sample ? (age ? t.yearsAfter(age) : "") : t.age(age);
+  $("k3-age").textContent = day < 1 ? t.atBirth : t.age(age);
   const d9 = dashaOn(chart, when), line = d9 ? t.dasha(d9.main.lord, d9.sub.lord) : t.dashaNeedsTime;
   $("k3-dasha").textContent = line;
   $("k3-until").textContent = d9 ? t.dashaUntil(on(d9.sub.end, { month: "short", year: "numeric" })) : "";
@@ -146,15 +145,12 @@ function open(birth: Birth, title: string, line: string) {
   setPlaying(false); clearReport();
   chart = kundli(birth); bodies = chart.natal; chosen = null;
   $("k3-title").textContent = title; $("k3-line").textContent = line;
-  $("k3-tag").hidden = !sample; $("k3-reset").hidden = $("k3-reports").hidden = sample;
-  $("k3-open").textContent = sample ? t.openForm : t.editForm;
-  start.textContent = sample ? t.toStartSample : t.toStart;
-  slider.setAttribute("aria-label", sample ? t.sliderLabelSample : t.sliderLabel);
+  $("k3-reports").hidden = false;
+  slider.setAttribute("aria-label", t.sliderLabel);
   const now = (Date.now() - birth.utc.getTime()) / 86400000;
   todayButton.disabled = now < 0 || now > daysToNinety;
   measure(); scene?.setChart(chart); drawBand(); moveTo(0, true); show(mode);
 }
-const openSample = () => { sample = true; open(SAMPLE, t.sample.title, t.castFor("23 August 2023, 18:04", t.sample.place)); };
 
 function fillTable() {
   const table = el("table", "", "k3-table"), head = el("tr"), timed = !!chart.lagna, cols = [t.table.planet, t.table.position, t.table.star, ...(timed ? [t.table.house] : [])];
@@ -171,7 +167,7 @@ function measure() {
   const bottom = box.bottom - at(lower).top + 8, side = chosen && !phone.matches ? box.right - at("k3-panel").left + 8 : 8;
   // Either under the heading or beside it, whichever leaves more room for the square chart.
   const under = { top: at("k3-top").bottom - box.top + 8, bottom, left: 8, right: side };
-  const beside = { top: 24, bottom, left: at("k3-heading").right - box.left + 16, right: Math.max(side, box.right - at(sample ? "k3-view" : "k3-reports").left + 16) };
+  const beside = { top: 24, bottom, left: at("k3-heading").right - box.left + 16, right: Math.max(side, box.right - at("k3-reports").left + 16) };
   const room = (i: typeof under) => Math.min(box.width - i.left - i.right, box.height - i.top - i.bottom);
   scene?.setInsets(room(beside) > room(under) ? beside : under);
   if (reading) placeReader();
@@ -209,7 +205,6 @@ export function run() {
   reportButtons.forEach((b) => b.addEventListener("click", () => setReading(b.dataset.read === reading ? null : (b.dataset.read as Reading))));
   $("k3-read-retry").addEventListener("click", () => void loadReport());
   $("k3-back").addEventListener("click", () => { choose(null); $("k3-canvas").focus({ preventScroll: true }); });
-  $("k3-reset").addEventListener("click", openSample);
   const dialog = (id: string) => $<HTMLDialogElement>(id);
   $("k3-open").addEventListener("click", () => dialog("k3-form").showModal());
   $("k3-about-open").addEventListener("click", () => dialog("k3-about").showModal());
@@ -219,7 +214,7 @@ export function run() {
   new ResizeObserver(measure).observe(root); new ResizeObserver(measure).observe(panel); new ResizeObserver(measure).observe(dock);
 
   const openOwn = ({ birth, place, clock }: Entered) => {
-    begin(); sample = false;
+    begin();
     const date = birth.utc.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: birth.zone });
     open(birth, t.yours, t.bornIn(`${date}, ${clock ?? t.noTime}`, place));
   };
@@ -230,6 +225,5 @@ export function run() {
   } else {
     // Not a modal, so the site menu still works around it.
     dialog("k3-form").show();
-    $("k3-sample").addEventListener("click", () => { dialog("k3-form").close(); begin(); openSample(); });
   }
 }

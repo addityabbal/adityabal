@@ -26,12 +26,10 @@ const f = t.form;
 
     <header id="k3-top">
       <div class="k3-heading" id="k3-heading">
-        <p id="k3-tag">{t.sample.tag}</p>
-        <h1 id="k3-title">{t.sample.title}</h1>
+        <h1 id="k3-title">{t.yours}</h1>
         <p id="k3-line"></p>
         <p class="k3-actions">
-          <button type="button" class="k3-link" id="k3-open" data-cta="kundli3d.open_form">{t.openForm}</button>
-          <button type="button" class="k3-link" id="k3-reset" data-cta="kundli3d.sample" hidden>{t.showSample}</button>
+          <button type="button" class="k3-link" id="k3-open" data-cta="kundli3d.open_form">{t.editForm}</button>
         </p>
       </div>
       <div class="k3-view" id="k3-reports" role="group" aria-label={t.reports.label} hidden>
@@ -110,7 +108,6 @@ const f = t.form;
         </div>
         <div class="k3-actions">
           <button type="submit" class="cta" data-cta="kundli3d.submit">{f.submit}</button>
-          <button type="button" class="k3-link k3-first" id="k3-sample" data-cta="kundli3d.first_sample">{f.sample}</button>
         </div>
         <p class="k3-quiet">{f.private}</p>
       </form>
@@ -164,7 +161,7 @@ const f = t.form;
   #k3-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--gutter); pointer-events: none; }
   #k3-top button { pointer-events: auto; }
   .k3-heading { flex: 1; text-shadow: 0 0 6px #000, 0 0 14px #000; min-width: 0; }
-  #k3-tag, #k3-line, #k3-panel-sub, #k3-age, #k3-until, #k3-hint, .k3-quiet, #k3-table-date { color: var(--text-2); }
+  #k3-line, #k3-panel-sub, #k3-age, #k3-until, #k3-hint, .k3-quiet, #k3-table-date { color: var(--text-2); }
   .k3-actions { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
   .k3-link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-align: left; }
   .k3-link:hover { text-decoration: underline; text-underline-offset: 0.18em; }
