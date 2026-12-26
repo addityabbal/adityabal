@@ -1,7 +1,7 @@
 // Builds the PDF in the visitor's own browser. Nothing is uploaded.
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { CHART_KEY, LINES, SIGN_KEY, diamond } from "../lib/astrology/diamond.ts";
-import type { Report } from "./astrology";
+import type { Report } from "./astrology-view";
 
 export async function makePdf({ report, name, born, wording }: { report: Report; name: string; born: string; wording: Record<string, string[]> }) {
   const doc = await PDFDocument.create(), body = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);

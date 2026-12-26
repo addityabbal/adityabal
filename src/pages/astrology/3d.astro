@@ -34,11 +34,25 @@ const f = t.form;
           <button type="button" class="k3-link" id="k3-reset" data-cta="kundli3d.sample" hidden>{t.showSample}</button>
         </p>
       </div>
+      <div class="k3-view" id="k3-reports" role="group" aria-label={t.reports.label} hidden>
+        <button type="button" data-read="today" aria-pressed="false" data-cta="kundli3d.read_today">{t.reports.today}</button>
+        <button type="button" data-read="life" aria-pressed="false" data-cta="kundli3d.read_life">{t.reports.life}</button>
+        <button type="button" data-read="chart" aria-pressed="false" data-cta="kundli3d.read_chart">{t.reports.chart}</button>
+      </div>
       <div class="k3-view" id="k3-view" role="group" aria-label="View">
         <button type="button" id="k3-sky" aria-pressed="true" data-cta="kundli3d.view_sky">{t.view.sky}</button>
         <button type="button" id="k3-kundli" aria-pressed="false" data-cta="kundli3d.view_kundli">{t.view.kundli}</button>
       </div>
     </header>
+
+    <div id="k3-read" role="region" aria-label={t.reports.label} tabindex="0" hidden>
+      <p id="k3-read-status" role="status"></p>
+      <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
+      <div id="k3-read-today" hidden></div>
+      <div id="k3-read-life" hidden></div>
+      <div id="k3-read-chart" hidden></div>
+      <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>
+    </div>
 
     <aside id="k3-panel" aria-labelledby="k3-panel-title" aria-live="polite" hidden>
       <div class="k3-panel-head">
@@ -149,14 +163,40 @@ const f = t.form;
 
   #k3-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--gutter); pointer-events: none; }
   #k3-top button { pointer-events: auto; }
-  .k3-heading { text-shadow: 0 0 6px #000, 0 0 14px #000; min-width: 0; }
+  .k3-heading { flex: 1; text-shadow: 0 0 6px #000, 0 0 14px #000; min-width: 0; }
   #k3-tag, #k3-line, #k3-panel-sub, #k3-age, #k3-until, #k3-hint, .k3-quiet, #k3-table-date { color: var(--text-2); }
-  .k3-actions { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+  .k3-actions { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
   .k3-link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-align: left; }
   .k3-link:hover { text-decoration: underline; text-underline-offset: 0.18em; }
   .k3-view { display: flex; flex: none; padding: 3px; border-radius: var(--radius-pill); background: var(--glass); }
   .k3-view button { min-height: 2.6rem; padding: 0 1.1rem; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
   .k3-view [aria-pressed="true"] { background: var(--text); color: #000; }
+
+  /* Reports, read over the sky. The dark layer keeps every colour here readable even with the Sun behind it. */
+  .is-reading #k3-labels { display: none; }
+  .is-reading #k3-dock, .is-reading #k3-plain { visibility: hidden; }
+  #k3-read { position: absolute; z-index: 1; inset: 5.5rem 0 0; width: min(100%, 48rem); margin-inline: auto; padding: 0 var(--space-7) var(--space-7); overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(90deg, transparent, rgb(3 5 12 / 0.7) 9%, rgb(3 5 12 / 0.7) 91%, transparent); color: #f7f7fa; font-size: var(--fs-body); line-height: var(--lh-body); scrollbar-color: rgb(255 255 255 / 0.4) transparent; mask-image: linear-gradient(transparent, #000 1.25rem); }
+  #k3-read .part { padding-block: var(--space-5); }
+  #k3-read .part + .part { border-top: 1px solid rgb(255 255 255 / 0.22); }
+  #k3-read h3 { margin-bottom: var(--space-3); color: #f3dca6; font-size: var(--fs-h4); }
+  #k3-read .plain, #k3-read .why { display: grid; gap: var(--space-3); }
+  #k3-read :is(.hint, .why, .key), #k3-read-status:not(:empty) { margin-top: var(--space-3); color: #d3d8e4; font-size: var(--fs-small); }
+  #k3-read summary, #k3-read .k3-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: #a9d4ff; font-size: var(--fs-small); cursor: pointer; }
+  #k3-read .styles { display: flex; justify-content: center; gap: var(--space-2); margin-block: var(--space-4); }
+  #k3-read .styles button { min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid rgb(255 255 255 / 0.4); border-radius: var(--radius-pill); background: none; cursor: pointer; }
+  #k3-read .styles [aria-pressed="true"] { background: #f7f7fa; color: #000; }
+  #k3-read .north { display: block; width: 100%; max-width: 27rem; margin: 0 auto; fill: none; stroke: #e4dcc3; stroke-width: 1.2; }
+  #k3-read .north text { stroke: none; fill: #f7f7fa; font-size: 16px; font-weight: var(--fw-medium); text-anchor: middle; dominant-baseline: central; }
+  #k3-read .north .sign { fill: #f3dca6; font-size: 13px; font-weight: 400; }
+  #k3-read .key { max-width: 27rem; margin-inline: auto; }
+  #k3-read .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 27rem; margin: 0 auto; border: 1px solid #e4dcc3; }
+  #k3-read .grid > div { aspect-ratio: 1; padding: 0.35rem; border: 1px solid rgb(228 220 195 / 0.45); font-size: clamp(0.62rem, 2.4vw, 0.8rem); line-height: 1.25; }
+  #k3-read .grid .mid { grid-column: 2 / 4; grid-row: 2 / 4; aspect-ratio: auto; display: grid; place-content: center; text-align: center; }
+  #k3-read .grid b { display: block; color: #f3dca6; font-weight: var(--fw-medium); }
+  #k3-read .grid .rise { background: rgb(41 151 255 / 0.25); }
+  #k3-read .scroll { margin-top: var(--space-5); overflow-x: auto; }
+  #k3-read .positions { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  #k3-read .positions :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid rgb(255 255 255 / 0.22); text-align: left; white-space: nowrap; }
 
   #k3-panel { position: absolute; z-index: 2; right: var(--gutter); top: 5.5rem; width: 21rem; max-height: calc(100% - 17rem); overflow: auto; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-m); background: var(--glass); line-height: var(--lh-body); }
   .k3-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
@@ -206,12 +246,19 @@ const f = t.form;
   #k3-table-body, #k3-plain { overflow-x: auto; }
   .k3-table { width: 100%; border-collapse: collapse; }
   .k3-table :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
-  .is-plain #k3-canvas, .is-plain #k3-hint, .is-plain .k3-view { display: none; }
+  .is-plain #k3-canvas, .is-plain #k3-hint, .is-plain #k3-view { display: none; }
   #k3-plain { position: absolute; inset: 9rem 0 13rem; padding-inline: var(--gutter); overflow: auto; }
   .k3-noscript { position: absolute; inset: 40% 0 auto; text-align: center; }
 
   @media (max-width: 47.99rem) {
     #k3-top { padding-top: var(--space-3); gap: var(--space-3); }
+    #k3-top { flex-wrap: wrap; }
+    #k3-reports { order: -1; width: 100%; }
+    #k3-reports button { flex: 1; padding: 0 0.4rem; white-space: nowrap; }
+    .k3-heading { flex-basis: 10rem; }
+    .is-reading :is(#k3-line, .k3-actions) { display: none; }
+    #k3-read { padding-inline: var(--gutter); background: rgb(3 5 12 / 0.7); }
+    #k3-read .positions { font-size: 0.8125rem; }
     #k3 h1 { font-size: 1.0625rem; }
     #k3-line { font-size: var(--fs-micro); }
     #k3-panel { inset: auto 0 0; width: auto; max-height: 46%; padding: var(--space-4) var(--gutter) max(var(--space-5), env(safe-area-inset-bottom)); border-radius: var(--radius-m) var(--radius-m) 0 0; }

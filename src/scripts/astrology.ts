@@ -1,17 +1,8 @@
 // Browser side of /astrology: place search, birth time checks, the report view and the PDF button.
-import { CHART_KEY, LINES, SIGN_KEY, diamond } from "../lib/astrology/diamond";
 import { resolveBirthTime, type Moment } from "../lib/astrology/time";
 import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
+import { MESSAGES, paint, post, renderReport, type Panels, type Report } from "./astrology-view";
 
-interface Point { text: string; why: string }
-interface Position { name: string; sign: string; degrees: number; minutes: number; star: string; quarter: number; house: number | null; retrograde: boolean }
-export interface Report {
-  ai: boolean; now: string; adult: boolean;
-  chart: { rising: Position | null; planets: Position[]; moonSure: boolean; starSure: boolean };
-  today: { points: Point[]; background: Point[]; moonChanges: string | null } | null;
-  period: { points: Point[]; main: { planet: string; ends: string }; sub: { planet: string; ends: string } } | null;
-  life: { id: string; title: string; points: Point[]; note?: string }[];
-}
 declare global { interface Window { turnstile?: { render(el: HTMLElement, o: Record<string, unknown>): string; getResponse(id: string): string | undefined; reset(id: string): void } } }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -118,12 +109,6 @@ function mountCheck(tries = 0) {
 mountCheck();
 
 // ── Submit ──────────────────────────────────────────────────────────────────
-const MESSAGES: Record<string, string> = {
-  rate_limited: "That was a lot of reports in one minute. Please wait a minute and try again.",
-  bad_birth_details: "Those details can't be used. Check the date, and note that birthplaces near the poles aren't supported.",
-  unavailable: "The report service isn't available right now. Please try again later.",
-};
-const post = (body: object) => fetch("/api/astrology", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 let current: { report: Report; name: string; born: string; wording: Record<string, string[]>; sky: Handoff } | null = null, run = 0;
 
 $("birth").addEventListener("submit", async (e) => {
@@ -178,83 +163,19 @@ async function improve(birth: object, turn: number) {
       if (done || turn !== run) break;
       buffer += value;
       const lines = buffer.split("\n"); buffer = lines.pop()!;
-      for (const line of lines) { const { id, sentences } = JSON.parse(line); if (sentences && current) { current.wording[id] = sentences; paint(id); } }
+      for (const line of lines) { const { id, sentences } = JSON.parse(line); if (sentences && current) { current.wording[id] = sentences; paint(current.report, current.wording, panels, id); } }
     }
   } catch { /* the plain wording stays */ }
   finally { if (turn === run) { status.textContent = Object.keys(current?.wording ?? {}).length ? "AI worded parts of this reading from checked rules." : ""; pdf.disabled = false; } }
 }
 
 // ── Showing the report ──────────────────────────────────────────────────────
-const NEEDS_TIME = "This part needs a birth time.";
-const when = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString("en-GB", o);
-export const month = (iso: string) => when(iso, { month: "long", year: "numeric" });
-function part(id: string, title: string, points: Point[], extra: string[] = []) {
-  const s = el("section", "", "part"); s.dataset.part = id;
-  s.append(el("h3", title), el("div", "", "plain"));
-  extra.forEach((t) => s.append(el("p", t, "hint")));
-  if (points.length) { const d = el("details"), w = el("ul", "", "why"), sum = el("summary", "Why?"); sum.dataset.cta = "astro.why"; new Set(points.map((p) => p.why)).forEach((t) => w.append(el("li", t))); d.append(sum, w); s.append(d); }
-  return s;
-}
-function paint(id: string) {
-  if (!current) return;
-  const target = document.querySelector(`[data-part="${id}"] .plain`), { report, wording } = current;
-  const points = id === "today" ? report.today?.points : id === "background" ? report.today?.background : id === "period" ? report.period?.points : report.life.find((s) => s.id === id)?.points;
-  if (!target || !points) return;
-  const text = wording[id];
-  target.replaceChildren(...(text ? [el("p", text.join(" "))] : points.length ? points.map((p) => el("p", p.text)) : [el("p", NEEDS_TIME)]));
-}
-/** Without a birth time there is no rising sign, so the chart is counted from the Moon, or left out if its sign is unsure. */
-function northChart({ rising, planets, moonSure }: Report["chart"]): Element[] | null {
-  const first = rising?.sign ?? (moonSure ? planets.find((p) => p.name === "Moon")!.sign : null);
-  if (!first) return null;
-  const NS = "http://www.w3.org/2000/svg";
-  const add = (parent: Element, tag: string, attrs: Record<string, string | number>, text = "") => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); n.textContent = text; parent.append(n); return n; };
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "-1 -1 402 402"); svg.setAttribute("class", "north"); svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `North Indian birth chart with ${first} in the 1st house. The table below lists every position.`);
-  add(svg, "rect", { x: 0, y: 0, width: 400, height: 400 });
-  for (const [x1, y1, x2, y2] of LINES) add(svg, "line", { x1, y1, x2, y2 });
-  for (const l of diamond(first, planets, !!rising)) add(svg, "text", { x: l.x, y: l.y, class: l.kind }, l.text);
-  return [svg, el("p", `${rising ? "" : "Counted from your Moon sign, because there is no birth time. "}${CHART_KEY} ${SIGN_KEY}`, "hint key")];
-}
+const panels: Panels = { today: $("panel-today"), life: $("panel-life"), chart: $("panel-chart") };
 function render() {
-  const { report, name, born } = current!, { today, period, life, chart } = report;
+  const { report, name, born, wording } = current!;
   $("result-title").textContent = `${name}'s report`;
   $("result-sub").textContent = born; $("status").textContent = "";
-  const day = when(report.now, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), t = $("panel-today");
-  t.replaceChildren();
-  if (today) {
-    t.append(part("today", day, today.points, today.moonChanges ? [`The Moon changes sign at ${when(today.moonChanges, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "long" })} your time, so the day's mood may shift then.`] : []));
-    if (today.background.length) t.append(part("background", "In the background", today.background));
-  } else t.append(el("p", "The Moon changed sign on your birth date, so today's report needs a birth time."));
-  if (period) t.append(part("period", "Your current life phase", period.points, [`Main period: ${period.main.planet}, until ${month(period.main.ends)}. Shorter period: ${period.sub.planet}, until ${month(period.sub.ends)}.`]));
-  $("panel-life").replaceChildren(...life.map((s) => part(s.id, s.title, s.points, s.note ? [s.note] : [])), ...(report.adult ? [] : [el("p", "The love section is shown only to adults.", "hint")]));
-  ["today", "background", "period", ...life.map((s) => s.id)].forEach(paint);
-
-  // Two drawings of the same chart: North Indian first, South Indian as the other choice.
-  const north = northChart(chart);
-  // South Indian chart: signs stay in place and the rising sign is marked.
-  const grid = el("div", "", "grid"), at: Record<string, string[]> = {}, c = $("panel-chart");
-  chart.planets.forEach((p) => { if (p.name !== "Moon" || chart.moonSure) (at[p.sign] ??= []).push(p.name + (p.retrograde && !/Rahu|Ketu/.test(p.name) ? " (R)" : "")); });
-  const cell = (s: string) => { const d = el("div", "", chart.rising?.sign === s ? "rise" : ""); d.append(el("b", s)); if (chart.rising?.sign === s) d.append(el("div", "Rising")); (at[s] ?? []).forEach((p) => d.append(el("div", p))); return d; };
-  const order = ["Pisces", "Aries", "Taurus", "Gemini", "Aquarius", "", "Cancer", "Capricorn", "Leo", "Sagittarius", "Scorpio", "Libra", "Virgo"];
-  order.forEach((s) => grid.append(s ? cell(s) : el("div", "Birth chart", "mid")));
-  const table = el("table", "", "positions"), head = el("tr"), wrap = el("div", "", "scroll");
-  ["", "Sign", "Position", "Birth star", "House"].forEach((h) => { const th = el("th", h); th.setAttribute("scope", "col"); head.append(th); });
-  table.append(head, ...[...(chart.rising ? [chart.rising] : []), ...chart.planets].map((p) => {
-    const tr = el("tr"), th = el("th", p.name + (p.retrograde ? " (R)" : "")), vague = p.name === "Moon" && !chart.starSure; th.setAttribute("scope", "row");
-    tr.append(th, ...[vague && !chart.moonSure ? "Needs a time" : p.sign, vague ? "–" : `${p.degrees}° ${String(p.minutes).padStart(2, "0")}′`, vague ? "–" : `${p.star}, quarter ${p.quarter}`, p.house ? String(p.house) : "–"].map((x) => el("td", x)));
-    return tr;
-  }));
-  wrap.append(table);
-  const pick = el("div", "", "styles"), view = el("div");
-  const draw = (style: string) => {
-    view.replaceChildren(...(style === "North Indian" && north ? north : [grid]));
-    pick.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === style)));
-  };
-  if (north) for (const style of ["North Indian", "South Indian"]) { const b = el("button", style); b.type = "button"; b.addEventListener("click", () => draw(style)); pick.append(b); }
-  draw("North Indian");
-  c.replaceChildren(...(north ? [pick] : []), view, wrap, el("p", `${chart.rising ? "" : "Without a birth time, positions are for midday and houses are left out. "}Sidereal zodiac, Lahiri ayanamsa, whole-sign houses. (R) means retrograde.`, "hint end"));
+  renderReport(report, wording, panels);
 }
 const tabs = ["today", "life", "chart"];
 function show(name: string, focus = false) {
