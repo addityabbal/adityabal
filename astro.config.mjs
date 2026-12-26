@@ -20,4 +20,6 @@ export default defineConfig({
   }),
   // Emit /projects.html (served at /projects) instead of /projects/index.html, so deep links have no trailing slash.
   build: { format: 'file' },
+  // Astro can name a page's files index@_@astro.<hash>.css. Cloudflare answers "@" with a redirect, so leave it out.
+  vite: { build: { rollupOptions: { output: { assetFileNames: (a) => `_astro/${(a.names?.[0] ?? 'asset').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '-')}.[hash][extname]` } } } },
 });
