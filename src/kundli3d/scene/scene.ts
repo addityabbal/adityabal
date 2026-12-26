@@ -11,6 +11,7 @@ export interface Hooks {
   onPlanet(name: Planet): void;
   onHouse(index: number): void;
   onReady(): void;
+  onOffScreen(planets: OffScreen): void;
   labels: { planet(name: Planet): string; short(name: Planet, retrograde: boolean): string; sign(sign: number): string; house(index: number): string; rising: string; compass: Record<"N" | "E" | "S" | "W", string> };
 }
 
@@ -37,12 +38,15 @@ const ease = (t: number) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6
 const turnTo = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 const vec = (v: Vec3) => new THREE.Vector3(...v);
 
+export type OffScreen = Record<"left" | "right" | "up" | "down", Planet[]>;
 export interface Scene {
   setChart(k: Kundli): void;
   setBodies(bodies: Body[], instant?: boolean): void;
   setMode(mode: Mode): void;
   select(what: { planet?: Planet | null; house?: number | null }): void;
   setInsets(i: Insets): void;
+  /** Turns to the nearest planet out of view that way, or by most of a screen when there is none. */
+  turn(way: keyof OffScreen): void;
 }
 
 export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks: Hooks): Scene {
@@ -177,6 +181,7 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
   // Three resting places: standing on the ground, beside a planet, and in front of the flat chart.
   // fold and visit run from 0 to 1 and blend between them.
   let mode: Mode = "sky", yaw = 0, pitch = 0.3, spinYaw = 0, spinPitch = 0, fov = 60, foldClock = 0, visitClock = 0, tiltX = 0, tiltY = 0, zoom = 1, orbitYaw = 0, orbitPitch = 0, houseOn: number | null = null;
+  let glideX = 0, glideY = 0, underground = false, thin = 0, offScreen = "", nextUp: OffScreen = { left: [], right: [], up: [], down: [] };
   let goingTo: Globe | null = null, visiting: Globe | null = null, insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 }, held = false, lagnaLon: number | null = null;
   const shift = new THREE.Vector2(), right = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), fwd = new THREE.Vector3(), size = { w: 1, h: 1 };
   const look = (y: number, p: number, out = new THREE.Vector3()) => out.set(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
@@ -218,7 +223,7 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
     limitPitch();
   }
   function scale(by: number) { if (mode === "kundli") return; if (visiting) zoom = clamp(zoom * by, 0.62, 2.4); else fov = clamp(fov * by, 28, 85); }
-  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 1) travelled = 0; else pinch = 0; held = true; spinYaw = spinPitch = 0; });
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 1) travelled = 0; else pinch = 0; held = true; spinYaw = spinPitch = glideX = glideY = 0; });
   canvas.addEventListener("pointermove", (e) => {
     const f = fingers.get(e.pointerId);
     if (!f) { if (e.pointerType === "mouse") hover(e.offsetX, e.offsetY); return; }
@@ -235,10 +240,10 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
   };
   canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("pointerleave", () => { beltMat.uniforms.uHover!.value = -9; });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); scale(Math.exp(clamp(e.deltaY, -80, 80) * 0.0016)); }, { passive: false });
+  canvas.addEventListener("wheel", (e) => { if (mode === "kundli") return; e.preventDefault(); scale(Math.exp(clamp(e.deltaY, -80, 80) * 0.0016)); }, { passive: false });
   canvas.addEventListener("keydown", (e) => {
     const step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
-    if (step) { e.preventDefault(); nudge(step[0]!, step[1]!); }
+    if (step && (mode === "sky" || step[0])) { e.preventDefault(); nudge(step[0]!, step[1]!); }
     if (e.key === "+" || e.key === "=") scale(0.9);
     if (e.key === "-") scale(1.1);
   });
@@ -279,10 +284,16 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
 
   function frame(dt: number) {
     if (!calm) time.value += dt;
+    thin += ((underground ? 1 : 0) - thin) * (calm ? 1 : 1 - Math.exp(-dt * 4)); // So a planet below the horizon can be seen.
     const step = (v: number, on: boolean, seconds: number) => clamp(v + (on ? 1 : -1) * (calm ? 1 : dt / seconds), 0, 1);
     foldClock = step(foldClock, mode === "kundli", 2.6);
     visitClock = step(visitClock, !!visiting && goingTo === visiting, 1.7);
     if (visitClock === 0 && goingTo !== visiting) { visiting = goingTo; orbitYaw = orbitPitch = 0; zoom = 1; }
+    if (glideX || glideY) {
+      const part = calm ? 1 : 1 - Math.exp(-dt * 5);
+      yaw += glideX * part; pitch += glideY * part; glideX *= 1 - part; glideY *= 1 - part; limitPitch();
+      if (Math.abs(glideX) + Math.abs(glideY) < 0.0005) glideX = glideY = 0;
+    }
     if (!held) { yaw += spinYaw; pitch += spinPitch; const slow = Math.exp(-dt * 5); spinYaw *= slow; spinPitch *= slow; tiltX *= Math.exp(-dt * 3); tiltY *= Math.exp(-dt * 3); limitPitch(); }
     else { spinYaw *= Math.exp(-dt * 12); spinPitch *= Math.exp(-dt * 12); }
 
@@ -348,12 +359,27 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
     milky.uniforms.uDim!.value = THREE.MathUtils.lerp(1, 0.3, pull) * (1 - 0.35 * visit);
     starMat.uniforms.uDim!.value = THREE.MathUtils.lerp(1, 0.45, pull);
     const below = visiting && visiting.group.position.y < 6 ? 1 : 0.6; // The ground also thins out when flying up.
-    ground.uniforms.uFade!.value = hasGround ? clamp(1 - foldClock * 4, 0, 1) * (1 - Math.min(1, visit * 2.5) * below) : 0;
+    ground.uniforms.uFade!.value = hasGround ? clamp(1 - foldClock * 4, 0, 1) * (1 - 0.7 * Math.max(thin, clamp((-pitch - 0.1) * 4, 0, 1))) * (1 - Math.min(1, visit * 2.5) * below) : 0;
     if (visiting && visit > 0.4) ground.uniforms.uFade!.value = 0;
     land.visible = ground.uniforms.uFade!.value > 0;
     beltMat.uniforms.uSelected!.value = houseOn ?? -9;
     renderer.render(scene, camera);
     write(visit);
+  }
+
+  /** Says which planets are out of view and which way to turn for them, nearest first. */
+  function tellOffScreen(rows: { g: Globe; p: { x: number; y: number; ok: boolean } }[]) {
+    const out: OffScreen = { left: [], right: [], up: [], down: [] }, halfWidth = Math.atan(Math.tan((camera.fov / 2) * RAD) * camera.aspect) / RAD, far = new Map<Planet, number>();
+    for (const { g, p } of rows) {
+      if (p.ok && p.x > 0 && p.x < size.w && p.y > insets.top && p.y < size.h - insets.bottom) continue;
+      const d = tmpDir.copy(g.group.position).normalize(), side = turnTo(yaw / RAD, Math.atan2(d.x, -d.z) / RAD), rise = Math.asin(d.y) / RAD - pitch / RAD;
+      const way = Math.abs(side) > halfWidth ? (side < 0 ? "left" : "right") : rise > 0 ? "up" : "down";
+      far.set(g.name, way === "left" || way === "right" ? Math.abs(side) : Math.abs(rise)); out[way].push(g.name);
+    }
+    for (const names of Object.values(out)) names.sort((a, b) => far.get(a)! - far.get(b)!);
+    nextUp = out;
+    const now = JSON.stringify(out);
+    if (now !== offScreen) { offScreen = now; hooks.onOffScreen(out); }
   }
 
   /** Moves the text to match the picture. */
@@ -374,6 +400,7 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
       if (drawn) taken.push({ x: p.x, y, w, h: 20 });
       put(g.label, p.x, y, drawn ? 1 : 0);
     }
+    if (!inKundli && !moving && visit < 0.05) tellOffScreen(rows);
     const clear = (y: number) => y > insets.top - 10 && y < size.h - insets.bottom + 10; // Not behind the controls.
     for (let h = 0; h < 12; h++) {
       const s = project(ringPoint(h, HALF_LAT + 3)), hit = taken.some((o) => Math.abs(o.x - s.x) < o.w / 2 + 40 && Math.abs(o.y - s.y) < 26);
@@ -411,10 +438,19 @@ export function createScene(canvas: HTMLCanvasElement, layer: HTMLElement, hooks
       (milky.uniforms.uGalaxy!.value as THREE.Matrix3).set(centre.x, side.x, pole.x, centre.y, side.y, pole.y, centre.z, side.z, pole.z);
       placeStars(); placeBelt(); setBodies(k.natal, true);
       for (let h = 0; h < 12; h++) { const sign = (first + h) % 12; signTags[h]!.replaceChildren(hooks.labels.sign(sign)); if (k.lagna) { const s = document.createElement("small"); s.textContent = hooks.labels.house(h); signTags[h]!.append(s); } numberTags[h]!.textContent = String(sign + 1); }
-      goingTo = null; houseOn = null; bestView();
+      goingTo = null; houseOn = null; underground = false; bestView();
     },
     setBodies,
-    setMode(m) { mode = m; if (m === "kundli") goingTo = null; spinYaw = spinPitch = 0; },
+    setMode(m) { mode = m; if (m === "kundli") goingTo = null; spinYaw = spinPitch = glideX = glideY = 0; },
+    turn(way) {
+      const tall = camera.fov * RAD, wide = 2 * Math.atan(Math.tan(tall / 2) * camera.aspect), name = nextUp[way][0];
+      spinYaw = spinPitch = 0; underground = false;
+      if (!name) { glideX = way === "left" ? -wide * 0.7 : way === "right" ? wide * 0.7 : 0; glideY = way === "up" ? tall * 0.4 : way === "down" ? -tall * 0.4 : 0; return; }
+      const d = globe(name).group.position.clone().normalize(), side = turnTo(yaw / RAD, Math.atan2(d.x, -d.z) / RAD) * RAD;
+      underground = hasGround && d.y < 0.17; // The hills stand about ten degrees above the horizon.
+      // Aims a little low, so the planet lands in the middle of the space between the controls.
+      glideX = side; glideY = clamp(Math.asin(d.y) - ((insets.bottom - insets.top) / 2 / size.h) * tall, -1.45, 1.45) - pitch;
+    },
     select({ planet, house }) { if (planet !== undefined) visitPlanet(mode === "sky" ? planet : null); if (house !== undefined) houseOn = house; },
     setInsets(i) { insets = i; },
   };

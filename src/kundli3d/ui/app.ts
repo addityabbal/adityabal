@@ -1,7 +1,7 @@
 // Ties the page together: which chart, which date, what is selected, and the words that go with it.
 import { ageOn, bodiesAt, dashaOn, dateAt, daysToNinety, kundli, NAKSHATRAS, SIGNS, type Birth, type Body, type Kundli, type Planet } from "../astro/sky.ts";
 import { houses, planets, signs, t } from "../content/en.ts";
-import { createScene, type Mode, type Scene } from "../scene/scene.ts";
+import { createScene, type Mode, type OffScreen, type Scene } from "../scene/scene.ts";
 import { label, setUpForm, type Entered } from "./form.ts";
 import { collect } from "./handoff.ts";
 import { MESSAGES, post, renderReport, type Panels, type Report } from "../../scripts/astrology-view.ts";
@@ -11,7 +11,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") 
 /** Days that pass each second while playing. */
 const PACE = 30;
 
-const root = $("k3"), slider = $<HTMLInputElement>("k3-slider"), play = $<HTMLButtonElement>("k3-play"), start = $<HTMLButtonElement>("k3-start"), todayButton = $<HTMLButtonElement>("k3-today"), panel = $("k3-panel"), dock = $("k3-dock"), phone = matchMedia("(max-width: 47.99rem)");
+const root = $("k3"), slider = $<HTMLInputElement>("k3-slider"), play = $<HTMLButtonElement>("k3-play"), start = $<HTMLButtonElement>("k3-start"), todayButton = $<HTMLButtonElement>("k3-today"), panel = $("k3-panel"), dock = $("k3-dock"), arrows = [...document.querySelectorAll<HTMLButtonElement>("#k3-arrows button")], phone = matchMedia("(max-width: 47.99rem)");
 let chart: Kundli, bodies: Body[], day = 0, mode: Mode = "sky", chosen: { planet?: Planet; house?: number } | null = null, playing = false, scene: Scene | null = null;
 
 const on = (d: Date, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => d.toLocaleDateString("en-GB", { ...o, timeZone: chart.birth.zone });
@@ -90,25 +90,49 @@ function setPlaying(v: boolean) {
   if (v) { if (day >= daysToNinety) moveTo(0); requestAnimationFrame(tick); }
 }
 
-// ── Reports, read over the sky ───────────────────────────────────────────────
-type Reading = "today" | "life" | "chart";
-const reader = $("k3-read"), pages: Panels = { today: $("k3-read-today"), life: $("k3-read-life"), chart: $("k3-read-chart") }, reportButtons = [...document.querySelectorAll<HTMLButtonElement>("#k3-reports button")];
-let reading: Reading | null = null, report: "none" | "loading" | "ready" = "none", asked = 0;
+// ── Reports, below the kundli ────────────────────────────────────────────────
+type Page = "today" | "life" | "chart";
+const PAGES = ["today", "life", "chart"] as const;
+const stage = $("k3-stage"), reader = $("k3-read"), pages: Panels = { today: $("k3-read-today"), life: $("k3-read-life"), chart: $("k3-read-chart") }, reportButtons = [...document.querySelectorAll<HTMLButtonElement>("#k3-reports button")];
+const section = (k: Page) => document.querySelector<HTMLElement>(`[data-page="${k}"]`)!;
+const gently: ScrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+let reading = false, report: "none" | "loading" | "ready" = "none", asked = 0, wanted: Page | null = null;
 
-function setReading(what: Reading | null) {
-  if (what) { setPlaying(false); if (mode !== "sky") show("sky"); else choose(null); }
-  reading = what;
-  root.classList.toggle("is-reading", !!what);
-  reader.hidden = !what;
-  reportButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.read === what)));
-  $("k3-sky").setAttribute("aria-pressed", String(!what && mode === "sky"));
-  for (const k of ["today", "life", "chart"] as const) pages[k].hidden = k !== what;
-  if (!what) return;
-  reader.scrollTop = 0; placeReader();
-  if (report === "none") void loadReport();
+/** Lights up the one button that says where the visitor is. */
+function markPlace() {
+  let place: Page | null = null;
+  if (reading) { const line = $("k3-top").getBoundingClientRect().bottom + 90; place = PAGES.filter((k) => !section(k).hidden && section(k).getBoundingClientRect().top <= line).pop() ?? "today"; }
+  $("k3-sky").setAttribute("aria-pressed", String(mode === "sky"));
+  $("k3-kundli").setAttribute("aria-pressed", String(mode === "kundli" && !reading));
+  reportButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.read === place)));
 }
-const placeReader = () => { reader.style.top = `${$("k3-top").getBoundingClientRect().bottom - root.getBoundingClientRect().top}px`; };
-/** Birth details leave the browser here, and only because the visitor opened a report. */
+/** While the visitor reads, the chart opens back out into the sky behind the text. */
+function setReading(v: boolean) {
+  if (v === reading) return;
+  reading = v;
+  root.classList.toggle("is-reading", v);
+  if (v) { setPlaying(false); choose(null); }
+  scene?.setMode(v ? "sky" : mode);
+  measure();
+}
+function onScroll() {
+  if (mode !== "kundli" || root.classList.contains("is-asking")) return;
+  const y = scrollY;
+  if (y > 8 && report === "none" && $("k3-read-retry").hidden) void loadReport();
+  dock.style.opacity = String(Math.max(0, 1 - y / 140));
+  setReading(y > stage.clientHeight * 0.35);
+  markPlace();
+}
+function goTo(page: Page) {
+  if (mode !== "kundli") show("kundli");
+  if (report === "none") void loadReport();
+  setReading(true);
+  wanted = report === "ready" ? null : page;
+  if (wanted) return reader.scrollIntoView({ behavior: gently });
+  section(page).focus({ preventScroll: true });
+  section(page).scrollIntoView({ behavior: gently });
+}
+/** Birth details leave the browser here, and only because the visitor scrolled to the reports. */
 async function loadReport() {
   const turn = ++asked, status = $("k3-read-status"), retry = $("k3-read-retry"), { utc, lat, lon, timeKnown } = chart.birth;
   report = "loading"; status.textContent = t.reports.working; retry.hidden = true;
@@ -122,19 +146,24 @@ async function loadReport() {
   if (turn !== asked) return;
   report = problem ? "none" : "ready";
   status.textContent = problem; retry.hidden = !problem; $("k3-read-note").hidden = !!problem;
+  for (const k of PAGES) section(k).hidden = !!problem;
+  if (!problem && wanted && reading) { const page = wanted; wanted = null; goTo(page); }
 }
 function clearReport() {
-  asked++; report = "none";
+  asked++; report = "none"; wanted = null;
+  for (const k of PAGES) section(k).hidden = true;
   Object.values(pages).forEach((p: HTMLElement) => p.replaceChildren());
   $("k3-read-status").textContent = ""; $("k3-read-retry").hidden = $("k3-read-note").hidden = true;
 }
 
 // ── Views ───────────────────────────────────────────────────────────────────
 function show(m: Mode) {
-  if (reading) setReading(null);
   mode = m;
-  for (const [id, k] of [["k3-sky", "sky"], ["k3-kundli", "kundli"]] as const) $(id).setAttribute("aria-pressed", String(k === m));
-  scene?.setMode(m);
+  scrollTo({ top: 0, behavior: "instant" });
+  root.classList.toggle("is-kundli", m === "kundli");
+  reader.hidden = m !== "kundli"; dock.style.opacity = "";
+  if (reading) setReading(false); else scene?.setMode(m);
+  markPlace();
   choose(chosen?.planet && m === "kundli" ? chosen : null);
   hint();
 }
@@ -149,7 +178,7 @@ function open(birth: Birth, title: string, line: string) {
   slider.setAttribute("aria-label", t.sliderLabel);
   const now = (Date.now() - birth.utc.getTime()) / 86400000;
   todayButton.disabled = now < 0 || now > daysToNinety;
-  measure(); scene?.setChart(chart); drawBand(); moveTo(0, true); show(mode);
+  measure(); scene?.setChart(chart); drawBand(); moveTo(0, true); show("kundli");
 }
 
 function fillTable() {
@@ -163,14 +192,16 @@ function fillTable() {
 
 /** Tells the scene how much of the picture is covered, so the chart sits in the clear part. */
 function measure() {
-  const box = root.getBoundingClientRect(), at = (id: string) => $(id).getBoundingClientRect(), lower = chosen && phone.matches ? "k3-panel" : "k3-dock";
+  const box = stage.getBoundingClientRect(), at = (id: string) => $(id).getBoundingClientRect(), lower = chosen && phone.matches ? "k3-panel" : "k3-dock";
   const bottom = box.bottom - at(lower).top + 8, side = chosen && !phone.matches ? box.right - at("k3-panel").left + 8 : 8;
   // Either under the heading or beside it, whichever leaves more room for the square chart.
   const under = { top: at("k3-top").bottom - box.top + 8, bottom, left: 8, right: side };
   const beside = { top: 24, bottom, left: at("k3-heading").right - box.left + 16, right: Math.max(side, box.right - at("k3-reports").left + 16) };
   const room = (i: typeof under) => Math.min(box.width - i.left - i.right, box.height - i.top - i.bottom);
   scene?.setInsets(room(beside) > room(under) ? beside : under);
-  if (reading) placeReader();
+  const top = at("k3-top").bottom - box.top;
+  if (reading) root.style.setProperty("--pin", `${top}px`);
+  else { root.style.setProperty("--clear-top", `${top + 4}px`); root.style.setProperty("--clear-bottom", `${box.bottom - at("k3-dock").top}px`); }
 }
 
 /** Starts the 3D view. Until this runs, the page shows only the birth form and downloads no pictures. */
@@ -179,8 +210,13 @@ function begin() {
   root.classList.remove("is-asking");
   try {
     scene = createScene($<HTMLCanvasElement>("k3-canvas"), $("k3-labels"), {
-      onPlanet: (name) => { if (reading) setReading(null); choose({ planet: name }); },
-      onHouse: (house) => choose(chosen?.house === house ? null : { house }),
+      onPlanet: (name) => { if (!reading) choose({ planet: name }); },
+      onHouse: (house) => { if (!reading) choose(chosen?.house === house ? null : { house }); },
+      onOffScreen: (out) => arrows.forEach((b) => {
+        const names = out[b.dataset.look as keyof typeof out];
+        b.querySelector("span")!.textContent = names.length ? `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}` : "";
+        b.setAttribute("aria-label", `${t.look[b.dataset.look as keyof typeof out]}${names.length ? `: ${names.join(", ")}` : ""}`);
+      }),
       onReady: () => { $("k3-loading").hidden = true; },
       labels: { planet: (n) => n, short: (n, back) => planets[n].short + (back && n !== "Rahu" && n !== "Ketu" ? t.retrogradeMark : ""), sign: (s) => SIGNS[s]!, house: (h) => t.house(h + 1), rising: t.zodiacEast, compass: t.compass },
     });
@@ -201,8 +237,11 @@ export function run() {
   start.addEventListener("click", () => { setPlaying(false); moveTo(0); });
   todayButton.addEventListener("click", () => { setPlaying(false); moveTo((Date.now() - chart.birth.utc.getTime()) / 86400000); });
   $("k3-sky").addEventListener("click", () => show("sky"));
-  $("k3-kundli").addEventListener("click", () => show("kundli"));
-  reportButtons.forEach((b) => b.addEventListener("click", () => setReading(b.dataset.read === reading ? null : (b.dataset.read as Reading))));
+  $("k3-kundli").addEventListener("click", () => { if (reading) scrollTo({ top: 0, behavior: gently }); else show("kundli"); });
+  reportButtons.forEach((b) => b.addEventListener("click", () => goTo(b.dataset.read as Page)));
+  $("k3-peek").addEventListener("click", () => goTo("today"));
+  addEventListener("scroll", onScroll, { passive: true });
+  arrows.forEach((b) => b.addEventListener("click", () => scene?.turn(b.dataset.look as keyof OffScreen)));
   $("k3-read-retry").addEventListener("click", () => void loadReport());
   $("k3-back").addEventListener("click", () => { choose(null); $("k3-canvas").focus({ preventScroll: true }); });
   const dialog = (id: string) => $<HTMLDialogElement>(id);
@@ -210,8 +249,8 @@ export function run() {
   $("k3-about-open").addEventListener("click", () => dialog("k3-about").showModal());
   $("k3-table-open").addEventListener("click", () => { $("k3-table-date").textContent = on(dateAt(chart.birth, day)); $("k3-table-body").replaceChildren(fillTable()); dialog("k3-table").showModal(); });
   document.querySelectorAll<HTMLElement>("#k3 dialog").forEach((d) => d.addEventListener("click", (e) => { if ((e.target === d && !root.classList.contains("is-asking")) || (e.target as HTMLElement).closest("[data-close]")) (d as HTMLDialogElement).close(); }));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("#k3 dialog[open]")) { if (reading) setReading(null); else if (chosen) choose(null); } });
-  new ResizeObserver(measure).observe(root); new ResizeObserver(measure).observe(panel); new ResizeObserver(measure).observe(dock);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("#k3 dialog[open]")) { if (reading) scrollTo({ top: 0, behavior: gently }); else if (chosen) choose(null); } });
+  new ResizeObserver(measure).observe(stage); new ResizeObserver(measure).observe(panel); new ResizeObserver(measure).observe(dock);
 
   const openOwn = ({ birth, place, clock }: Entered) => {
     begin();

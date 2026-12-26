@@ -20,37 +20,42 @@ const f = t.form;
   </Fragment>
 
   <section id="k3" class="tone-dark is-asking" aria-labelledby="k3-title">
+    <!-- Stays in place while the reports scroll over the stage. -->
+    <div id="k3-pin">
+      <header id="k3-top">
+        <div class="k3-heading" id="k3-heading">
+          <h1 id="k3-title">{t.yours}</h1>
+          <p id="k3-line"></p>
+          <p class="k3-actions">
+            <button type="button" class="k3-link" id="k3-open" data-cta="kundli3d.open_form">{t.editForm}</button>
+          </p>
+        </div>
+        <div class="k3-view" id="k3-reports" role="group" aria-label={t.reports.label} hidden>
+          <button type="button" data-read="today" aria-pressed="false" data-cta="kundli3d.read_today">{t.reports.today}</button>
+          <button type="button" data-read="life" aria-pressed="false" data-cta="kundli3d.read_life">{t.reports.life}</button>
+          <button type="button" data-read="chart" aria-pressed="false" data-cta="kundli3d.read_chart">{t.reports.chart}</button>
+        </div>
+        <div class="k3-view" id="k3-view" role="group" aria-label="View">
+          <button type="button" id="k3-sky" aria-pressed="true" data-cta="kundli3d.view_sky">{t.view.sky}</button>
+          <button type="button" id="k3-kundli" aria-pressed="false" data-cta="kundli3d.view_kundli">{t.view.kundli}</button>
+        </div>
+      </header>
+    </div>
+
+    <div id="k3-stage">
     <canvas id="k3-canvas" tabindex="0" aria-label={t.hintSky} aria-describedby="k3-hint"></canvas>
     <div id="k3-labels"></div>
     <p id="k3-loading" role="status">{t.loading}</p>
     <div id="k3-plain" hidden></div>
 
-    <header id="k3-top">
-      <div class="k3-heading" id="k3-heading">
-        <h1 id="k3-title">{t.yours}</h1>
-        <p id="k3-line"></p>
-        <p class="k3-actions">
-          <button type="button" class="k3-link" id="k3-open" data-cta="kundli3d.open_form">{t.editForm}</button>
-        </p>
-      </div>
-      <div class="k3-view" id="k3-reports" role="group" aria-label={t.reports.label} hidden>
-        <button type="button" data-read="today" aria-pressed="false" data-cta="kundli3d.read_today">{t.reports.today}</button>
-        <button type="button" data-read="life" aria-pressed="false" data-cta="kundli3d.read_life">{t.reports.life}</button>
-        <button type="button" data-read="chart" aria-pressed="false" data-cta="kundli3d.read_chart">{t.reports.chart}</button>
-      </div>
-      <div class="k3-view" id="k3-view" role="group" aria-label="View">
-        <button type="button" id="k3-sky" aria-pressed="true" data-cta="kundli3d.view_sky">{t.view.sky}</button>
-        <button type="button" id="k3-kundli" aria-pressed="false" data-cta="kundli3d.view_kundli">{t.view.kundli}</button>
-      </div>
-    </header>
 
-    <div id="k3-read" role="region" aria-label={t.reports.label} tabindex="0" hidden>
-      <p id="k3-read-status" role="status"></p>
-      <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
-      <div id="k3-read-today" hidden></div>
-      <div id="k3-read-life" hidden></div>
-      <div id="k3-read-chart" hidden></div>
-      <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>
+    <div id="k3-arrows">
+      {(["left", "right", "up", "down"] as const).map((way) => (
+        <button type="button" data-look={way} aria-label={t.look[way]} data-cta={`kundli3d.look_${way}`}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          <span></span>
+        </button>
+      ))}
     </div>
 
     <aside id="k3-panel" aria-labelledby="k3-panel-title" aria-live="polite" hidden>
@@ -131,6 +136,17 @@ const f = t.form;
       <div class="k3-panel-head"><div><h2 id="k3-table-title">{t.positions}</h2><p id="k3-table-date"></p></div><button type="button" class="k3-link" data-close data-cta="kundli3d.close_positions">{t.close}</button></div>
       <div id="k3-table-body"></div>
     </dialog>
+    </div>
+
+    <div id="k3-read" role="region" aria-label={t.reports.label} hidden>
+      <button type="button" id="k3-peek" data-cta="kundli3d.scroll_reports">{t.reports.scroll}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></button>
+      <div class="k3-pages">
+        <p id="k3-read-status" role="status"></p>
+        <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
+        {(["today", "life", "chart"] as const).map((k) => <section data-page={k} tabindex="-1" aria-labelledby={`k3-h-${k}`} hidden><h2 id={`k3-h-${k}`}>{t.reports[k]}</h2><div id={`k3-read-${k}`}></div></section>)}
+        <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>
+      </div>
+    </div>
     <noscript><p class="k3-noscript">This page needs JavaScript.</p></noscript>
   </section>
 </BaseLayout>
@@ -146,12 +162,16 @@ const f = t.form;
   body > footer, header.nav [data-theme-toggle] { display: none; }
   header.nav { color-scheme: dark; --bg: #000; --text: #f5f5f7; --text-2: #a1a1a6; --accent: #2997ff; --border: rgb(255 255 255 / 0.16); --nav-bg: rgb(0 0 0 / 0.72); color: var(--text); }
 
-  #k3.tone-dark { --bg: #000; --glass: rgb(14 17 27 / 0.86); --bad: #ff8a80; position: relative; height: calc(100svh - var(--nav-height)); min-height: 30rem; overflow: hidden; background: #000; font-size: var(--fs-small); }
+  #k3.tone-dark { --bg: #000; --glass: rgb(14 17 27 / 0.86); --bad: #ff8a80; --peek: 3.25rem; --stage: max(30rem, calc(100svh - var(--nav-height) - 1px)); position: relative; background: #000; font-size: var(--fs-small); }
+  #k3-stage { position: sticky; top: var(--nav-height); height: var(--stage); overflow: hidden; }
+  #k3-pin { position: sticky; top: var(--nav-height); z-index: 3; height: 0; }
+  .is-asking #k3-pin { visibility: hidden; }
   #k3 select { color-scheme: dark; }
   #k3 [hidden] { display: none !important; }
   #k3 h1, #k3 h2 { font-size: var(--fs-h4); }
   #k3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -4px; }
   #k3-canvas:active { cursor: grabbing; }
+  .is-kundli #k3-canvas { touch-action: pan-y; }
   #k3-loading { position: absolute; inset: 45% 0 auto; text-align: center; color: var(--text-2); pointer-events: none; }
 
   /* Text that follows the picture. */
@@ -180,7 +200,33 @@ const f = t.form;
   /* Reports, read over the sky. The dark layer keeps every colour here readable even with the Sun behind it. */
   .is-reading #k3-labels { display: none; }
   .is-reading #k3-dock, .is-reading #k3-plain { visibility: hidden; }
-  #k3-read { position: absolute; z-index: 1; inset: 5.5rem 0 0; width: min(100%, 48rem); margin-inline: auto; padding: 0 var(--space-7) var(--space-7); overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(90deg, transparent, rgb(3 5 12 / 0.7) 9%, rgb(3 5 12 / 0.7) 91%, transparent); color: #f7f7fa; font-size: var(--fs-body); line-height: var(--lh-body); scrollbar-color: rgb(255 255 255 / 0.4) transparent; mask-image: linear-gradient(transparent, #000 1.25rem); }
+  .is-reading #k3-top { background: linear-gradient(#05070f 92%, transparent); }
+  #k3-read { position: relative; z-index: 1; width: min(100%, 48rem); min-height: var(--stage); margin: calc(-1 * var(--peek)) auto 0; color: #f7f7fa; font-size: var(--fs-body); line-height: var(--lh-body); }
+  #k3-peek { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; height: var(--peek); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-m) var(--radius-m) 0 0; background: #1b2136; color: #fff; font-size: var(--fs-small); font-weight: var(--fw-medium); cursor: pointer; }
+  #k3-peek svg { flex: none; }
+  @media (prefers-reduced-motion: no-preference) { #k3-peek svg { animation: k3-nod 1.6s ease-in-out 4; } }
+  @keyframes k3-nod { 50% { transform: translateY(5px); } }
+  .k3-pages { min-height: calc(var(--stage) - var(--peek)); padding: var(--space-5) var(--space-7) var(--space-7); background: linear-gradient(90deg, transparent, rgb(3 5 12 / 0.7) 9%, rgb(3 5 12 / 0.7) 91%, transparent); }
+  .k3-pages section { scroll-margin-top: calc(var(--nav-height) + var(--pin, 9rem)); outline: none; }
+  .k3-pages section + section { scroll-margin-top: calc(var(--nav-height) + var(--pin, 9rem) - 2rem); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid rgb(255 255 255 / 0.4); }
+  #k3 .k3-pages h2 { font-size: var(--fs-h3); }
+
+  /* Arrows for looking around the sky. Each names the next planet that way. */
+  #k3-arrows { position: absolute; inset: var(--clear-top, 9rem) 0 var(--clear-bottom, 12rem); pointer-events: none; }
+  :is(.is-kundli, .has-panel, .is-plain) #k3-arrows { display: none; }
+  #k3-arrows button { position: absolute; display: grid; justify-items: center; gap: 0.2rem; padding: 0; border: 0; background: none; color: #fff; font-size: var(--fs-micro); line-height: 1.2; text-shadow: 0 0 4px #000, 0 0 8px #000; pointer-events: auto; cursor: pointer; }
+  #k3-arrows svg { box-sizing: border-box; width: 3rem; height: 3rem; padding: 0.7rem; border: 1px solid rgb(255 255 255 / 0.45); border-radius: 50%; background: rgb(14 17 27 / 0.78); }
+  #k3-arrows button:hover svg { background: #2a3350; }
+  #k3-arrows span { min-width: 3rem; text-align: center; white-space: nowrap; }
+  [data-look="left"] { left: 0.6rem; top: 50%; transform: translateY(-50%); }
+  [data-look="right"] { right: 0.6rem; top: 50%; transform: translateY(-50%); }
+  [data-look="up"] { top: 0; left: 50%; transform: translateX(-50%); }
+  [data-look="down"] { bottom: 0; left: 50%; transform: translateX(-50%); }
+  #k3-arrows [data-look="down"] span { order: -1; }
+  [data-look="right"] svg { transform: rotate(180deg); }
+  [data-look="up"] svg { transform: rotate(90deg); }
+  [data-look="down"] svg { transform: rotate(-90deg); }
+
   #k3-read .part { padding-block: var(--space-5); }
   #k3-read .part + .part { border-top: 1px solid rgb(255 255 255 / 0.22); }
   #k3-read h3 { margin-bottom: var(--space-3); color: #f3dca6; font-size: var(--fs-h4); }
@@ -203,7 +249,7 @@ const f = t.form;
   #k3-read .positions { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
   #k3-read .positions :is(th, td) { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid rgb(255 255 255 / 0.22); text-align: left; white-space: nowrap; }
 
-  #k3-panel { position: absolute; z-index: 2; right: var(--gutter); top: 5.5rem; width: 21rem; max-height: calc(100% - 17rem); overflow: auto; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-m); background: var(--glass); line-height: var(--lh-body); }
+  #k3-panel { position: absolute; z-index: 2; right: var(--gutter); top: 5.5rem; width: 21rem; max-height: calc(100% - 20rem); overflow: auto; padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-m); background: var(--glass); line-height: var(--lh-body); }
   .k3-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
   .k3-panel-head .k3-link { flex: none; margin-top: -0.6rem; }
   #k3-panel-body > * + *, #k3-about > * + * { margin-top: var(--space-3); }
@@ -212,6 +258,7 @@ const f = t.form;
 
   #k3-dock { position: absolute; inset: auto 0 0; padding: var(--space-6) var(--gutter) max(var(--space-3), env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / 0.82) 32%); pointer-events: none; }
   #k3-dock :is(button, input) { pointer-events: auto; }
+  .is-kundli #k3-dock { padding-bottom: calc(var(--peek) + var(--space-2)); }
   #k3-hint { margin-bottom: var(--space-2); text-shadow: 0 0 6px #000; }
   .k3-when { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-5); }
   #k3-date { font-size: var(--fs-body); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
@@ -231,7 +278,7 @@ const f = t.form;
   #k3 dialog { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); margin: auto; padding: var(--space-5); border: 0; border-radius: var(--radius-m); background: #14161f; color: var(--text); line-height: var(--lh-body); overflow: auto; }
   #k3 dialog#k3-table { width: min(40rem, calc(100vw - 2rem)); }
   /* The first screen: only the birth form. The 3D view starts once it is filled in. */
-  .is-asking > :is(canvas, #k3-labels, #k3-loading, #k3-top, #k3-dock) { visibility: hidden; }
+  .is-asking :is(#k3-canvas, #k3-labels, #k3-loading, #k3-dock, #k3-arrows) { visibility: hidden; }
   #k3.is-asking #k3-form { position: absolute; inset: 0 clamp(1.5rem, 5vw, 6rem) 0 auto; margin-block: auto; height: fit-content; max-height: calc(100% - 2rem); }
   #k3-example { position: absolute; inset: 0; pointer-events: none; }
   #k3:not(.is-asking) #k3-example { display: none; }
@@ -287,7 +334,8 @@ const f = t.form;
     #k3-reports button { flex: 1; padding: 0 0.4rem; white-space: nowrap; }
     .k3-heading { flex-basis: 10rem; }
     .is-reading :is(#k3-line, .k3-actions) { display: none; }
-    #k3-read { padding-inline: var(--gutter); background: rgb(3 5 12 / 0.7); }
+    .k3-pages { padding-inline: var(--gutter); background: rgb(3 5 12 / 0.7); }
+    .has-panel #k3-read { visibility: hidden; }
     #k3-read .positions { font-size: 0.8125rem; }
     #k3 h1 { font-size: 1.0625rem; }
     #k3-line { font-size: var(--fs-micro); }
