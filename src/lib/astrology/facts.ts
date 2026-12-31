@@ -60,6 +60,8 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
     if (!m2 && !m12 && at(1, sign("Moon"), ["Sun", "Moon"]).length === 0 && lagna && !PLANETS.some((p) => p !== "Moon" && [1, 4, 7, 10].includes(planets[p].house!)))
       f.set("yoga:kemadruma", "The Moon stands alone");
   }
+  for (const [i, p] of PLANETS.entries()) for (const q of PLANETS.slice(i + 1))
+    if (sign(p) === sign(q) && (moonSignSure || (p !== "Moon" && q !== "Moon"))) f.set(`pair:${p}:${q}`, `${p} and ${q} are together in ${SIGNS[sign(p)]}`);
   if (!lagna) return f;
 
   // ── Everything below needs the birth time ─────────────────────────────────
@@ -71,6 +73,10 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
   f.set(`sign10:${SIGNS[signOf(10)]}`, `Your 10th house, for work, is ${SIGNS[signOf(10)]}`);
   f.set(`fifth:${ELEMENTS[signOf(5) % 4]}`, `Your 5th house is in a ${ELEMENTS[signOf(5) % 4]} sign`);
   for (const p of PLANETS) f.set(`in:${p}:${house(p)}`, `${p} is in your ${ordinal(house(p))} house`);
+
+  // An empty house is read from the planets that look at it.
+  for (let h = 1; h <= 12; h++) if (!inHouse(h).length) for (const p of ["Mars", "Jupiter", "Saturn"] as Planet[])
+    if (aspects(p, sign(p), signOf(h))) f.set(`seen:${p}:${h}`, `${p} looks at your ${ordinal(h)} house, which has no planets in it`);
 
   const total = chart.ashtakavarga!.total, score = (h: number) => total[signOf(h)]!;
   for (let h = 1; h <= 12; h++) {
@@ -111,7 +117,7 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
   // Rulers of the money houses joined in pairs, and planets in the house where they are strong by direction.
   const money = [[1, 2], [1, 5], [1, 9], [1, 11], [2, 5], [2, 9], [2, 11], [5, 9], [5, 11], [9, 11]].find(([a, b]) => linked(lord(a!), lord(b!)));
   if (money) f.set("yoga:dhana", `${lord(money[0]!)} and ${lord(money[1]!)}, which rule your ${ordinal(money[0]!)} and ${ordinal(money[1]!)} houses, are linked`);
-  const directional: [Planet, number][] = [["Jupiter", 1], ["Mercury", 1], ["Moon", 4], ["Venus", 4], ["Saturn", 7], ["Sun", 10], ["Mars", 10]];
+  const directional: [Planet, number][] = [["Jupiter", 1], ["Mercury", 4], ["Moon", 4], ["Venus", 4], ["Saturn", 7], ["Sun", 1], ["Mars", 10]];
   for (const [p, h] of directional) if (house(p) === h) f.set(`directional:${p}`, `${p} is in your ${ordinal(h)} house, where it is strong by direction`);
   for (const p of ["Moon", "Mercury", "Jupiter", "Venus"] as Planet[]) if (house(p) === 2 && EXALTED[p] === sign(p)) f.set("money:exalted2", `${p} is at its strongest in your 2nd house`);
 
@@ -136,14 +142,19 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
   return f;
 }
 
-/** Which houses the current main and sub period planets point to. */
-export function periodFacts(chart: Chart, when: Date): { facts: Facts; main: { lord: Planet; end: Date }; sub: { lord: Planet; end: Date } } | null {
+/** Which houses the current main and sub period planets point to, and the stage of life when `age` is given. */
+export function periodFacts(chart: Chart, when: Date, age?: number): { facts: Facts; main: { lord: Planet; end: Date }; sub: { lord: Planet; end: Date } } | null {
   const now = periodAt(chart.dasha, when);
   if (!now) return null;
   const facts: Facts = new Map();
   if (chart.lagna) for (const [key, name, p] of [["mainhouse", "main", now.main.lord], ["subhouse", "shorter", now.sub.lord]] as const) {
     const h = chart.planets[p].house!;
     facts.set(`${key}:${h}`, `You are in the ${name} period of ${p}, which sits in your ${ordinal(h)} house`);
+  }
+  if (chart.lagna && age !== undefined && age >= 18) {
+    const h = chart.planets.Moon.house!;
+    if (age < 35) facts.set("stage:first", "You are under 35, the first stage of life in this method");
+    else if (age < 70) facts.set(`stage:moon:${h}`, `You are past 35, when this method also reads the Moon, which is in your ${ordinal(h)} house`);
   }
   return { facts, main: now.main, sub: now.sub };
 }
@@ -165,6 +176,11 @@ export function todayFacts(chart: Chart, when: Date): { facts: Facts; sky: Chart
     const blockedAt = BLOCK[p]?.[h(p)];
     const blocked = blockedAt !== undefined && PLANETS.some((q) => q !== p && !FRIENDS.has(`${p}-${q}`) && h(q) === blockedAt);
     if (!blocked) facts.set(`clear:${p}`, "");
+  }
+  // Counted from the rising sign as well, for the planets this is read for.
+  if (chart.lagna) for (const p of ["Moon", "Jupiter", "Rahu", "Ketu"] as Planet[]) {
+    const n = from(sky.planets[p].sign, chart.lagna.sign);
+    facts.set(`passing:${p}:${n}`, `${p} is passing through your ${ordinal(n)} house`);
   }
   const star = ((sky.planets.Moon.nakshatra - moon.nakshatra + 27) % 27) % 9 + 1;
   facts.set(`tara:${star}`, `Today's Moon star is number ${star} of 9 in the cycle from your birth star`);

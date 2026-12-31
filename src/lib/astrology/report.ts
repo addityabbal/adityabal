@@ -40,5 +40,5 @@ export function choose(rules: Rule[], topic: string, facts: Facts, max: number, 
 export interface Section { id: string; title: string; points: Point[]; note?: string }
 export function lifeSections(rules: Rule[], facts: Facts, adult: boolean): Section[] {
   return LIFE_SECTIONS.filter(([id]) => adult || id !== "love")
-    .map(([id, title]) => ({ id, title, points: choose(rules, id, facts, 5), ...(NOTES[id] ? { note: NOTES[id] } : {}) }));
+    .map(([id, title]) => ({ id, title, points: choose(rules, id, facts, 6), ...(NOTES[id] ? { note: NOTES[id] } : {}) }));
 }
