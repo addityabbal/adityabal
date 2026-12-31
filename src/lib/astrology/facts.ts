@@ -117,7 +117,7 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
   // Rulers of the money houses joined in pairs, and planets in the house where they are strong by direction.
   const money = [[1, 2], [1, 5], [1, 9], [1, 11], [2, 5], [2, 9], [2, 11], [5, 9], [5, 11], [9, 11]].find(([a, b]) => linked(lord(a!), lord(b!)));
   if (money) f.set("yoga:dhana", `${lord(money[0]!)} and ${lord(money[1]!)}, which rule your ${ordinal(money[0]!)} and ${ordinal(money[1]!)} houses, are linked`);
-  const directional: [Planet, number][] = [["Jupiter", 1], ["Mercury", 1], ["Moon", 4], ["Venus", 4], ["Saturn", 7], ["Sun", 10], ["Mars", 10]];
+  const directional: [Planet, number][] = [["Jupiter", 1], ["Mercury", 4], ["Moon", 4], ["Venus", 4], ["Saturn", 7], ["Sun", 1], ["Mars", 10]];
   for (const [p, h] of directional) if (house(p) === h) f.set(`directional:${p}`, `${p} is in your ${ordinal(h)} house, where it is strong by direction`);
   for (const p of ["Moon", "Mercury", "Jupiter", "Venus"] as Planet[]) if (house(p) === 2 && EXALTED[p] === sign(p)) f.set("money:exalted2", `${p} is at its strongest in your 2nd house`);
 
