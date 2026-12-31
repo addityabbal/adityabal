@@ -1,0 +1,32 @@
+---
+// Example sky and kundali shown behind a birth form. Pictures of the 3D app itself, for an evening that is nobody's chart.
+// The parent sets --strip: on narrower screens the form starts below a strip of that height.
+import { t } from "../kundli3d/content/en";
+interface Props { id?: string; more: string; hidden?: boolean }
+const { id, more, hidden = false } = Astro.props;
+---
+<div class="sky-example" id={id} hidden={hidden}>
+  <picture><source media="(max-width: 47.99rem)" srcset="/kundli-3d/example-sky-small.webp" /><img class="sky-example-sky" src="/kundli-3d/example-sky.webp" alt="" loading="lazy" /></picture>
+  <img class="sky-example-kundli" src="/kundli-3d/example-kundli.webp" alt="" loading="lazy" />
+  <p><strong>{t.form.example}</strong><span>{more}</span></p>
+</div>
+
+<style is:global>
+  .sky-example { position: absolute; inset: 0; pointer-events: none; color: #f5f5f7; font-size: var(--fs-small); }
+  .sky-example-sky { position: absolute; left: 0; top: 0; width: 85%; height: 100%; object-fit: cover; object-position: 45% 50%; mask-image: linear-gradient(90deg, #000 70%, transparent); }
+  .sky-example-kundli { position: absolute; left: var(--gutter); bottom: var(--space-6); width: min(20rem, 22%); border-radius: var(--radius-s); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 12px 40px #000; }
+  .sky-example p { position: absolute; left: var(--gutter); top: var(--space-4); display: flex; flex-wrap: wrap; column-gap: var(--space-3); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); background: rgb(0 0 0 / 0.72); }
+  @media (max-width: 63.99rem) {
+    .sky-example { bottom: auto; height: calc(var(--strip) + 2rem); overflow: hidden; }
+    .sky-example-sky { width: 100%; object-position: 50% 45%; mask-image: linear-gradient(#000 70%, transparent); }
+    .sky-example-kundli { left: auto; right: var(--gutter); top: 0.75rem; bottom: auto; width: calc(var(--strip) - 1.5rem); }
+  }
+  @media (max-width: 47.99rem) {
+    .sky-example { background: linear-gradient(#070a15 60%, transparent); }
+    /* The shape is given so the picture has a size, and loads, before it arrives. */
+    .sky-example-sky { height: auto; aspect-ratio: 780 / 600; top: -3.6rem; left: -0.75rem; width: 22rem; mask-image: linear-gradient(#000 73%, transparent 78%); }
+    .sky-example p { top: 0.6rem; padding: 0 var(--space-2); font-size: var(--fs-micro); }
+    .sky-example p span { display: none; }
+  }
+  @media (max-width: 47.99rem) and (max-height: 44rem) { .sky-example-sky { top: -3.1rem; width: 18rem; } }
+</style>
