@@ -37,7 +37,9 @@ export function paint(report: Report, wording: Record<string, string[]>, panels:
   const points = id === "today" ? report.today?.points : id === "background" ? report.today?.background : id === "period" ? report.period?.points : report.life.find((s) => s.id === id)?.points;
   if (!target || !points) return;
   const text = wording[id];
-  target.replaceChildren(...(text ? [el("p", text.join(" "))] : points.length ? points.map((p) => el("p", p.text)) : [el("p", NEEDS_TIME)]));
+  const list = el("ul", "", "points");
+  list.append(...(text ?? points.map((p) => p.text)).map((t) => el("li", t)));
+  target.replaceChildren(points.length ? list : el("p", NEEDS_TIME));
 }
 /** Without a birth time there is no rising sign, so the chart is counted from the Moon, or left out if its sign is unsure. */
 function northChart({ rising, planets, moonSure }: Report["chart"]): Element[] | null {

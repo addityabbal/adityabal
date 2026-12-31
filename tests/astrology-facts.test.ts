@@ -1,5 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { PLANETS, birthChart, type Planet } from "../src/lib/astrology/chart.ts";
+import { checkWording } from "../src/lib/astrology/wording.ts";
 import { natalFacts, periodFacts, todayFacts } from "../src/lib/astrology/facts.ts";
 const born = new Date("1990-01-01T06:30:00Z"), chart = birthChart(born, 19.07, 72.88), house = (p: Planet) => chart.planets[p].house!;
 test("aspects are only given for empty houses, and count right", () => {
@@ -29,4 +30,11 @@ test("passing planets count from the rising sign", () => {
 test("strength by direction follows the houses chosen for this app", () => {
   const f = natalFacts(chart), at: Partial<Record<Planet, number>> = { Jupiter: 1, Sun: 1, Mercury: 4, Moon: 4, Venus: 4, Saturn: 7, Mars: 10 };
   for (const [p, h] of Object.entries(at) as [Planet, number][]) assert.equal(f.has(`directional:${p}`), house(p) === h, p);
+});
+test("AI wording comes back as one crisp bullet per rule", () => {
+  const pts = [{ id: "a", text: "Quiet gardens suit you.", why: "", tone: 1 }, { id: "b", text: "Trains may be late; patience pays.", why: "", tone: -1 }, { id: "c", text: "Boats favoured.", why: "", tone: 1 }];
+  const good = "[1] Quiet gardens suit you.\n[2] Trains may run late, so patience pays.\n[3] Boats are favoured.";
+  assert.equal(checkWording(good, pts)?.length, 3);
+  const long = "Quiet gardens suit you very well indeed whenever you happen to be near quiet gardens with other quiet gardens around.";
+  for (const bad of [good.replace("Quiet gardens suit you.", long), "[1,2] Quiet gardens suit you, and trains may be late.\n[3] Boats are favoured.", good.replace("[3] Boats are favoured.", "")]) assert.equal(checkWording(bad, pts), null, bad);
 });

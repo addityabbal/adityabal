@@ -10,17 +10,18 @@ export async function makePdf({ report, name, born, wording }: { report: Report;
   const clean = (s: string) => [...s.replace(/′/g, "'")].map((c) => (fits(c) ? c : c.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""))).filter((c) => c && fits(c)).join("");
   let page = doc.addPage([W, H]), y = H - M;
   const room = (h: number) => { if (y - h < M + 14) { page = doc.addPage([W, H]); y = H - M; } };
-  const text = (s: string, size = 10.5, font: PDFFont = body, color = ink, gap = 6) => {
-    let line = "";
-    const flush = () => { room(size * 1.45); y -= size * 1.45; page.drawText(line, { x: M, y, size, font, color }); line = ""; };
-    for (const w of clean(s).split(/\s+/)) { const next = line ? `${line} ${w}` : w; if (line && font.widthOfTextAtSize(next, size) > W - 2 * M) flush(), (line = w); else line = next; }
+  const text = (s: string, size = 10.5, font: PDFFont = body, color = ink, gap = 6, bullet = false) => {
+    const x = bullet ? M + 12 : M;
+    let line = "", first = bullet;
+    const flush = () => { room(size * 1.45); y -= size * 1.45; if (first) page.drawCircle({ x: M + 3, y: y + size * 0.32, size: 1.5, color }); first = false; page.drawText(line, { x, y, size, font, color }); line = ""; };
+    for (const w of clean(s).split(/\s+/)) { const next = line ? `${line} ${w}` : w; if (line && font.widthOfTextAtSize(next, size) > W - M - x) flush(), (line = w); else line = next; }
     if (line) flush();
     y -= gap;
   };
   const head = (s: string, size = 14) => { room(size * 1.45 + (size > 14 ? 90 : 46)); y -= 10; text(s, size, bold, ink, 4); };
   const part = (id: string, title: string, points: { text: string }[], note?: string) => {
     head(title);
-    if (wording[id]) text(wording[id].join(" ")); else if (points.length) points.forEach((p) => text(p.text, 10.5, body, ink, 2)); else text("This part needs a birth time.");
+    if (points.length) (wording[id] ?? points.map((p) => p.text)).forEach((t) => text(t, 10.5, body, ink, 2, true)); else text("This part needs a birth time.");
     if (note) text(note, 9, body, grey);
   };
   const date = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleDateString("en-GB", o), nameOk = fits(name);
