@@ -52,14 +52,14 @@ function build(birth: Birth, rules: Rule[], now: Date) {
   const adult = now.getTime() >= eighteenth.getTime() + DAY;
 
   const life = lifeSections(rules, natalFacts(chart, moonSure), adult);
-  const period = birth.timeKnown ? periodFacts(chart, now) : null;
+  const period = birth.timeKnown ? periodFacts(chart, now, (now.getTime() - birth.utc.getTime()) / (365.25 * DAY)) : null;
   let today: { points: Point[]; background: Point[] } | null = null;
   if (moonSure) {
     const { facts } = todayFacts(chart, now);
     if (!starSure) for (const k of [...facts.keys()]) if (k.startsWith("tara:")) facts.delete(k);
     today = { points: choose(rules, "today", facts, 4), background: choose(rules, "background", facts, 4) };
   }
-  return { chart, moonSure, starSure, adult, life, period, today, periodPoints: period ? choose(rules, "period", period.facts, 2) : [] };
+  return { chart, moonSure, starSure, adult, life, period, today, periodPoints: period ? choose(rules, "period", period.facts, 3) : [] };
 }
 
 const position = (name: string, p: Placement) => ({ name, sign: SIGNS[p.sign], degrees: Math.floor(p.deg), minutes: Math.floor((p.deg % 1) * 60), star: NAKSHATRAS[p.nakshatra], quarter: p.pada, house: p.house, retrograde: p.retrograde });
@@ -73,7 +73,7 @@ const strip = (points: Point[]) => points.map(({ text, why }) => ({ text, why })
 async function reword(title: string, points: Point[]): Promise<string[] | null> {
   if (points.length < 2) return null;
   const out = (await env.AI.run((env.YOGA_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast") as keyof AiModels, {
-    max_tokens: 300,
+    max_tokens: 400,
     temperature: 0.4,
     messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt(title, points) }],
   } as never)) as { response?: unknown; choices?: { message?: { content?: string } }[] };

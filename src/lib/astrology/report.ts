@@ -20,7 +20,7 @@ export function choose(rules: Rule[], topic: string, facts: Facts, max: number, 
   const seenText = new Set<string>(), points: Point[] = [];
   const hits = rules.filter((r) => r.topic === topic && r.condition.every((c) => facts.has(c))).sort((a, b) => b.weight - a.weight || a.id.localeCompare(b.id));
   const perHouse = new Map<string, number>();
-  let low = 0;
+  let low = 0, placements = 0;
   for (const r of hits) {
     if (points.length === max) break;
     if (seenText.has(r.meaning) || (r.tone < 0 && low === cautions)) continue;
@@ -30,6 +30,8 @@ export function choose(rules: Rule[], topic: string, facts: Facts, max: number, 
       if ((perHouse.get(house) ?? 0) === 2) continue;
       perHouse.set(house, (perHouse.get(house) ?? 0) + 1);
     }
+    // No more than three readings of a planet in a house, so a crowded house leaves room for the other methods.
+    if (r.condition[0]!.startsWith("in:") && ++placements > 3) continue;
     seenText.add(r.meaning);
     if (r.tone < 0) low++;
     points.push({ id: r.id, text: r.meaning, tone: r.tone, why: r.condition.map((c) => facts.get(c)!).filter(Boolean).join(". ") });
@@ -40,5 +42,5 @@ export function choose(rules: Rule[], topic: string, facts: Facts, max: number, 
 export interface Section { id: string; title: string; points: Point[]; note?: string }
 export function lifeSections(rules: Rule[], facts: Facts, adult: boolean): Section[] {
   return LIFE_SECTIONS.filter(([id]) => adult || id !== "love")
-    .map(([id, title]) => ({ id, title, points: choose(rules, id, facts, 5), ...(NOTES[id] ? { note: NOTES[id] } : {}) }));
+    .map(([id, title]) => ({ id, title, points: choose(rules, id, facts, 6), ...(NOTES[id] ? { note: NOTES[id] } : {}) }));
 }
