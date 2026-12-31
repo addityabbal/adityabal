@@ -16,6 +16,7 @@ Astro.response.headers.set("x-content-type-options", "nosniff");
 Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
 ---
 <BaseLayout
+  dark
   path="/astrology"
   title="Vedic astrology report | Aditya Hemant Bal"
   description="Enter your birth date, time and place to get a Vedic birth chart, a report for today and a life report you can download as a PDF."
@@ -62,7 +63,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <p class="hint">Leave this empty unless you know the clocks were set differently.</p>
           <p class="error" id="offset-error" hidden></p>
         </details>
-        <div id="human" data-sitekey={siteKey} hidden></div>
+        <div id="human" data-sitekey={siteKey} data-theme="dark" hidden></div>
         <p class="hint" id="human-status" role="status"></p>
         <button class="cta" type="submit" id="go" data-cta="astro.submit">Create my report</button>
         <p class="error" id="form-error" role="alert" hidden></p>

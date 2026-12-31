@@ -12,6 +12,7 @@ const project = (await getProjects()).find((p) => p.data.slug === "astrology")!;
 const notes = visibleBuildNotes(project.data.buildNotes, import.meta.env.PROD);
 ---
 <BaseLayout
+  dark
   path="/astrology/how-i-built-this"
   title="How I built the astrology app | Aditya Hemant Bal"
   description="The development choices behind the Vedic astrology report: chart calculation, book rules, AI wording, the 3D kundli and its Blender artwork, privacy and testing."
