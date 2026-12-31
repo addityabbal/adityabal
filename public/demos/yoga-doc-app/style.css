@@ -5,14 +5,16 @@
 }
 
 :root {
-  --bg: #f5f2ee;
-  --surface: #ffffff;
-  --border: #e0d8d0;
-  --text: #2c2826;
-  --text-muted: #8a7f78;
-  --accent: #8b5e3c;
-  --accent-light: #f0e8df;
-  --accent-hover: #7a5033;
+  --bg: #14110f;
+  --surface: #201c19;
+  --border: #3b342f;
+  --text: #f3eeea;
+  --text-muted: #b3a79f;
+  --accent: #dfae84;
+  --accent-light: #33291f;
+  --accent-hover: #ebc19c;
+  --on-accent: #1d1612;
+  color-scheme: dark;
   --zone-default: #e8e0d8;
   --zone-hover: #d4c8bc;
   --zone-selected: #8b5e3c;
@@ -136,7 +138,7 @@ map area {
 }
 .zone-tag.selected {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -259,7 +261,7 @@ map area {
 .key-row button {
   padding: 8px 16px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border: none;
   border-radius: 6px;
   font-size: 13px;
@@ -306,7 +308,7 @@ map area {
   align-items: center;
   gap: 10px;
   padding: 7px 0;
-  border-bottom: 1px solid #f5f0eb;
+  border-bottom: 1px solid var(--border);
   font-size: 13px;
   color: var(--text);
 }
@@ -367,11 +369,11 @@ map area {
   border-radius: 12px;
   padding: 24px 20px 20px;
   text-align: center;
-  color: white;
+  color: var(--on-accent);
 }
 .zone-badge {
   display: inline-block;
-  background: rgba(255,255,255,0.2);
+  background: rgba(0,0,0,0.14);
   padding: 3px 12px;
   border-radius: 20px;
   font-size: 11px;
@@ -394,7 +396,7 @@ map area {
 /* Demo notice */
 .demo-notice {
   background: var(--accent-light);
-  border: 1px solid #e0cfc0;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 12px;
@@ -447,7 +449,7 @@ map area {
 }
 .pose-card p {
   font-size: 13px;
-  color: #5a5250;
+  color: var(--text-muted);
   line-height: 1.65;
   margin-bottom: 12px;
 }
@@ -521,7 +523,7 @@ map area {
 }
 .key-row input:focus { outline: none; border-color: var(--accent); }
 .key-row button {
-  padding: 8px 16px; background: var(--accent); color: white;
+  padding: 8px 16px; background: var(--accent); color: var(--on-accent);
   border: none; border-radius: 6px; font-size: 13px; cursor: pointer;
 }
 .key-note { font-size: 11px !important; margin-bottom: 0 !important; }

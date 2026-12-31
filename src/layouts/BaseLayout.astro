@@ -7,19 +7,17 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import type { ComponentProps } from "astro/types";
 
-/** `dark` starts the page in the dark theme. A theme the visitor picked still wins. */
-type Props = ComponentProps<typeof Seo> & { dark?: boolean };
-const { dark = false, ...seo } = Astro.props;
+type Props = ComponentProps<typeof Seo>;
 // Marks the 404 page for the analytics tracker (public/a.js), which sends not_found from it.
 const pageType = Astro.props.path === "/404" ? "404" : undefined;
 ---
 <!doctype html>
-<html lang="en-IN" data-theme={dark ? "dark" : undefined}>
+<!-- Every page starts dark. The script below applies a theme the visitor picked instead. -->
+<html lang="en-IN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={dark ? "#000000" : "#ffffff"} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#000000" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -32,12 +30,13 @@ const pageType = Astro.props.path === "/404" ? "404" : undefined;
         try {
           var stored = localStorage.getItem("theme");
           if (stored === "light" || stored === "dark") root.dataset.theme = stored;
+          if (stored === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff";
         } catch (e) {}
       })();
     </script>
     <!-- First-party, cookieless analytics: see /privacy and analytics/README.md. -->
     <script is:inline defer src="/a.js"></script>
-    <Seo {...seo} />
+    <Seo {...Astro.props} />
     <slot name="head" />
   </head>
   <body data-ab-page={pageType}>

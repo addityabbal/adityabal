@@ -16,7 +16,6 @@ Astro.response.headers.set("x-content-type-options", "nosniff");
 Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin");
 ---
 <BaseLayout
-  dark
   path="/astrology"
   title="Vedic astrology report | Aditya Hemant Bal"
   description="Enter your birth date, time and place to get a Vedic birth chart, a report for today and a life report you can download as a PDF."
@@ -73,7 +72,8 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
     </div>
   </section>
 
-  <section class="section" id="result" aria-labelledby="result-title" tabindex="-1" hidden>
+  <section class="section tone-dark" id="result" aria-labelledby="result-title" tabindex="-1" hidden>
+    <div id="report-sky" aria-hidden="true"><canvas></canvas><div></div></div>
     <div class="wrap narrow">
       <h2 id="result-title"></h2>
       <p class="sub" id="result-sub"></p>
@@ -138,6 +138,15 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .offset summary { cursor: pointer; font-size: var(--fs-small); color: var(--accent); min-height: 2.75rem; display: flex; align-items: center; }
   .card .cta { justify-self: start; }
   .cta:disabled { opacity: 0.55; cursor: progress; }
+  /* The report scrolls over the visitor's own sky. The dark layer keeps the text readable even with the Sun behind it. */
+  #result.tone-dark { --bg: #000; --text: #f7f7fa; --text-2: #d3d8e4; --accent: #a9d4ff; --border: rgb(255 255 255 / 0.28); --bg-alt: rgb(14 17 27 / 0.86); padding-block: 0; }
+  #report-sky { position: sticky; top: var(--nav-height); height: calc(100svh - var(--nav-height)); margin-bottom: calc(var(--nav-height) - 100svh); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+  #report-sky.is-ready { opacity: 1; }
+  #report-sky canvas { display: block; width: 100%; height: 100%; }
+  #report-sky div { display: none; }
+  #result > .wrap { position: relative; min-height: calc(100svh - var(--nav-height)); padding-block: var(--space-7); background: linear-gradient(90deg, transparent, rgb(3 5 12 / 0.72) var(--gutter), rgb(3 5 12 / 0.72) calc(100% - var(--gutter)), transparent); }
+  #result .cta:not(.cta-quiet) { background: #2997ff; }
+  @media (max-width: 47.99rem) { #result > .wrap { background: rgb(3 5 12 / 0.72); } }
   #result { scroll-margin-top: var(--nav-height); outline: none; }
   #result h2 { font-size: var(--fs-h2); margin-bottom: var(--space-2); }
   .bar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; margin-block: var(--space-5) var(--space-3); }

@@ -140,11 +140,17 @@ $("birth").addEventListener("submit", async (e) => {
     current = { report: data, name, born: `Born ${shown}${unknown.checked ? "" : ` at ${clock()}`}, ${label(picked!)}`, wording: {}, sky };
     render(); show("today");
     $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView();
+    void drawSky(sky);
     if (data.ai) void improve(birth, turn);
   } catch {
     fail("form", "We couldn't reach the server. Check your connection and try again.");
   } finally { go.disabled = false; go.textContent = "Create my report"; }
 });
+
+/** Puts the visitor's own sky behind the report. Without 3D graphics the report keeps its plain dark background. */
+async function drawSky({ utc, clock, zone, town }: Handoff) {
+  try { (await import("../kundli3d/ui/backdrop")).showSky($("report-sky"), { utc: new Date(utc), lat: town[3], lon: town[4], zone, timeKnown: !!clock }); } catch { /* the report is complete without it */ }
+}
 
 /** Swaps in the AI wording section by section. Any section that fails its checks keeps the plain wording. */
 async function improve(birth: object, turn: number) {

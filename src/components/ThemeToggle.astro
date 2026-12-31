@@ -1,5 +1,5 @@
 ---
-// Light/dark switch. The site follows the system preference until the visitor picks a theme;
+// Light/dark switch. The site is dark until the visitor picks a theme;
 // the choice is stored in localStorage and applied before paint by the inline script in BaseLayout.
 ---
 <button type="button" class="theme-toggle" data-theme-toggle data-cta="nav.theme" aria-label="Switch colour theme" aria-pressed="false">
@@ -59,16 +59,15 @@
 
 <script>
   const root = document.documentElement;
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const current = () => root.dataset.theme ?? (media.matches ? "dark" : "light");
+  const current = () => root.dataset.theme ?? "dark";
 
   document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
     const sync = () => button.setAttribute("aria-pressed", String(current() === "dark"));
     sync();
-    media.addEventListener("change", sync);
     button.addEventListener("click", () => {
       const next = current() === "dark" ? "light" : "dark";
       root.dataset.theme = next;
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = next === "dark" ? "#000000" : "#ffffff";
       try {
         localStorage.setItem("theme", next);
       } catch {
