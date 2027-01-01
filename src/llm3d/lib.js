@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { tr } from './lang.js';
 export { THREE, RoundedBoxGeometry };
 export const COLOURS = ['#c2452d', '#b06a0c', '#737f12', '#1c8748', '#0c838d', '#2f6fdb', '#6a52db', '#b83a8c', '#667085', '#b3364a', '#8a5a2b', '#a03a5a'];
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -46,8 +47,9 @@ export async function loadKit(faces) {
   function label(text, { size = .4, color = '#f5f5f7', weight = 600, align = 'center', face = false, bg = null, width = 0 } = {}) {
     const cv = document.createElement('canvas'), c = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })); let last = null;
-    m.write = text => {
-      if (text === last) return m; last = text; const px = 72, font = `${weight} ${px}px "Inter Variable", Inter, system-ui, sans-serif`; c.font = font;
+    m.write = raw => {
+      const text = tr(raw);
+      if (text === last) return m; last = text; const px = 72, font = `${weight} ${px}px "Inter Variable", Inter, "Noto Sans Devanagari Variable", system-ui, sans-serif`; c.font = font;
       let lines = String(text).split('\n');
       if (width) { const max = width / size * px; lines = lines.flatMap(l => { const out = ['']; for (const w of l.split(' ')) { const t = out.at(-1) ? out.at(-1) + ' ' + w : w; if (c.measureText(t).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }); }
       const pad = bg ? px * .55 : px * .12, lh = px * 1.28, w = Math.ceil(Math.max(...lines.map(l => c.measureText(l).width)) + pad * 2), h = Math.ceil(lines.length * lh + pad * 1.1);

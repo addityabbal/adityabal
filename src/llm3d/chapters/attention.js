@@ -1,4 +1,5 @@
 import { ATTENTION, HEADS } from '../data.js';
+import { tr } from '../lang.js';
 import { THREE, range, clamp, COLOURS } from '../lib.js';
 const pct = v => Math.round(v * 100) + '%';
 export default {
@@ -24,7 +25,7 @@ export default {
     const hb = K.cells(24 * N, null, new THREE.BoxGeometry(.7, 1, .2).translate(0, .5, 0)), hl = range(N).map(i => { const l = K.label(K.T[i].trim(), { size: .36, face: true, color: '#' + new THREE.Color(COLOURS[i]).lerp(K.white, .45).getHexString() }); g.add(l); return l; }), hn = K.label('Head 19: 96% on “LM”', { size: .36, bg: '#2c2c2e', face: true }); g.add(hb, hn); range(24 * N).forEach(k => hb.tint(k, new THREE.Color(COLOURS[k % N]).lerp(K.white, .08)));
     const intern = K.person(); g.add(intern.g); let tall = false, sel = 7;
     const inst = { root: g, picks: toks.map(b => b.body), pickable: b => b === 1, choose: i => S.setSel(i), sel: b => b === 1 ? st.sel ?? 6 : [7, 6, 3, 7][Math.max(0, b)],
-      ctl(b) { if (b !== 1) return null; const d = document.createElement('div'); d.className = 'chips'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Choose a token'); range(N).forEach(i => { const q = document.createElement('button'); q.textContent = K.T[i].trim(); q.setAttribute('aria-pressed', i === inst.sel(1)); q.onclick = () => S.setSel(i); d.append(q); }); return d; },
+      ctl(b) { if (b !== 1) return null; const d = document.createElement('div'); d.className = 'chips'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', tr('Choose a token')); range(N).forEach(i => { const q = document.createElement('button'); q.textContent = K.T[i].trim(); q.setAttribute('aria-pressed', i === inst.sel(1)); q.onclick = () => S.setSel(i); d.append(q); }); return d; },
       setSel(i) { st.sel = i; },
       pose(b, view) {
         tall = view.aspect < 1.7; const B = Math.max(b, 0), p = {}, P = place(tall), heads = B === 3; sel = inst.sel(B);
