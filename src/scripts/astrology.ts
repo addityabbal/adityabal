@@ -4,7 +4,7 @@ import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
 import { checkHuman, forgetPass } from "../kundli3d/ui/human";
 import { birthDate } from "./birth-date";
 import { birthTime } from "./birth-time";
-import { MESSAGES, paint, post, renderReport, type Panels, type Report } from "./astrology-view";
+import { ENGLISH, MESSAGES, hasMarathi, languageButtons, paint, post, renderReport, type Panels, type Report, type Words } from "./astrology-view";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -102,7 +102,8 @@ input.time.onChange(showZone);
 input.offset.addEventListener("change", showZone);
 
 // ── Submit ──────────────────────────────────────────────────────────────────
-let current: { report: Report; name: string; born: string; wording: Record<string, string[]>; sky: Handoff } | null = null, run = 0;
+let words: Words = ENGLISH;
+let current: { report: Report; name: string; born: (w: Words) => string; wording: Record<string, string[]>; sky: Handoff } | null = null, run = 0;
 
 $("birth").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -136,8 +137,10 @@ $("birth").addEventListener("submit", async (e) => {
     const data = (await res.json().catch(() => ({}))) as Report & { error?: string };
     if (data.error === "captcha_required") forgetPass();
     if (!res.ok) { fail("form", MESSAGES[data.error ?? ""] ?? "Something went wrong. Please try again."); return; }
-    const shown = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    current = { report: data, name, born: `Born ${shown}${unknown.checked ? "" : ` at ${clock()}`}, ${label(picked!)}`, wording: {}, sky };
+    const at = unknown.checked ? "" : ` at ${clock()}`, town = label(picked!);
+    const born = (w: Words) => w.t(`Born ${new Date(`${date}T00:00:00Z`).toLocaleDateString(w.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}${at}, ${town}`);
+    current = { report: data, name, born, wording: {}, sky };
+    words = ENGLISH; noted = ""; language.reset(); $("language").hidden = !hasMarathi(data);
     render(); show("today");
     $("result").hidden = false; $("result").focus({ preventScroll: true }); $("result").scrollIntoView();
     void drawSky(sky);
@@ -154,8 +157,7 @@ async function drawSky({ utc, clock, zone, town }: Handoff) {
 
 /** Swaps in the AI wording section by section. Any section that fails its checks keeps the plain wording. */
 async function improve(birth: object, turn: number) {
-  const status = $("status");
-  status.textContent = "Your reading is ready. AI is now smoothing the wording…"; pdf.disabled = true;
+  note("Your reading is ready. AI is now smoothing the wording…"); pdf.disabled = true;
   try {
     const res = await post({ action: "wording", ...birth });
     if (!res.ok || !res.body) return;
@@ -166,20 +168,28 @@ async function improve(birth: object, turn: number) {
       if (done || turn !== run) break;
       buffer += value;
       const lines = buffer.split("\n"); buffer = lines.pop()!;
-      for (const line of lines) { const { id, sentences } = JSON.parse(line); if (sentences && current) { current.wording[id] = sentences; paint(current.report, current.wording, panels, id); } }
+      for (const line of lines) { const { id, sentences } = JSON.parse(line); if (sentences && current) { current.wording[id] = sentences; paint(current.report, current.wording, panels, id, words); } }
     }
   } catch { /* the plain wording stays */ }
-  finally { if (turn === run) { status.textContent = Object.keys(current?.wording ?? {}).length ? "AI worded parts of this reading from checked rules." : ""; pdf.disabled = false; } }
+  finally { if (turn === run) { note(Object.keys(current?.wording ?? {}).length ? "AI worded parts of this reading from checked rules." : ""); pdf.disabled = false; } }
 }
 
 // ── Showing the report ──────────────────────────────────────────────────────
 const panels: Panels = { today: $("panel-today"), life: $("panel-life"), chart: $("panel-chart") };
+/** The page's own text inside the report keeps its English here, so it can be put back. */
+const fixed = [...$("result").querySelectorAll<HTMLElement>("[data-say], #pdf")].map((node) => ({ node, en: node.textContent!.trim() }));
+let noted = "";
+function note(en: string) { noted = en; $("status").textContent = words.t(en); }
 function render() {
   const { report, name, born, wording } = current!;
-  $("result-title").textContent = `${name}'s report`;
-  $("result-sub").textContent = born; $("status").textContent = "";
-  renderReport(report, wording, panels);
+  $("result").lang = words.lang;
+  $("result-title").textContent = words.t(`${name}'s report`);
+  $("result-sub").textContent = born(words); note(noted);
+  fixed.forEach(({ node, en }) => { node.textContent = words.t(en); });
+  $("tabs").setAttribute("aria-label", words.t("Report"));
+  renderReport(report, wording, panels, words);
 }
+const language = languageButtons($("language"), (w) => { words = w; if (current) render(); });
 const tabs = ["today", "life", "chart"];
 function show(name: string, focus = false) {
   for (const t of tabs) { const b = $(`tab-${t}`), on = t === name; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; $(`panel-${t}`).hidden = !on; if (on && focus) b.focus(); }
@@ -194,13 +204,13 @@ document.querySelectorAll('a[href="/astrology/3d"]').forEach((a) => a.addEventLi
 
 pdf.addEventListener("click", async () => {
   if (!current) return;
-  pdf.disabled = true; pdf.textContent = "Making the PDF…";
+  pdf.disabled = true; pdf.textContent = words.t("Making the PDF…");
   try {
     const { makePdf } = await import("./astrology-pdf");
-    const { bytes, nameLeftOut } = await makePdf(current);
+    const { bytes, nameLeftOut } = await makePdf({ ...current, words, born: current.born(words) });
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" })), a = document.createElement("a");
     a.href = url; a.download = "astrology-report.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-    if (nameLeftOut) $("status").textContent = "The PDF can't print your name in that script, so it was left out.";
-  } catch { $("status").textContent = "The PDF couldn't be made. Please try again."; }
-  finally { pdf.disabled = false; pdf.textContent = "Download PDF"; }
+    if (nameLeftOut) note("The PDF can't print your name in that script, so it was left out.");
+  } catch { note("The PDF couldn't be made. Please try again."); }
+  finally { pdf.disabled = false; pdf.textContent = words.t("Download PDF"); }
 });

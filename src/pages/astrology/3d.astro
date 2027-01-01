@@ -151,7 +151,9 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
         <p id="k3-read-status" role="status"></p>
         <div id="k3-read-human" data-sitekey={siteKey} data-theme="dark" hidden></div>
         <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
-        {(["today", "life", "chart"] as const).map((k) => <section data-page={k} tabindex="-1" aria-labelledby={`k3-h-${k}`} hidden><h2 id={`k3-h-${k}`}>{t.reports[k]}</h2><div id={`k3-read-${k}`}></div></section>)}
+        {(["today", "life", "chart"] as const).map((k) => <section data-page={k} tabindex="-1" aria-labelledby={`k3-h-${k}`} hidden><div class="k3-head"><h2 id={`k3-h-${k}`}>{t.reports[k]}</h2><div class="styles language" role="group" aria-label="Report language" hidden>
+          <button type="button" data-lang="en" aria-pressed="true" data-cta="kundli3d.lang_en">English</button><button type="button" data-lang="mr" lang="mr" aria-pressed="false" data-cta="kundli3d.lang_mr">मराठी</button>
+        </div></div><div id={`k3-read-${k}`}></div></section>)}
         <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>
       </div>
     </div>
@@ -246,6 +248,10 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   #k3-read .styles { display: flex; justify-content: center; gap: var(--space-2); margin-block: var(--space-4); }
   #k3-read .styles button { min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid rgb(255 255 255 / 0.4); border-radius: var(--radius-pill); background: none; cursor: pointer; }
   #k3-read .styles [aria-pressed="true"] { background: #f7f7fa; color: #000; }
+  .k3-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  #k3-read .language { margin: 0; }
+  #k3-read .language[hidden] { display: none; }
+  #k3-read :lang(mr) { line-height: 1.7; letter-spacing: 0; }
   #k3-read .north { display: block; width: 100%; max-width: 27rem; margin: 0 auto; fill: none; stroke: #e4dcc3; stroke-width: 1.2; }
   #k3-read .north text { stroke: none; fill: #f7f7fa; font-size: 16px; font-weight: var(--fw-medium); text-anchor: middle; dominant-baseline: central; }
   #k3-read .north .sign { fill: #f3dca6; font-size: 13px; font-weight: 400; }

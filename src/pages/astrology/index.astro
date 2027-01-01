@@ -75,22 +75,25 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   <section class="section tone-dark" id="result" aria-labelledby="result-title" tabindex="-1" hidden>
     <div id="report-sky" aria-hidden="true"><canvas></canvas><div></div></div>
     <div class="wrap narrow">
+      <div class="language" id="language" role="group" aria-label="Report language" hidden>
+        <button type="button" data-lang="en" aria-pressed="true" data-cta="astro.lang_en">English</button><button type="button" data-lang="mr" lang="mr" aria-pressed="false" data-cta="astro.lang_mr">मराठी</button>
+      </div>
       <h2 id="result-title"></h2>
       <p class="sub" id="result-sub"></p>
       <div class="bar">
-        <div role="tablist" aria-label="Report" class="tabs">
-          <button role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" data-cta="astro.tab_today">Today</button>
-          <button role="tab" id="tab-life" aria-controls="panel-life" aria-selected="false" tabindex="-1" data-cta="astro.tab_life">Life report</button>
-          <button role="tab" id="tab-chart" aria-controls="panel-chart" aria-selected="false" tabindex="-1" data-cta="astro.tab_chart">Birth chart</button>
+        <div role="tablist" id="tabs" aria-label="Report" class="tabs">
+          <button role="tab" data-say id="tab-today" aria-controls="panel-today" aria-selected="true" data-cta="astro.tab_today">Today</button>
+          <button role="tab" data-say id="tab-life" aria-controls="panel-life" aria-selected="false" tabindex="-1" data-cta="astro.tab_life">Life report</button>
+          <button role="tab" data-say id="tab-chart" aria-controls="panel-chart" aria-selected="false" tabindex="-1" data-cta="astro.tab_chart">Birth chart</button>
         </div>
-        <div class="actions"><a class="cta" href="/astrology/3d" data-cta="astro.open_mine_3d">See my chart in 3D</a><button class="cta cta-quiet" id="pdf" type="button" data-cta="astro.pdf">Download PDF</button></div>
+        <div class="actions"><a class="cta" href="/astrology/3d" data-say data-cta="astro.open_mine_3d">See my chart in 3D</a><button class="cta cta-quiet" id="pdf" type="button" data-cta="astro.pdf">Download PDF</button></div>
       </div>
       <p class="sub" id="status" role="status"></p>
       <div role="tabpanel" id="panel-today" aria-labelledby="tab-today" tabindex="0"></div>
       <div role="tabpanel" id="panel-life" aria-labelledby="tab-life" tabindex="0" hidden></div>
       <div role="tabpanel" id="panel-chart" aria-labelledby="tab-chart" tabindex="0" hidden></div>
-      <p class="hint end">This reading is for guidance and entertainment. It is not medical, legal or financial advice.</p>
-      <p class="link-row"><a class="link-chevron" href="#details" data-cta="astro.again">Change the details</a><a class="link-chevron" href="/astrology/how-i-built-this" data-cta="astro.how_built_end">How I built this</a></p>
+      <p class="hint end" data-say>This reading is for guidance and entertainment. It is not medical, legal or financial advice.</p>
+      <p class="link-row"><a class="link-chevron" href="#details" data-say data-cta="astro.again">Change the details</a><a class="link-chevron" href="/astrology/how-i-built-this" data-say data-cta="astro.how_built_end">How I built this</a></p>
     </div>
   </section>
 </BaseLayout>
@@ -151,6 +154,10 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   #result h2 { font-size: var(--fs-h2); margin-bottom: var(--space-2); }
   .bar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between; margin-block: var(--space-5) var(--space-3); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .language { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); }
+  .language button { min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-pill); background: none; color: var(--text-2); font: inherit; cursor: pointer; }
+  .language [aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+  #result :lang(mr) { line-height: 1.7; letter-spacing: 0; }
   .tabs { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--bg-alt); }
   .tabs button { border: 0; border-radius: var(--radius-pill); background: none; min-height: 2.75rem; padding: 0 clamp(0.7rem, 3vw, 1.2rem); cursor: pointer; white-space: nowrap; }
   .tabs [aria-selected="true"] { background: var(--text); color: var(--bg); }
