@@ -1,0 +1,53 @@
+---
+// /LLM/3d: what happens to a sentence inside a language model, as 3D scenes to step through.
+// Code in src/llm3d, models from blender/llm3d/build_models.py, real numbers from Llama 3.2 3B.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../llm3d/style.css";
+import intro from "../../llm3d/chapters/intro.js";
+
+const first = intro.beats[0];
+---
+<BaseLayout
+  path="/LLM/3d"
+  title="How an LLM works, in 3D | Aditya Hemant Bal"
+  description="Follow one sentence through a large language model, step by step, in live 3D: tokens, embeddings, attention, layers, probabilities and training."
+  ogImage="/llm-3d/share.jpg"
+  ogImageAlt="A small 3D intern beside the sentence I want to learn how LLM works, cut into eight coloured blocks"
+>
+  <section id="llm3d" data-zone="llm3d" data-track-section="llm3d" aria-label="How an LLM works">
+    <header>
+      <strong>How an LLM works</strong>
+      <button id="where" type="button" aria-expanded="false" aria-controls="menu" data-cta="llm3d.menu">Step 1 of 8</button>
+      <div id="menu" hidden>
+        <p>What happens to your words</p><ol id="main-steps"></ol>
+        <p>How the intern was trained</p><ol id="training-steps"></ol>
+      </div>
+    </header>
+    <div id="l3-main">
+      <div id="stage" role="group" aria-label="3D scene. The text next to it describes it.">
+        <canvas id="view" aria-hidden="true"></canvas>
+        <div id="veil"></div>
+        <p id="status" role="status">Loading the 3D models…</p>
+        <div id="tip" hidden></div>
+        <p id="hint">Drag to look around</p>
+      </div>
+      <div id="panel">
+        <div id="text">
+          <div id="copy" aria-live="polite"><h1>{first.title}</h1><p>{first.text}</p></div>
+          <div id="ctl"></div>
+          <details id="deep"><summary>Go deeper</summary><div></div></details>
+        </div>
+        <nav aria-label="Scenes">
+          <button id="back" type="button" data-cta="llm3d.back">Back</button>
+          <ol id="dots"></ol>
+          <button id="replay" type="button" data-cta="llm3d.replay">Replay</button>
+          <button id="next" type="button" data-cta="llm3d.next">Next</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../../llm3d/scene.js";
+</script>

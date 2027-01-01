@@ -30,6 +30,7 @@ npx wrangler d1 migrations apply adityabal-demos --local
 | `/p/<shortSlug>` | Short link, 301 to `/projects/<slug>`, query string kept |
 | `/demos/yoga-doc`, `/demos/pdf-rag` | Live demos (rendered on demand) |
 | `/astrology/3d` | 3D kundli. Code in `src/kundli3d`, artwork from the scripts in `blender/`, checked by `npm test` |
+| `/LLM/3d` | 3D explainer of how an LLM works. Code in `src/llm3d`, models in `public/llm-3d`, made by `blender/llm3d/build_models.py` |
 | `/api/yoga`, `/api/rag` | Demo APIs |
 | `/sitemap.xml`, `/robots.txt` | For crawlers |
 
