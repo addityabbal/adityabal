@@ -70,7 +70,7 @@ for i, w in enumerate(widths): slab(f'block_{i}', w)
 slab('bar_all', sum(widths[:len(TOKENS)]))
 for r, ids in enumerate(ROWS): slab(f'bar_{r}', sum(widths[i] for i in ids))
 
-# ---------- the intern ----------
+# ---------- the people (see person.py) ----------
 def sphere(name, loc, scale, m, parent, seg=28):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1); o = bpy.context.object; o.name = name
     o.data.transform(__import__('mathutils').Matrix.Diagonal((*scale, 1))); o.location = loc; return finish(o, m, parent)
@@ -79,87 +79,14 @@ def tube(name, pts, radii, m, parent):
     s = c.splines.new('NURBS'); s.points.add(len(pts) - 1); s.use_endpoint_u = True; s.order_u = 3
     for p, q, r in zip(s.points, pts, radii): p.co = (*q, 1); p.radius = r
     o = bake(link(bpy.data.objects.new(name, c))); return finish(o, m, parent)
-def character(M, LONG, glasses=False):
-    root = link(bpy.data.objects.new('intern', None))
-    PROFILE = [(.66, .30), (.74, .315), (.95, .262), (1.08, .27), (1.25, .315), (1.36, .30), (1.44, .19), (1.48, .10)]
-    def rad(z):
-        for (a, r), (b, s) in zip(PROFILE, PROFILE[1:]):
-            if a <= z <= b: t = (z - a) / (b - a); t = t * t * (3 - 2 * t); return r + (s - r) * t
-        return PROFILE[0][1] if z < PROFILE[0][0] else PROFILE[-1][1]
-    def surf(z, a, lift=0): r = rad(z) + lift; return (r * sin(a), -r * .72 * cos(a), z)      # a = 0 faces the viewer
-    N, R = 36, 40
-    v = [surf(.66 + (1.48 - .66) * j / R, 2 * pi * i / N) for j in range(R + 1) for i in range(N)]
-    f = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(R) for i in range(N)]
-    v.append((0, 0, .66)); f += [(len(v) - 1, (i + 1) % N, i) for i in range(N)]
-    from_pydata('torso', v, f, M['blazer'], root)
-    def patch(name, left, right, z0, z1, lift, m, n=16, k=8):
-        """A piece of cloth laid on the torso between two edge angles, given as functions of height 0..1."""
-        v = [surf(z0 + (z1 - z0) * j / n, left(j / n) + (right(j / n) - left(j / n)) * i / k, lift) for j in range(n + 1) for i in range(k + 1)]
-        f = [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(n) for i in range(k)]
-        return from_pydata(name, v, f, m, root)
-    patch('shirt', lambda t: -.02 - .62 * t, lambda t: .02 + .62 * t, .98, 1.45, .006, M['shirt'])
-    for s in (-1, 1):
-        a, b = (lambda t, s=s: s * (.02 + .60 * t)), (lambda t, s=s: s * (.06 + .60 * t + .55 * sin(pi * min(1, t * 1.05)) ** 1.0 * .55))
-        patch(f'lapel{s}', a if s > 0 else b, b if s > 0 else a, .97, 1.45, .014, M['lapel'])
-    sphere('button', surf(.90, 0, .008), (.018, .010, .018), M['ink'], root, 12)
-    for s in (-1, 1):
-        tube(f'leg{s}', [(s * .135, 0, .74), (s * .14, 0, .40), (s * .14, 0, .07)], [.145, .118, .098], M['blazer'], root)
-        sphere(f'shoe{s}', (s * .145, -.055, .06), (.095, .165, .065), M['ink'], root, 20)
-    tube('neck', [(0, 0, 1.40), (0, 0, 1.62)], [.085, .085], M['skin'], root)
-    # arm that holds the folder
-    tube('armHold', [(.27, .0, 1.33), (.42, .02, 1.08), (.37, -.16, .93), (.12, -.30, .99)], [.092, .085, .076, .066], M['blazer'], root)
-    sphere('handHold', (.07, -.325, 1.0), (.066, .056, .066), M['skin'], root, 20)
-    bpy.ops.mesh.primitive_cube_add(size=1); fo = bpy.context.object; fo.name = 'folder'; fo.scale = (.40, .035, .50); bpy.ops.object.transform_apply(scale=True)
-    fo.modifiers.new('b', 'BEVEL').width = .012; fo = finish(bake(fo), M['folder'], root, False); fo.location = (.12, -.255, 1.03); fo.rotation_euler = (radians(-10), 0, radians(-7))
-    bpy.ops.mesh.primitive_cube_add(size=1); pa = bpy.context.object; pa.name = 'paper'; pa.scale = (.36, .02, .50); bpy.ops.object.transform_apply(scale=True)
-    finish(pa, M['paper'], fo, False); pa.location = (0, .002, .025)
-    # free arm, pivots at the shoulder so the browser can move it
-    arm = link(bpy.data.objects.new('armFree', None), root); arm.location = (-.27, 0, 1.33)
-    tube('armFreeMesh', [(0, 0, 0), (-.10, .01, -.20), (-.13, -.03, -.40), (-.12, -.08, -.55)], [.092, .085, .076, .064], M['blazer'], arm)
-    sphere('handFree', (-.12, -.09, -.60), (.062, .058, .072), M['skin'], arm, 20)
-    # head, pivots at the neck
-    head = link(bpy.data.objects.new('head', None), root); head.location = (0, 0, 1.56); C = .40
-    sphere('face', (0, 0, C), (.40, .375, .42), M['skin'], head, 40)
-    for s in (-1, 1): sphere(f'ear{s}', (s * .385, .02, C - .03), (.05, .06, .085), M['skin'], head, 16)
-    def hair():
-        n, k, v, f = 34, 44, [], []
-        for j in range(n + 1):
-            t = j / n
-            gap = 0 if t < .27 else radians(66) * min(1, (t - .27) / .17) ** .55
-            if t < .55: ph = t / .55 * radians(98); r, z = .455 * sin(ph), .47 * cos(ph)
-            else: q = (t - .55) / .45; r = .455 * sin(radians(98)) + .055 * sin(q * pi * .75) - .05 * q * q; z = .47 * cos(radians(98)) - q * LONG
-            for i in range(k + 1):
-                a = gap + (2 * pi - 2 * gap) * i / k
-                side = 1 + .035 * sin(a * 9 + t * 3) * min(1, t * 1.6)          # soft locks
-                v.append((r * side * sin(a), -r * side * cos(a) * .97 + .015, C + .01 + z))
-        for j in range(n):
-            for i in range(k):
-                p = j * (k + 1) + i; f.append((p, p + k + 1, p + k + 2, p + 1))
-        me = bpy.data.meshes.new('hair'); me.from_pydata(v, [], f); b = bmesh.new(); b.from_mesh(me)
-        bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0005); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free()
-        o = link(bpy.data.objects.new('hair', me)); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .055; s.offset = 0
-        s = o.modifiers.new('u', 'SUBSURF'); s.levels = s.render_levels = 1
-        return finish(bake(o), M['hair'], head)
-    hair()
-    def on_face(x, z, lift=0):
-        return (x, -(.375 + lift) * math.sqrt(max(0, 1 - (x / .40) ** 2 - (z / .42) ** 2)), C + z)
-    for s in (-1, 1):
-        sphere('eyeR' if s < 0 else 'eyeL', on_face(s * .145, -.02, -.004), (.046, .022, .070), M['ink'], head, 20)
-        sphere(f'glint{s}', on_face(s * .145 + .016, .012, .022), (.013, .007, .017), M['white'], head, 10)
-        tube(f'brow{s}', [on_face(s * .085, .118, .006), on_face(s * .15, .150, .006), on_face(s * .215, .120, .006)], [.011, .015, .008], M['hair'], head)
-    sphere('nose', on_face(0, -.095, .006), (.024, .022, .021), M['skin'], head, 14)
-    tube('smile', [on_face(-.080, -.170, .004), on_face(-.04, -.212, .004), on_face(.04, -.212, .004), on_face(.080, -.170, .004)], [.007, .012, .012, .007], M['lip'], head)
-    if glasses:
-        for s in (-1, 1):
-            bpy.ops.mesh.primitive_torus_add(major_radius=.092, minor_radius=.010, major_segments=32, minor_segments=8, rotation=(pi / 2, 0, 0)); g = bpy.context.object; g.name = f'lens{s}'
-            x, y, zz = on_face(s * .145, -.02, .045); g.location = (x, y, zz); finish(g, M['ink'], head)
-        tube('bridge', [on_face(-.055, -.01, .05), on_face(0, .005, .055), on_face(.055, -.01, .05)], [.009, .009, .009], M['ink'], head)
-
+import sys; sys.path.insert(0, HERE); sys.dont_write_bytecode = True
+from person import person
+from people_materials import materials, LOOKS
 # the supervisor is built first and renamed, so the intern keeps the plain names
 before = set(bpy.data.objects)
-character(dict(M, skin=mat('skin2', (.50, .27, .15), .55), hair=mat('hair2', (.30, .30, .32), .5), blazer=mat('blazer2', (.16, .045, .06), .7), lapel=mat('lapel2', (.22, .065, .085), .65), folder=mat('board', (.10, .14, .22), .6)), .06, True)
+person(materials('supervisor'), **LOOKS['supervisor'])
 for o in set(bpy.data.objects) - before: o.name = ('supervisor' if o.name.startswith('intern') else o.name.split('.')[0] + '_s')
-character(M, .50)
+person(materials('intern'), **LOOKS['intern'])
 
 # ---------- props ----------
 P = dict(steel=mat('steel', (.55, .58, .63), .32, .9), plate=mat('plate', (.035, .042, .06), .4, .2), glow=mat('glow', (.16, .60, 1), .4), dark=mat('dark', (.045, .05, .065), .5), cream=mat('cream', (.80, .78, .72), .6),
@@ -225,6 +152,7 @@ info = link(bpy.data.objects.new('layout', None))
 info['json'] = json.dumps(dict(tokens=TOKENS, extra=EXTRA, rows=ROWS, widths=[round(w, 4) for w in widths], advance={k: round(w, 4) for k, w in adv.items()}, pad=PAD, height=HEIGHT, depth=DEPTH))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'llm-explainer.blend'))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_extras=True, export_yup=True, export_apply=False, export_animations=False, export_texcoords=False)
+import shrink; shrink.shrink(OUT, ('intern', 'supervisor'))
 print('EXPORTED', os.path.getsize(OUT), info['json'])
 
 # ---------- quick look (not saved) ----------

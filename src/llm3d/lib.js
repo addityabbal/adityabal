@@ -77,11 +77,11 @@ export async function loadKit(faces) {
   }
   // the intern or the supervisor; pose keys: x y z s(cale) l(ook) n(od) a(rm)
   function person(which = 'intern') {
-    const sfx = which === 'intern' ? '' : '_s', g = shadow(get(which).clone(true)), f = n => g.getObjectByName(n + sfx), head = f('head'), arm = f('armFree'), eyes = [f('eyeL'), f('eyeR')], off = sfx ? 1.7 : 0;
+    const sfx = which === 'intern' ? '' : '_s', g = shadow(get(which).clone(true)), f = n => g.getObjectByName(n + sfx), head = f('head'), arm = f('armFree'), lids = [f('lidL'), f('lidR')], off = sfx ? 1.7 : 0; g.traverse(o => { if (o.isMesh) o.material.shadowSide = THREE.BackSide; });
     return { g, set(V, p, t, calm) {
       const v = k => V[p + k] ?? 0, move = calm ? 0 : 1, s = V[p + 's'] ?? 1; g.visible = s > .02; g.position.set(v('x'), v('y'), v('z')); g.scale.setScalar(Math.max(.001, s)); g.rotation.y = v('l') * .45; t += off;
       head.rotation.set(v('n') + .06 + Math.sin(t * .9) * .02 * move, v('l') * .6 + Math.sin(t * .6) * .05 * move, Math.sin(t * .75) * .025 * move);
-      arm.rotation.set(-v('a') * .3, 0, -v('a') * (2.3 + Math.sin(t * 9) * .18 * move)); const b = move && t % 4.1 < .13 ? .1 : 1; eyes.forEach(e => e.scale.y = b);
+      arm.rotation.set(-v('a') * .3, 0, -v('a') * (2.3 + Math.sin(t * 9) * .18 * move)); const b = move ? Math.max(0, 1 - Math.abs(t % 4.1 - .1) / .1) : 0; lids.forEach(e => { e.visible = b > 0; e.rotation.x = b * 1.42; e.scale.setScalar(1.03); });
     } };
   }
   // many small rounded boxes, coloured one by one: warm for positive, cool for negative
