@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { loadKit, clamp } from './lib.js';
+import { lang, use, tr, nameOf, partOf, beatOf } from './lang.js';
 import intro from './chapters/intro.js';
 import tokens from './chapters/tokens.js';
 import embeddings from './chapters/embeddings.js';
@@ -18,19 +19,27 @@ const CH = [intro, tokens, embeddings, attention, layers, probabilities, samplin
 
 const $ = s => document.querySelector(s), calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const dots = $('#dots'), tip = $('#tip'), stage = $('#stage'), menu = $('#menu'), veil = $('#veil');
-let ch = 0, beat = 0, enter = () => {}, play = () => {}, snap = () => {}, current = () => null;
+let ch = 0, beat = 0, enter = () => {}, play = () => {}, snap = () => {}, current = () => null, rebuild = async () => {};
+use(new URLSearchParams(location.search).get('lang'));
 
 // ---------------------------------------------------------------- text and controls
-const list = (from, to) => CH.slice(from, to).map((c, i) => `<li><button data-c="${from + i}" data-cta="llm3d.menu_${c.id}">${c.name}</button></li>`).join('');
-$('#main-steps').innerHTML = list(0, 8); $('#training-steps').innerHTML = list(8, 12);
+const list = (from, to) => CH.slice(from, to).map((c, i) => `<li><button data-c="${from + i}" data-cta="llm3d.menu_${c.id}">${nameOf(c)}</button></li>`).join('');
+const say = (sel, text) => { const e = $(sel); e.textContent = tr(e.dataset.en ??= text ?? e.textContent); };
+// page text outside the scenes
+function controls() {
+  $('#llm3d').lang = lang; $('#main-steps').innerHTML = list(0, 8); $('#training-steps').innerHTML = list(8, 12); delete dots.dataset.c;
+  ['header strong', '#menu p:nth-of-type(1)', '#menu p:nth-of-type(2)', '#back', '#replay', '#deep summary', '#hint'].forEach(s => say('#llm3d ' + s));
+  stage.setAttribute('aria-label', tr('3D scene. The text next to it describes it.')); $('#llm3d nav').setAttribute('aria-label', tr('Scenes'));
+  const b = $('#lang'); b.textContent = lang === 'mr' ? 'English' : 'मराठी'; b.lang = lang === 'mr' ? 'en' : 'mr';
+}
 function show() {
-  const c = CH[ch], b = c.beats[beat], last = beat === c.beats.length - 1;
-  $('#where').innerHTML = `<span>${c.part.replace(/(Training \d)( of \d)/, '$1<i>$2</i>')}: </span>${c.name}`; $('#copy h1').textContent = b.title; $('#copy p').textContent = b.text; $('#deep div').innerHTML = b.deep;
-  if (dots.dataset.c !== String(ch)) { dots.dataset.c = ch; dots.innerHTML = c.beats.map((q, i) => `<li><button data-cta="llm3d.scene" aria-label="Scene ${i + 1}: ${q.title}"></button></li>`).join(''); }
+  const c = CH[ch], b = beatOf(c, beat), last = beat === c.beats.length - 1;
+  $('#where').innerHTML = `<span>${partOf(c).replace(/(Training \d)( of \d)/, '$1<i>$2</i>')}: </span>${nameOf(c)}`; $('#copy h1').textContent = b.title; $('#copy p').textContent = b.text; $('#deep div').innerHTML = b.deep;
+  if (dots.dataset.c !== String(ch)) { dots.dataset.c = ch; dots.innerHTML = c.beats.map((q, i) => `<li><button data-cta="llm3d.scene" aria-label="${tr('Scene')} ${i + 1}: ${beatOf(c, i).title}"></button></li>`).join(''); }
   dots.querySelectorAll('button').forEach((d, i) => i === beat ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'));
   menu.querySelectorAll('button[data-c]').forEach(m => +m.dataset.c === ch ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current'));
-  $('#back').disabled = !ch && !beat; $('#next').textContent = !last ? 'Next' : ch === CH.length - 1 ? 'Start again' : 'Next'; if (last && ch < CH.length - 1) $('#next').innerHTML = `Next<span>: ${CH[ch + 1].name}</span>`; $('#next').classList.toggle('long', last);
-  $('#ctl').replaceChildren(...[current()?.ctl?.(beat)].filter(Boolean)); document.title = `${c.name} | How an LLM works`;
+  $('#back').disabled = !ch && !beat; $('#next').textContent = tr(last && ch === CH.length - 1 ? 'Start again' : 'Next'); if (last && ch < CH.length - 1) $('#next').innerHTML = `${tr('Next')}<span>: ${nameOf(CH[ch + 1])}</span>`; $('#next').classList.toggle('long', last);
+  $('#ctl').replaceChildren(...[current()?.ctl?.(beat)].filter(Boolean)); document.title = `${nameOf(c)} | ${tr('How an LLM works')}`;
 }
 function go(c, b, push = true) {
   if (c < 0) return; if (c >= CH.length) { c = 0; b = 0; } if (b === 'last') b = CH[c].beats.length - 1; const moved = c !== ch; if (!moved && b === beat) return;
@@ -40,6 +49,12 @@ function go(c, b, push = true) {
 const forward = () => beat < CH[ch].beats.length - 1 ? go(ch, beat + 1) : go(ch + 1, 0), backward = () => beat ? go(ch, beat - 1) : go(ch - 1, 'last');
 $('#next').onclick = forward; $('#back').onclick = backward; $('#replay').onclick = () => { snap(beat - 1); play(beat); };
 dots.onclick = e => { const i = [...dots.querySelectorAll('button')].indexOf(e.target); if (i >= 0) go(ch, i); };
+// the language is kept in the address, so a link opens in the same language
+$('#lang').onclick = async () => {
+  use(lang === 'mr' ? 'en' : 'mr'); const u = new URL(location.href); lang === 'mr' ? u.searchParams.set('lang', 'mr') : u.searchParams.delete('lang');
+  try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* the frame may not allow it */ }
+  toggle(false); controls(); show(); await rebuild();
+};
 const toggle = open => { menu.hidden = !open; $('#where').setAttribute('aria-expanded', open); };
 $('#where').onclick = () => { toggle(menu.hidden); if (!menu.hidden) menu.querySelector('[aria-current]')?.focus(); };
 menu.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { toggle(false); $('#where').focus(); go(+b.dataset.c, 0); } };
@@ -48,15 +63,16 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { tog
 const route = () => { const i = CH.findIndex(c => '#' + c.id === location.hash); if (i >= 0) go(i, 0, false); }; addEventListener('hashchange', route);
 { const i = CH.findIndex(c => '#' + c.id === location.hash); if (i > 0) ch = i; }
 if (matchMedia('(min-width:801px)').matches) $('#deep').open = true;
-enter = show; show();
+enter = show; controls(); show(); say('#status', 'Loading the 3D models…');
 
 // ---------------------------------------------------------------- 3D
 try { await start(); $('#status').textContent = ''; }
-catch (err) { console.error(err); $('#hint').hidden = true; $('#status').textContent = 'The 3D view can’t run in this browser. The explanation below still works.'; }
+catch (err) { console.error(err); $('#hint').hidden = true; $('#status').textContent = tr('The 3D view can’t run in this browser. The explanation below still works.'); }
 
 async function start() {
   const renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true }), el = renderer.domElement;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const words = () => lang === 'mr' ? document.fonts.load('600 40px "Noto Sans Devanagari Variable"', 'म').catch(() => {}) : null; await words();
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#000'); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 200), key = new THREE.DirectionalLight('#fff', 2.4); key.position.set(-5, 11, 9); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -13, right: 13, top: 10, bottom: -7, near: 1, far: 44 }); key.shadow.radius = 5; key.shadow.bias = -.0006; key.shadow.normalBias = .03;
@@ -79,6 +95,12 @@ async function start() {
     c.extra?.(b, (k, ...moves) => Q[k] = moves.map(m => move(...m)), p, V); };
   function nudge(o, dur = .5) { for (const k in o) Q[k] = [move(o[k], 0, calmQuery.matches ? .001 : dur)]; }
   function setSel(i) { const c = chapter(); c.setSel(i); show(); const p = c.pose(beat, view); nudge(p, .7); }
+  // labels are drawn when a step is built, so a new language means building again
+  rebuild = async () => {
+    await words(); hide(); faces.length = 0;
+    for (const k in made) { const r = made[k].root; scene.remove(r); r.traverse(o => { if (!o.isMesh) return; for (const m of [o.material].flat()) { m.map?.dispose(); m.dispose(); } }); delete made[k]; }
+    clear(V); snap(beat); beatAt = now - 60; show();
+  };
   let fading = 0;
   enter = () => { const id = ++fading; hide(); const swap = () => { if (id !== fading) return; clear(V); clear(Q); turn.x = turn.y = 0; snap(beat - 1); show(); play(beat); veil.classList.remove('on'); }; if (calmQuery.matches) return swap(); veil.classList.add('on'); setTimeout(swap, 260); };
 

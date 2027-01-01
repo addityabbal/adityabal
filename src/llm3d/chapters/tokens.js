@@ -1,4 +1,5 @@
 import { IDS } from '../data.js';
+import { lang } from '../lang.js';
 import { THREE, lerp, clamp } from '../lib.js';
 const merge = rows => `<ol class="merge">${rows.map(r => `<li>${r.split('|').map(p => p.startsWith('*') ? `<span class="new">${p.slice(1)}</span>` : `<span>${p}</span>`).join('')}</li>`).join('')}</ol>`;
 export default {
@@ -27,7 +28,7 @@ export default {
     const cuts = tk.slice(1).map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.035, L.height * 1.16, L.depth * 1.12), new THREE.MeshBasicMaterial({ color: '#bfe0ff', transparent: true })); g.add(m); return m; });
     const intern = K.person(); g.add(intern.g); let mode = 'row';
     return { root: g, picks: blocks.map(b => b.body), pickable: b => b > 0,
-      tip: i => [tk[i].trim(), ` is token ${i + 1} of ${N}, ID ${IDS[i]}.` + (tk[i][0] === ' ' ? ' It includes the space before it.' : i ? ' It has no space: it continues the token before it.' : '')], anchor: i => { const v = blocks[i].g.position.clone(); v.y -= L.height / 2 + .1; return v; },
+      tip: i => [tk[i].trim(), lang === 'mr' ? ` हे ${N} पैकी ${i + 1} क्रमांकाचे टोकन आहे, ID ${IDS[i]}.` + (tk[i][0] === ' ' ? ' त्यात आधीची मोकळी जागाही आहे.' : i ? ' त्यात मोकळी जागा नाही: ते आधीच्या टोकनला जोडून येते.' : '') : ` is token ${i + 1} of ${N}, ID ${IDS[i]}.` + (tk[i][0] === ' ' ? ' It includes the space before it.' : i ? ' It has no space: it continues the token before it.' : '')], anchor: i => { const v = blocks[i].g.position.clone(); v.y -= L.height / 2 + .1; return v; },
       pose(b, { aspect }) {
         mode = aspect > 2.1 ? 'row' : 'rows'; const p = {}, split = b >= 1, gap = split ? .3 : 0, rows = mode === 'row' ? [all] : L.rows, pitch = b === 3 && rows.length > 1 ? 2.1 : 1.62, lift = .42 + L.height / 2, wide = [];
         rows.forEach((ids, r) => { const w = ids.reduce((s, i) => s + L.widths[i], 0) + gap * (ids.length - 1); let x = -w / 2; wide.push(w); const y = lift + (rows.length - 1 - r) * pitch;
