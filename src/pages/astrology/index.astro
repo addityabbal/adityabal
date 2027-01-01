@@ -8,6 +8,7 @@ import BirthDate from "../../components/BirthDate.astro";
 import BirthTime from "../../components/BirthTime.astro";
 import SkyExample from "../../components/SkyExample.astro";
 import Hero from "../../components/Hero.astro";
+import "../../styles/kundali-chart.css";
 
 export const prerender = false;
 const siteKey = env.TURNSTILE_SITE_KEY ?? "";
@@ -22,8 +23,10 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
 >
   <Hero size="page" title="Your Vedic birth chart, in plain words." lead="Enter your birth details for a report on today and a nine-part life report." links={[{ href: "/astrology/3d", label: "See the sky in 3D", cta: "astro.open_3d" }, { href: "/astrology/how-i-built-this", label: "How I built this", cta: "astro.how_built" }]} />
 
+  <div id="sky-zone">
+  <div id="report-sky" aria-hidden="true"><canvas></canvas><div></div></div>
   <section class="section tone-dark" aria-label="Birth details" id="details">
-    <SkyExample more="Open your report in 3D to see your own sky and kundali." />
+    <SkyExample more="Yours will take its place when you create your report." />
     <div class="wrap narrow">
       <form id="birth" class="card" novalidate autocomplete="off">
         <div class="field">
@@ -73,7 +76,6 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   </section>
 
   <section class="section tone-dark" id="result" aria-labelledby="result-title" tabindex="-1" hidden>
-    <div id="report-sky" aria-hidden="true"><canvas></canvas><div></div></div>
     <div class="wrap narrow">
       <div class="language" id="language" role="group" aria-label="Report language" hidden>
         <button type="button" data-lang="en" aria-pressed="true" data-cta="astro.lang_en">English</button><button type="button" data-lang="mr" lang="mr" aria-pressed="false" data-cta="astro.lang_mr">मराठी</button>
@@ -96,6 +98,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
       <p class="link-row"><a class="link-chevron" href="#details" data-say data-cta="astro.again">Change the details</a><a class="link-chevron" href="/astrology/how-i-built-this" data-say data-cta="astro.how_built_end">How I built this</a></p>
     </div>
   </section>
+  </div>
 </BaseLayout>
 
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -109,6 +112,9 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   /* The form stands over the same example sky as on /astrology/3d, so this part is dark in both themes. */
   #details.tone-dark { --bg: #000; --strip: 0rem; position: relative; overflow: clip; padding-block: var(--space-7); }
   #details .wrap { position: relative; max-width: none; padding-inline: clamp(1.5rem, 5vw, 6rem); }
+  /* The space beside the form lets taps through to the kundali behind it. */
+  #sky-zone.is-mine #details .wrap { pointer-events: none; }
+  #sky-zone.is-mine #details .card { pointer-events: auto; }
   #details .pair { grid-template-columns: 1fr; }
   #details .card { --bad: #ff8a80; max-width: 32rem; margin-left: auto; background: #14161f; }
   @media (max-width: 63.99rem) {
@@ -141,6 +147,13 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .offset summary { cursor: pointer; font-size: var(--fs-small); color: var(--accent); min-height: 2.75rem; display: flex; align-items: center; }
   .card .cta { justify-self: start; }
   .cta:disabled { opacity: 0.55; cursor: progress; }
+  /* Once there is a report, the visitor's own sky is behind both the form and the report. */
+  #sky-zone { background: #000; }
+  #sky-zone.is-mine :is(#details, #result).tone-dark { background: none; }
+  #sky-zone.is-mine .sky-example { background: none; }
+  #sky-zone.is-mine .sky-example picture { display: none; }
+  button.sky-example-kundli { display: block; padding: 0.8rem; border: 0; background: #0a0e1a; cursor: pointer; pointer-events: auto; }
+  @media (max-width: 47.99rem) { button.sky-example-kundli { padding: 0.3rem; } }
   /* The report scrolls over the visitor's own sky. The dark layer keeps the text readable even with the Sun behind it. */
   #result.tone-dark { --bg: #000; --text: #f7f7fa; --text-2: #d3d8e4; --accent: #a9d4ff; --border: rgb(255 255 255 / 0.28); --bg-alt: rgb(14 17 27 / 0.86); padding-block: 0; }
   #report-sky { position: sticky; top: var(--nav-height); height: calc(100svh - var(--nav-height)); margin-bottom: calc(var(--nav-height) - 100svh); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
@@ -173,9 +186,6 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .styles { display: flex; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-4); }
   .styles button { min-height: 2.75rem; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--text-2); font: inherit; cursor: pointer; }
   .styles button[aria-pressed="true"] { border-color: var(--text); color: var(--text); font-weight: var(--fw-medium); }
-  .north { display: block; width: 100%; max-width: 30rem; margin: 0 auto var(--space-4); fill: none; stroke: var(--text-2); stroke-width: 1.2; }
-  .north text { stroke: none; fill: var(--text); font-size: 16px; font-weight: var(--fw-medium); text-anchor: middle; dominant-baseline: central; }
-  .north .sign { fill: var(--text-2); font-size: 13px; font-weight: 400; }
   .key { max-width: 30rem; margin: 0 auto var(--space-6); }
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 30rem; margin: 0 auto var(--space-6); border: 1px solid var(--text-2); }
   .grid > div { aspect-ratio: 1; padding: 0.35rem; border: 1px solid var(--border); font-size: clamp(0.62rem, 2.4vw, 0.8rem); line-height: 1.25; }

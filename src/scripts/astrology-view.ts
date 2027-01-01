@@ -1,5 +1,6 @@
 // Draws a report from /api/astrology: today, life report and birth chart. Shared by /astrology and /astrology/3d.
-import { CHART_KEY, LINES, SIGN_KEY, diamond } from "../lib/astrology/diamond.ts";
+import type { Meanings } from "../kundli3d/content/en.ts";
+import { kundaliReader, type Pick } from "./kundali-chart.ts";
 
 export interface Point { text: string; why: string; marathi?: string }
 interface Position { name: string; sign: string; degrees: number; minutes: number; star: string; quarter: number; house: number | null; retrograde: boolean }
@@ -13,13 +14,17 @@ export interface Report {
 export interface Panels { today: HTMLElement; life: HTMLElement; chart: HTMLElement }
 
 /** The report is drawn from English text. `t` turns each piece into the chosen language. */
-export interface Words { lang: string; locale: string; t: (en: string) => string }
+export interface Words { lang: string; locale: string; t: (en: string) => string; meanings?: Meanings }
 export const ENGLISH: Words = { lang: "en", locale: "en-GB", t: (en) => en };
 const allPoints = (r: Report) => [...(r.today?.points ?? []), ...(r.today?.background ?? []), ...(r.period?.points ?? []), ...r.life.flatMap((s) => s.points)];
 /** Marathi is offered only when every reading in this report has it, so the two are never mixed. */
 export const hasMarathi = (r: Report) => allPoints(r).every((p) => p.marathi);
 export const say = (p: Point, w: Words) => (w.lang === "mr" && p.marathi) || p.text;
-export const loadWords = async (lang: string): Promise<Words> => (lang === "mr" ? (await import("../lib/astrology/marathi.ts")).MARATHI : ENGLISH);
+export const loadWords = async (lang: string): Promise<Words> => {
+  if (lang !== "mr") return ENGLISH;
+  const [{ MARATHI }, { meanings }] = await Promise.all([import("../lib/astrology/marathi.ts"), import("../kundli3d/content/mr.ts")]);
+  return { ...MARATHI, meanings };
+};
 /** Wires the English and Marathi buttons in `box`. A choice made while the words are loading is replaced by the newest one. */
 export function languageButtons(box: HTMLElement, change: (w: Words) => void) {
   const buttons = [...box.querySelectorAll<HTMLButtonElement>("[data-lang]")];
@@ -69,20 +74,7 @@ export function paint(report: Report, wording: Record<string, string[]>, panels:
   list.append(...(text ?? points.map((p) => say(p, w))).map((t) => el("li", t)));
   target.replaceChildren(points.length ? list : el("p", w.t(NEEDS_TIME)));
 }
-/** Without a birth time there is no rising sign, so the chart is counted from the Moon, or left out if its sign is unsure. */
-function northChart({ rising, planets, moonSure }: Report["chart"], { t }: Words): Element[] | null {
-  const first = rising?.sign ?? (moonSure ? planets.find((p) => p.name === "Moon")!.sign : null);
-  if (!first) return null;
-  const NS = "http://www.w3.org/2000/svg";
-  const add = (parent: Element, tag: string, attrs: Record<string, string | number>, text = "") => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); n.textContent = text; parent.append(n); return n; };
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "-1 -1 402 402"); svg.setAttribute("class", "north"); svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", t(`North Indian birth chart with ${first} in the 1st house. The table below lists every position.`));
-  add(svg, "rect", { x: 0, y: 0, width: 400, height: 400 });
-  for (const [x1, y1, x2, y2] of LINES) add(svg, "line", { x1, y1, x2, y2 });
-  for (const l of diamond(first, planets, !!rising, t)) add(svg, "text", { x: l.x, y: l.y, class: l.kind }, l.text);
-  return [svg, el("p", `${rising ? "" : `${t("Counted from your Moon sign, because there is no birth time.")} `}${t(CHART_KEY)} ${t(SIGN_KEY)}`, "hint key")];
-}
+/** Draws the whole report. Returns a way to open one explanation in the birth chart. */
 export function renderReport(report: Report, wording: Record<string, string[]>, panels: Panels, w = ENGLISH) {
   const { today, period, life, chart } = report, { t: tr } = w;
   const day = when(w, report.now, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), t = panels.today;
@@ -96,7 +88,7 @@ export function renderReport(report: Report, wording: Record<string, string[]>, 
   ["today", "background", "period", ...life.map((s) => s.id)].forEach((id) => paint(report, wording, panels, id, w));
 
   // Two drawings of the same chart: North Indian first, South Indian as the other choice.
-  const north = northChart(chart, w);
+  const north = kundaliReader(chart, w);
   // South Indian chart: signs stay in place and the rising sign is marked.
   const grid = el("div", "", "grid"), at: Record<string, string[]> = {}, c = panels.chart;
   chart.planets.forEach((p) => { if (p.name !== "Moon" || chart.moonSure) (at[p.sign] ??= []).push(tr(p.name) + (p.retrograde && !/Rahu|Ketu/.test(p.name) ? ` ${tr("(R)")}` : "")); });
@@ -113,10 +105,15 @@ export function renderReport(report: Report, wording: Record<string, string[]>, 
   wrap.append(table);
   const pick = el("div", "", "styles"), view = el("div");
   const draw = (style: string) => {
-    view.replaceChildren(...(style === "North Indian" && north ? north : [grid]));
+    view.replaceChildren(style === "North Indian" ? north.box : grid);
     pick.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.style === style)));
   };
-  if (north) for (const style of ["North Indian", "South Indian"]) { const b = el("button", tr(style)); b.type = "button"; b.dataset.style = style; b.addEventListener("click", () => draw(style)); pick.append(b); }
+  for (const style of ["North Indian", "South Indian"]) { const b = el("button", tr(style)); b.type = "button"; b.dataset.style = style; b.addEventListener("click", () => draw(style)); pick.append(b); }
+  // An explanation that was open stays open when the language changes.
+  const open = c.lang && c.lang !== w.lang ? c.querySelector<HTMLElement>(".kundali-reader")?.dataset.open : undefined;
+  c.lang = w.lang;
   draw("North Indian");
-  c.replaceChildren(...(north ? [pick] : []), view, wrap, el("p", `${chart.rising ? "" : `${tr("Without a birth time, positions are for midday and houses are left out.")} `}${tr("Sidereal zodiac, Lahiri ayanamsa, whole-sign houses. (R) means retrograde.")}`, "hint end"));
+  if (open) north.choose(/^\d/.test(open) ? Number(open) : open);
+  c.replaceChildren(pick, view, wrap, el("p", `${chart.rising ? "" : `${tr("Without a birth time, positions are for midday and houses are left out.")} `}${tr("Sidereal zodiac, Lahiri ayanamsa, whole-sign houses. (R) means retrograde.")}`, "hint end"));
+  return { open: (what: Pick) => { draw("North Indian"); north.choose(what); } };
 }

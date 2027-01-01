@@ -1,0 +1,32 @@
+/* The North Indian kundali with 3D planets, and the explanation under it. Used on /astrology and /astrology/3d, always over dark. */
+.kundali { display: block; width: 100%; }
+.kundali .box { fill: rgb(17 24 39 / 0.94); stroke: #e4dcc3; stroke-width: 1.1; stroke-linejoin: round; }
+.kundali .box.first { fill: #2b3b5c; }
+.kundali text { fill: #f7f7fa; font-weight: 500; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.kundali .sign { fill: #f3dca6; font-size: 12px; font-weight: 400; }
+.kundali .rising { fill: #a9d4ff; font-size: 12px; }
+.kundali .planet rect { fill: transparent; }
+.kundali image { pointer-events: none; }
+.kundali [role="button"] { cursor: pointer; outline: none; }
+.kundali .box[role="button"]:hover { fill: #26314d; }
+.kundali .box[aria-pressed="true"] { fill: #3a5187; }
+.kundali .planet[role="button"]:hover rect { fill: rgb(255 255 255 / 0.12); }
+.kundali .planet[aria-pressed="true"] rect { fill: rgb(169 212 255 / 0.24); stroke: #a9d4ff; }
+.kundali .planet:focus-visible rect { stroke: #fff; stroke-width: 2; }
+.kundali .box:focus-visible { stroke: #fff; stroke-width: 3; }
+
+.kundali-reader { max-width: 32rem; margin: 0 auto var(--space-5); }
+.kundali-reader .pick-hint { margin-top: var(--space-3); text-align: center; }
+.kundali-reader .key { max-width: none; margin-block: var(--space-4) 0; }
+.about-pick { margin-top: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); border: 1px solid rgb(255 255 255 / 0.28); border-radius: var(--radius-m); background: rgb(14 17 27 / 0.94); scroll-margin-block: calc(var(--nav-height) + 1rem) 1rem; }
+@media (max-width: 47.99rem) { .about-pick { padding: var(--space-3) var(--space-4) var(--space-4); font-size: var(--fs-small); } .about-pick > * + * { margin-top: var(--space-2); } }
+.about-pick[hidden], .pick-hint[hidden] { display: none; }
+.about-pick > * + * { margin-top: var(--space-3); }
+.pick-head { display: flex; align-items: center; gap: var(--space-3); }
+.pick-head > div { flex: 1; min-width: 0; }
+#k3-read .pick-head h3, .pick-head h3 { margin: 0; font-size: var(--fs-h4); }
+#k3-read .pick-head .hint { margin: 0; }
+.pick-face { flex: none; width: 4.5rem; aspect-ratio: 1; margin: -0.4rem 0 -0.4rem -0.6rem; }
+.pick-facts { font-weight: var(--fw-medium); }
+.pick-link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: #a9d4ff; font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.pick-head .pick-link { align-self: flex-start; }

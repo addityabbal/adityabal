@@ -1,7 +1,7 @@
 // North Indian chart: houses stay in place with the 1st at the top, and they run anticlockwise.
 // One 400 by 400 layout, measured from the top left, is shared by the page and the PDF.
 // Listed here rather than imported, so the browser does not download the planet calculator.
-const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+export const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 
 type Placed = { name: string; sign: string; retrograde: boolean };
 export const LINES: [number, number, number, number][] = [

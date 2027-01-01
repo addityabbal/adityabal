@@ -121,3 +121,12 @@ export const t = {
   countedFromAries: "Counted from Aries, because there is no birth time.",
 };
 export type Strings = typeof t;
+
+/** The parts that explain a planet, a house or a sign. mr.ts has them in Marathi. */
+export interface Meanings {
+  planets: Record<Planet, { sanskrit: string; short?: string; title: string; text: string }>;
+  houses: { title: string; text: string }[];
+  signs: { sanskrit: string; text: string }[];
+  t: Pick<Strings, "house" | "position" | "star" | "retrograde" | "retrogradeMark" | "retrogradeText" | "inSign" | "inHouse" | "readHouse" | "houseSign" | "signOnly" | "houseHolds" | "signHolds" | "moonUnsure" | "hintKundli" | "zodiacEast" | "close" | "countedFromMoon" | "countedFromAries">;
+}
+export const meanings: Meanings = { planets, houses, signs, t };

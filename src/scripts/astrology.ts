@@ -5,6 +5,7 @@ import { checkHuman, forgetPass } from "../kundli3d/ui/human";
 import { birthDate } from "./birth-date";
 import { birthTime } from "./birth-time";
 import { ENGLISH, MESSAGES, hasMarathi, languageButtons, paint, post, renderReport, type Panels, type Report, type Words } from "./astrology-view";
+import { kundaliPicture, type Pick } from "./kundali-chart";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -187,7 +188,22 @@ function render() {
   $("result-sub").textContent = born(words); note(noted);
   fixed.forEach(({ node, en }) => { node.textContent = words.t(en); });
   $("tabs").setAttribute("aria-label", words.t("Report"));
-  renderReport(report, wording, panels, words);
+  const { open } = renderReport(report, wording, panels, words);
+  showMine(report, open);
+}
+/** Swaps the example beside the form for the visitor's own kundali. Tapping it opens the birth chart, with the explanation of what was tapped. */
+function showMine(report: Report, open: (what: Pick) => void) {
+  const box = document.querySelector<HTMLElement>("#details .sky-example")!, [title, line] = box.querySelectorAll<HTMLElement>("p > *"), mine = document.createElement("button");
+  mine.type = "button"; mine.className = "sky-example-kundli"; mine.dataset.cta = "astro.my_kundali"; mine.setAttribute("aria-label", words.t("Open my birth chart"));
+  mine.append(kundaliPicture(report.chart, words));
+  mine.addEventListener("click", (e) => {
+    const what = (e.target as Element).closest("[data-pick]")?.getAttribute("data-pick");
+    show("chart", true); $("result").scrollIntoView();
+    if (what) open(/^\d/.test(what) ? Number(what) : what);
+  });
+  box.querySelector(".sky-example-kundli")!.replaceWith(mine);
+  box.lang = words.lang; title!.textContent = words.t("Your kundali"); line!.textContent = current!.born(words);
+  $("sky-zone").classList.add("is-mine");
 }
 const language = languageButtons($("language"), (w) => { words = w; if (current) render(); });
 const tabs = ["today", "life", "chart"];
