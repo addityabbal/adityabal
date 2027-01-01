@@ -6,12 +6,12 @@ export interface Point { id: string; text: string; marathi?: string; why: string
 
 export const LIFE_SECTIONS = [
   ["character", "Character"], ["happiness", "Happiness and fulfilment"], ["lifestyle", "Lifestyle"], ["career", "Career"], ["occupation", "Occupation"],
-  ["health", "Health"], ["love", "Love"], ["finance", "Finance"], ["education", "Education"],
+  ["health", "Health"], ["love", "Love"], ["finance", "Finance"], ["education", "Education"], ["luck", "Luck"],
 ] as const;
 export type SectionId = (typeof LIFE_SECTIONS)[number][0];
 
 const NOTES: Partial<Record<SectionId, string>> = {
-  health: "This covers general energy and temperament only. It is not medical advice.",
+  health: "These are traditional body links and tendencies, not a diagnosis or a prediction. For any pain or symptom, see a doctor.",
   finance: "This covers general tendencies only. It is not financial advice.",
 };
 

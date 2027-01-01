@@ -9,7 +9,7 @@ year: "2026"
 role: "Personal project"
 stack: ["TypeScript", "Astronomy Engine", "Cloudflare Workers AI", "Llama 3.3 70B", "Astro", "Cloudflare D1", "Turnstile", "Three.js", "Blender"]
 metrics:
-  - value: "9"
+  - value: "10"
     label: "sections in the life report"
   - value: "5"
     label: "charts checked against AstroSage"
@@ -65,7 +65,7 @@ buildNotes:
     - decision: "Lahiri ayanamsa and whole-sign houses"
       why: "TODO (Aditya): why these settings over other Vedic settings or Western astrology?"
       source: "src/lib/astrology/chart.ts"
-    - decision: "Nine life sections, without hobbies"
+    - decision: "Ten life sections, with luck and without hobbies"
       why: "TODO (Aditya): why did you leave hobbies out?"
       source: "src/lib/astrology/report.ts"
   aiVsMe: "TODO (Aditya): what AI did, and what you decided."
@@ -76,7 +76,7 @@ buildNotes:
 
 ## Overview
 
-Enter your name, birth date, birth time and birthplace. The app works out your Vedic birth chart, then shows a report for today and a nine-part life report. You can download it all as a PDF.
+Enter your name, birth date, birth time and birthplace. The app works out your Vedic birth chart, then shows a report for today and a ten-part life report. You can download it all as a PDF.
 
 There is also a [3D kundli](/astrology/3d): the birth chart as a sky you can look around in, which folds into a flat North Indian chart. Its artwork was [made in Blender](/astrology/how-i-built-this#3d-kundli).
 

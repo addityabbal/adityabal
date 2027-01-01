@@ -56,7 +56,7 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
     const helper = SEVEN.some((p) => p !== "Jupiter" && kindly(p) && (sign(p) === sign("Jupiter") || aspects(p, sign(p), sign("Jupiter"))));
     const sunGap = Math.abs(((planets.Jupiter.lon - planets.Sun.lon + 540) % 360) - 180);
     if ([1, 4, 7, 10].includes(from(sign("Jupiter"), sign("Moon"))) && helper && sunGap > 11 && dignity("Jupiter", sign("Jupiter")) !== "low")
-      f.set("yoga:gajakesari", "A well-supported Jupiter stands in a key position from the Moon");
+      f.set("yoga:gajakesari", "A strong Jupiter stands in a key position from the Moon");
     if (!m2 && !m12 && at(1, sign("Moon"), ["Sun", "Moon"]).length === 0 && lagna && !PLANETS.some((p) => p !== "Moon" && [1, 4, 7, 10].includes(planets[p].house!)))
       f.set("yoga:kemadruma", "The Moon stands alone");
   }
@@ -89,6 +89,8 @@ export function natalFacts(chart: Chart, moonSignSure = true): Facts {
     const d = dignity(l, sign(l));
     if (d) f.set(`lorddignity:${h}:${d}`, `${l}, which rules your ${ordinal(h)} house, is ${d === "strong" ? "strong" : "in a testing position"} in ${SIGNS[sign(l)]}`);
   }
+  f.set(`lordin:9:${house(lord(9))}`, `${lord(9)}, which rules your 9th house, is in your ${ordinal(house(lord(9))!)} house`);
+  f.set(`sixth:${SIGNS[signOf(6)]}`, `Your 6th house, for health, is ${SIGNS[signOf(6)]}`);
   f.set(`lordis:10:${lord(10)}`, `${lord(10)} rules your 10th house, for work`);
   for (const p of SEVEN) {
     const n = chart.ashtakavarga!.each[p]![sign(p)]!;
