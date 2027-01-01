@@ -23,7 +23,14 @@ let cachedRules: { rules: Rule[]; until: number } | null = null;
 async function loadRules(): Promise<Rule[]> {
   if (cachedRules && cachedRules.until > Date.now()) return cachedRules.rules;
   const { results } = await env.DB.prepare("SELECT id, topic, condition, tone, weight, meaning FROM astro_rules").all<Omit<Rule, "condition"> & { condition: string }>();
-  const rules = results.map((r) => ({ ...r, condition: JSON.parse(r.condition) as string[] }));
+  // Marathi readings sit in their own table. Without it the report works as before, in English only.
+  const marathi = new Map<string, string>();
+  try {
+    for (const r of (await env.DB.prepare("SELECT id, meaning FROM astro_rules_mr").all<{ id: string; meaning: string }>()).results) marathi.set(r.id, r.meaning);
+  } catch {
+    console.error("astrology: could not load the Marathi readings");
+  }
+  const rules = results.map((r) => ({ ...r, condition: JSON.parse(r.condition) as string[], marathi: marathi.get(r.id) }));
   if (rules.length) cachedRules = { rules, until: Date.now() + 10 * 60000 };
   return rules;
 }
@@ -68,7 +75,7 @@ function chartView(chart: Chart, moonSure: boolean, starSure: boolean) {
   return { rising: chart.lagna ? position("Rising sign", chart.lagna) : null, planets: rows, moonSure, starSure,
     support: chart.ashtakavarga?.total ?? null };
 }
-const strip = (points: Point[]) => points.map(({ text, why }) => ({ text, why }));
+const strip = (points: Point[]) => points.map(({ text, why, marathi }) => ({ text, why, marathi }));
 
 async function reword(title: string, points: Point[]): Promise<string[] | null> {
   if (points.length < 2) return null;

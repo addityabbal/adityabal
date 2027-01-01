@@ -21,16 +21,16 @@ export const SIGN_KEY = `Numbers are signs: ${SIGNS.map((s, i) => `${i + 1} ${s}
 export interface Label { x: number; y: number; text: string; kind: "sign" | "planet" }
 
 /** Every label in the chart, centred on x and y. `first` is the sign in the 1st house. */
-export function diamond(first: string, planets: Placed[], rising: boolean): Label[] {
+export function diamond(first: string, planets: Placed[], rising: boolean, t = (s: string) => s): Label[] {
   const start = SIGNS.indexOf(first);
   return SPOTS.flatMap(([x, y, perRow, signX, signY], house) => {
     const sign = (start + house) % 12;
-    const names = [...(rising && house === 0 ? ["Asc"] : []), ...planets.filter((p) => p.sign === SIGNS[sign]).map((p) => SHORT[p.name]! + (p.retrograde && !/Rahu|Ketu/.test(p.name) ? "*" : ""))];
+    const names = [...(rising && house === 0 ? [t("Asc")] : []), ...planets.filter((p) => p.sign === SIGNS[sign]).map((p) => t(SHORT[p.name]!) + (p.retrograde && !/Rahu|Ketu/.test(p.name) ? "*" : ""))];
     const rows: string[] = [];
     for (let i = 0; i < names.length; i += perRow) rows.push(names.slice(i, i + perRow).join(" "));
     // The outer triangles are widest at the edge, so their rows grow inwards from it.
     const top = y < 40 ? y - 8 : y > 360 ? y + 8 - (rows.length - 1) * ROW : y - ((rows.length - 1) * ROW) / 2;
     if (y > 360) rows.reverse();
-    return [{ x: signX, y: signY, text: String(sign + 1), kind: "sign" as const }, ...rows.map((text, i) => ({ x, y: top + i * ROW, text, kind: "planet" as const }))];
+    return [{ x: signX, y: signY, text: t(String(sign + 1)), kind: "sign" as const }, ...rows.map((text, i) => ({ x, y: top + i * ROW, text, kind: "planet" as const }))];
   });
 }

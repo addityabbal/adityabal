@@ -1,8 +1,8 @@
 // Matches rules to facts and picks what to show in each section.
 import type { Facts } from "./facts.ts";
 
-export interface Rule { id: string; topic: string; condition: string[]; tone: number; weight: number; meaning: string }
-export interface Point { id: string; text: string; why: string; tone: number }
+export interface Rule { id: string; topic: string; condition: string[]; tone: number; weight: number; meaning: string; marathi?: string }
+export interface Point { id: string; text: string; marathi?: string; why: string; tone: number }
 
 export const LIFE_SECTIONS = [
   ["character", "Character"], ["happiness", "Happiness and fulfilment"], ["lifestyle", "Lifestyle"], ["career", "Career"], ["occupation", "Occupation"],
@@ -32,7 +32,7 @@ export function choose(rules: Rule[], topic: string, facts: Facts, max: number, 
     }
     seenText.add(r.meaning);
     if (r.tone < 0) low++;
-    points.push({ id: r.id, text: r.meaning, tone: r.tone, why: r.condition.map((c) => facts.get(c)!).filter(Boolean).join(". ") });
+    points.push({ id: r.id, text: r.meaning, ...(r.marathi ? { marathi: r.marathi } : {}), tone: r.tone, why: r.condition.map((c) => facts.get(c)!).filter(Boolean).join(". ") });
   }
   return points;
 }

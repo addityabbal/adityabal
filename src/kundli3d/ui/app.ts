@@ -5,7 +5,7 @@ import { createScene, type Mode, type OffScreen, type Scene } from "../scene/sce
 import { label, setUpForm, type Entered } from "./form.ts";
 import { collect } from "./handoff.ts";
 import { alreadyPassed, checkHuman, forgetPass } from "./human.ts";
-import { MESSAGES, post, renderReport, type Panels, type Report } from "../../scripts/astrology-view.ts";
+import { ENGLISH, MESSAGES, hasMarathi, languageButtons, post, renderReport, type Panels, type Report, type Words } from "../../scripts/astrology-view.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -149,7 +149,7 @@ async function loadReport() {
     const data = (await res.json().catch(() => null)) as (Report & { error?: string }) | null;
     if (turn !== asked) return;
     if (data?.error === "captcha_required") forgetPass();
-    if (res.ok && data) renderReport(data, {}, pages); else problem = MESSAGES[data?.error ?? ""] ?? t.reports.failed;
+    if (res.ok && data) { shown = data; drawReport(ENGLISH); language.reset(); offerLanguages(hasMarathi(data)); } else problem = MESSAGES[data?.error ?? ""] ?? t.reports.failed;
   } catch { problem = t.reports.offline; }
   if (turn !== asked) return;
   report = problem ? "none" : "ready";
@@ -157,8 +157,18 @@ async function loadReport() {
   for (const k of PAGES) section(k).hidden = !!problem;
   if (!problem && wanted && reading) { const page = wanted; wanted = null; goTo(page); }
 }
+let shown: Report | null = null;
+const readNote = $("k3-read-note"), said = [...PAGES.map((k) => $(`k3-h-${k}`)), readNote].map((node) => ({ node, en: node.textContent!.trim() }));
+function drawReport(w: Words) {
+  if (!shown) return;
+  renderReport(shown, {}, pages, w);
+  said.forEach(({ node, en }) => { node.textContent = w.t(en); node.lang = w.lang; });
+  Object.values(pages).forEach((p: HTMLElement) => { p.lang = w.lang; });
+}
+const language = languageButtons(reader, drawReport);
+const offerLanguages = (yes: boolean) => reader.querySelectorAll<HTMLElement>(".language").forEach((box) => { box.hidden = !yes; });
 function clearReport() {
-  asked++; recheck?.abort(); report = "none"; wanted = null;
+  asked++; shown = null; offerLanguages(false); recheck?.abort(); report = "none"; wanted = null;
   for (const k of PAGES) section(k).hidden = true;
   Object.values(pages).forEach((p: HTMLElement) => p.replaceChildren());
   $("k3-read-status").textContent = ""; $("k3-read-retry").hidden = $("k3-read-note").hidden = true;
