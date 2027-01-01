@@ -2,8 +2,8 @@
 import bpy, numpy as np, math
 import openvdb
 from mathutils import Matrix
-S = .0245                                    # centimetres to scene units
-HEAD_Z = 86.6                                # height of the eye line
+S = .0234                                    # centimetres to scene units
+HEAD_Z = 84.9                                # height of the eye line
 PIVOT = 74.5                                 # where the head turns
 rng = np.random.default_rng(4)
 A = lambda *v: np.array(v, np.float32)
@@ -74,56 +74,42 @@ def strands(name, paths, radii, m, parent, origin, sides=6, flat=.45, out=None, 
         for j in range(len(p)):
             for i in range(sides):
                 a = 2 * math.pi * i / sides; V.append(p[j] + r[j] * (math.cos(a) * s[j] + flat * math.sin(a) * o[j]))
-                if tint is not None: C.append(tint[n] * (.72 + .38 * max(0, math.sin(a))))
+                if tint is not None: C.append(tint[n] * (.85 + .15 * max(0, math.sin(a))))
         for j in range(len(p) - 1):
-            for i in range(sides): a, b = k0 + j * sides + i, k0 + j * sides + (i + 1) % sides; F.append((a, b, b + sides, a + sides))
-        F += [tuple(k0 + i for i in range(sides))[::-1], tuple(k0 + (len(p) - 1) * sides + i for i in range(sides))]; k0 += len(p) * sides
+            for i in range(sides): a, b = k0 + j * sides + i, k0 + j * sides + (i + 1) % sides; F.append((a + sides, b + sides, b, a))
+        F += [tuple(k0 + i for i in range(sides)), tuple(k0 + (len(p) - 1) * sides + i for i in range(sides))[::-1]]; k0 += len(p) * sides
     return mesh(name, V, F, m, parent, origin, colour=np.array(C) if tint is not None else None)
 
 # ---------- head ----------
-EYE = (3.15, -6.75, 0.)                      # centre of an eyeball; z = 0 is the eye line
-RE = 1.58
+# A face in the spirit of hand-drawn animation: plain soft shapes, warm eyes, a small nose and a thin smile. Shading and ink lines are added in the browser.
+BIG = 1.30                                   # the head is drawn larger than life
+EYE = (2.95, -5.35, -.5)                      # centre of an eyeball; z = 0 is the middle of the face
+RE, LID = 2.45, .24                          # eyeball, thickness of the eyelids
 def lid(x, upper):                           # edge of the eyelids, seen from the front, x measured from the eye centre outwards
-    u = np.clip((x + 1.62) / 3.3, 0, 1)
-    w = lambda p, q: np.maximum(np.sin(np.pi * u ** p), 0) ** q
-    return (.70 * w(.86, .8) + .10 + .18 * (u - .5)) if upper else (-.55 * w(1.12, .85) + .02 + .18 * (u - .5))
-def mouth(x): return -6.74 + .105 * x * x - .08 * np.exp(-(x / .45) ** 2)
+    u = np.clip((x + 1.95) / 3.95, 0, 1); w = lambda p, q: np.maximum(np.sin(np.pi * u ** p), 0) ** q
+    return 1.40 * w(.90, .60) + .10 * (u - .5) if upper else -1.20 * w(1.0, .62) + .10 * (u - .5)
+def mouth(x): return -6.5 + .19 * x * x - .012 * x ** 4
 def head_field(age=0.):
     def f(P):
         x = np.abs(P[:, 0]); Q = P.copy(); Q[:, 0] = x; y, z = P[:, 1], P[:, 2]
-        d = egg(P, (0, 1.3, 3.0), (7.35, 8.9, 8.5)); d = smin(d, egg(P, (0, -2.3, -2.6), (5.8, 6.3, 7.6)), 2.4)
-        d = smin(d, egg(Q, (1.15, -3.1, -6.9), (3.15, 4.8, 3.4)), 2.2); d = smin(d, egg(P, (0, -7.0, -9.7), (1.5, 1.45, 1.25)), 1.7)
-        d = smin(d, egg(Q, (3.9, -5.5, -3.1), (1.8, 1.7, 1.8)), 2.6)                                # cheekbones
-        d = smin(d, cap(Q, (1.3, -8.0, 1.75), (4.1, -6.7, 2.0), .5, .3), 1.6)                      # brow
-        d = smax(d, -egg(Q, (2.75, -9.5, .05), (1.9, 1.5, 1.15)), 1.3)                               # sockets
-        n = cap(P, (0, -7.9, .9), (0, -9.75, -3.1), .42, .62); n = smin(n, ball(P, (0, -9.85, -3.4), .74), .7); n = smin(n, egg(Q, (.88, -8.95, -3.7), (.52, .8, .50)), .5); n = smin(n, cap(P, (0, -9.6, -3.95), (0, -8.3, -4.5), .32), .35)
-        d = smin(d, n, .75); d = smax(d, -egg(Q, (.50, -9.3, -4.18), (.25, .46, .26)), .2)         # nose
-        e = P - A(0, 0, 0); ex = x - EYE[0]; r = np.sqrt(ex ** 2 + (y - EYE[1]) ** 2 + z ** 2)
-        d = smin(d, r - (RE + .34 - .10 * step(0, 1.6, -z)), .42 + .9 * step(0, 1.8, -z))                  # eyelids sit round the eyeball
-        crease = np.abs(z - (lid(ex, True) + .42)) + 9 * (np.abs(ex) > 1.75); d = d + .13 * np.exp(-(crease / .10) ** 2) * (y < -6.5)
-        hole = np.maximum(z - lid(ex, True), lid(ex, False) - z); hole = np.maximum(hole, np.abs(ex) - 1.66); hole = np.maximum(hole, y - EYE[1])
-        d = smax(d, -hole, .12); d = np.maximum(d, -(r - (RE + .10)))
-        mz = mouth(x)                                                                                # lips
-        m = egg(P, (0, -7.0, -6.7), (2.9, 1.75, 2.1)); d = smin(d, m, 1.1)
-        up = cap(Q, (.42, -8.55, -6.28), (2.05, -7.75, -6.42), .40, .13); lo = cap(Q, (0, -8.42, -7.28), (1.75, -7.8, -6.72), .56, .14)
-        d = smin(d, up, .28); d = smin(d, lo, .30)
-        d = d + .24 * np.exp(-((z - mz) / .11) ** 2) * (1 - step(2.1, 2.5, x)) * (y < -6); d = d + .12 * np.exp(-((x / .28) ** 2 + ((z + 5.35) / .6) ** 2)) * (y < -7)
-        d = d + .12 * np.exp(-(((x - 2.55) / .35) ** 2 + ((z + 6.2) / .35) ** 2)) * (y < -5)
-        if age: d = d + age * .16 * np.exp(-((z + 4.6 + 1.05 * (x - 1.5)) / .20) ** 2) * step(1.3, 1.8, x) * (1 - step(2.9, 3.4, x)) * (y < -6) + age * .05 * np.exp(-((np.abs(np.sin((z - 4.2) * 2.6)) / .25) ** 2)) * step(3.6, 4.2, z) * (1 - step(6.4, 7, z)) * (y < -5) * (1 - step(2.5, 4, x))
+        d = egg(P, (0, 1.3, 3.0), (7.5, 8.9, 8.5)); d = smin(d, egg(P, (0, -1.7, -2.4), (6.3, 6.7, 6.9)), 2.4)
+        d = smin(d, egg(Q, (2.7, -4.4, -3.5), (2.7, 2.8, 2.5)), 2.8); d = smin(d, egg(P, (0, -5.6, -8.0), (2.1, 1.9, 1.5)), 2.6)     # cheeks, chin
+        ex, ez = x - EYE[0], z - EYE[2]; r = np.sqrt(ex ** 2 + (y - EYE[1]) ** 2 + ez ** 2); d = smin(d, r - (RE + LID), 1.1)          # eyelids
+        hole = np.maximum(np.maximum(ez - lid(ex, True), lid(ex, False) - ez), np.maximum(np.abs(ex - .02) - 1.97, y - EYE[1])); d = smax(d, -hole, .16); d = np.maximum(d, -(r - (RE + .11)))
+        n = cap(P, (0, -7.6, -1.6), (0, -8.7, -3.3), .22, .42); n = smin(n, egg(P, (0, -8.75, -3.45), (.62, .60, .50)), .5); d = smin(d, n, 1.0)
+        mz = mouth(x); d = smin(d, egg(P, (0, -6.3, -6.5), (2.6, 1.65, 1.7)), 1.6); d = smin(d, cap(Q, (0, -7.72, -7.05), (1.0, -7.45, -6.85), .34, .16), .5)
+        d = d + .20 * np.exp(-((z - mz) / .13) ** 2) * (1 - step(1.9, 2.4, x)) * (y < -5)      # smile
         q = Q - A(7.1, 1.2, -1.2); c, s = math.cos(.28), math.sin(.28); q = np.stack([q[:, 0] - .25 * q[:, 1], q[:, 1] * c - q[:, 2] * s, q[:, 1] * s + q[:, 2] * c], 1)   # ears
-        ear = egg(q, (0, 0, 0), (.62, 1.75, 2.9)); ear = smax(ear, -egg(q, (.62, -.15, .35), (.5, 1.1, 1.95)), .25); ear = smin(ear, ball(q, (.1, -1.0, -.35), .42), .3); d = smin(d, ear, .45)
-        neck = cap(P, (0, 2.2, -7), (0, 2.6, -19.5), 4.15, 4.5); neck = smin(neck, cap(Q, (4.6, 2.0, -6.5), (.9, -1.9, -18.5), .55, .6), 1.3); return smin(d, neck, 1.3)
+        ear = egg(q, (0, 0, 0), (.7, 1.6, 2.3)); ear = smax(ear, -egg(q, (.7, -.15, .2), (.5, 1.0, 1.5)), .3); d = smin(d, ear, .5)
+        neck = cap(P, (0, 2.2, -6), (0, 2.3, -16), 3.25, 3.35); return smin(d, neck, 1.4)
     return f
 def skin_colour(base, lip, age=0.):
     base, lip = np.array(base), np.array(lip)
     def c(v):
-        x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2] - HEAD_Z; g = lambda a, b, r: np.exp(-((x - a) ** 2 + (z - b) ** 2) / r ** 2) * (y < -3)
-        red = .55 * g(4.0, -3.4, 2.0) + .45 * g(0, -3.6, 1.1) + .25 * (np.exp(-((x - 7.4) / .8) ** 2) * (np.abs(z + 1) < 3.5)); dark = .12 * g(2.0, -1.0, .9) + .22 * g(3.1, .9, 1.3)
-        out = base[None] * np.stack([1 + .10 * red, 1 - .20 * red, 1 - .22 * red], 1) * (1 - .45 * dark[:, None])
-        mz = mouth(x); top = -6.02 - .10 * np.exp(-(x / .22) ** 2) + .02 * x - .17 * x * x * .9; bot = -7.88 + .30 * x * x
-        L = step(-.10, .08, np.minimum(np.maximum(top, mz + .02) - z, z - np.minimum(bot, mz - .02))) * (1 - step(2.2, 2.45, x)) * (y < -6.5); out = out * (1 - L[:, None]) + lip * L[:, None]
-        line = np.exp(-((z - mz) / .07) ** 2) * (1 - step(2.1, 2.4, x)) * (y < -6.5); out *= 1 - .65 * line[:, None]
-        nos = np.exp(-(((x - .55) / .28) ** 2 + ((z + 4.3) / .25) ** 2)) * (y < -8.3); return np.clip(out * (1 - .6 * nos[:, None]), 0, 1)
+        x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2] - HEAD_Z; g = lambda a, b, r: np.exp(-((x - a) ** 2 + (z - b) ** 2) / r ** 2) * (y < -2)
+        red = .95 * g(4.3, -4.0, 1.5) + .25 * g(0, -3.5, .7); out = base[None] * np.stack([1 + .06 * red, 1 - .24 * red, 1 - .22 * red], 1); mz = mouth(x)
+        L = step(-.14, .12, np.minimum(mz + .34 - .10 * x - z, z - (mz - .80 + .20 * x))) * (1 - step(1.1, 1.7, x)) * (y < -5); out = out * (1 - .35 * L[:, None]) + .35 * lip * L[:, None]
+        out = out * (1 - np.array([.20, .30, .28]) * (step(8.9, 9.6, -z) * (y > -6.2))[:, None]); line = np.exp(-((z - mz) / .11) ** 2) * (1 - step(1.95, 2.35, x)) * (y < -5); return np.clip(out * (1 - .88 * line[:, None]), 0, 1)
     return c
 def project(f, x, z, lift=0.):
     """Point on the front of the face at (x, z)."""
@@ -131,48 +117,43 @@ def project(f, x, z, lift=0.):
     for _ in range(60): y = y + .7 * np.maximum(f(np.stack([x, y, z], 1).astype(np.float32)), 0)
     return np.stack([x, y - lift, z], 1)
 def eyeball(name, side, mats, parent, piv, iris):
-    """A ball with the iris and pupil painted on fine rings, and a clear bulge over them."""
-    n, v, c, f = 40, [], [], []; rings = np.radians([0, 5, 9.6, 10.6, 13.5, 18, 21.5, 24, 25.6, 28, 34, 45, 60, 80, 100])
-    col = [(.004,) * 3] * 3 + [tuple(np.array(iris) * k) for k in (.35, 1.0, 1.25, .95)] + [tuple(np.array(iris) * .18), (.42, .38, .36), (.74, .71, .69), (.80, .77, .75), (.78, .73, .71), (.72, .62, .60), (.6, .45, .42), (.6, .4, .4)]
-    yaw = math.radians(-2.5) * side
+    """A ball with the iris and pupil painted on fine rings."""
+    n, v, c, f = 48, [], [], []; rings = np.radians([0, 8, 17, 18, 22, 27, 31, 34, 35.5, 39, 50, 65, 80, 100]); I = np.array(iris)
+    col = [(.004,) * 3] * 3 + [tuple(I * k) for k in (.45, .75, 1.05, 1.25)] + [tuple(I * .22), tuple(I * .22)] + [(.86, .85, .84)] * 2 + [(.84, .82, .81), (.80, .76, .74), (.7, .6, .58)]; yaw = math.radians(3) * side
     for a, k in zip(rings, col):
         for i in range(n):
-            b = 2 * math.pi * i / n; p = np.array([math.sin(a) * math.cos(b), -math.cos(a) - (.045 * max(0, 1 - (a / math.radians(24)) ** 2)), math.sin(a) * math.sin(b)]) * RE
-            p = np.array([p[0] * math.cos(yaw) - p[1] * math.sin(yaw), p[0] * math.sin(yaw) + p[1] * math.cos(yaw), p[2]]); v.append(p + np.array([side * EYE[0], EYE[1], HEAD_Z])); c.append(np.array(k) * (1 + (.22 * math.sin(i * 2.7) if .2 < a < .38 else 0)))
+            b = 2 * math.pi * i / n; p = np.array([math.sin(a) * math.cos(b), -math.cos(a), math.sin(a) * math.sin(b)]) * RE
+            p = np.array([p[0] * math.cos(yaw) - p[1] * math.sin(yaw), p[0] * math.sin(yaw) + p[1] * math.cos(yaw), p[2]]); v.append(p + np.array([side * EYE[0], EYE[1], HEAD_Z + EYE[2]])); warm = 1 + (.35 * max(0, -math.sin(b)) if .3 < a < .56 else 0); c.append(np.array(k) * warm)
     for j in range(len(rings) - 1):
         for i in range(n): a, b = j * n + i, j * n + (i + 1) % n; f.append((a, a + n, b + n, b))
     return mesh(name, v, f, mats['eye'], parent, piv, colour=np.clip(np.array(c), 0, 1))
 def head(M, parent, sfx_mats, LONG, age, iris):
-    piv = (0, 2.0, PIVOT); g = link(bpy.data.objects.new('head', None), parent); g.location = [c * S for c in piv]
+    piv = (0, 2.0, PIVOT); g = link(bpy.data.objects.new('head', None), parent); g.location = [c * S for c in piv]; g.scale = (BIG,) * 3
     f0 = head_field(age); f = lambda P: f0(P - A(0, 0, HEAD_Z)); col = skin_colour(M['skin_rgb'], M['lip_rgb'], age)
-    sculpt('face', f, (-8.8, -11.6, HEAD_Z - 19), (8.8, 10.8, HEAD_Z + 12), .125, 26000, M['skin'], g, piv, col, lambda v: (v[:, 1] < -5) * np.maximum(np.exp(-((v[:, 0] / 2.9) ** 4 + ((v[:, 2] - HEAD_Z + 6.8) / 1.6) ** 4)), np.exp(-(((np.abs(v[:, 0]) - 3.2) / 2.1) ** 4 + ((v[:, 2] - HEAD_Z) / 1.2) ** 4))))
+    sculpt('face', f, (-8.8, -11.6, HEAD_Z - 16), (8.8, 10.8, HEAD_Z + 12), .125, 24000, M['skin'], g, piv, col, lambda v: (v[:, 1] < -4) * np.maximum(np.exp(-((v[:, 0] / 2.9) ** 4 + ((v[:, 2] - HEAD_Z + 6.4) / 1.3) ** 4)), np.exp(-(((np.abs(v[:, 0]) - 3.1) / 2.4) ** 4 + ((v[:, 2] - HEAD_Z - EYE[2]) / 2.0) ** 4))))
     up = A(0, 0, HEAD_Z)
     for s in (-1, 1):
-        nm = 'R' if s < 0 else 'L'; eyeball('eye' + nm, s, M, g, piv, iris)
+        nm = 'R' if s < 0 else 'L'; eyeball('eye' + nm, s, M, g, piv, iris); ec = np.array([s * EYE[0], EYE[1], HEAD_Z + EYE[2]])
+        # painted highlights, one large and one small, on the same side of both eyes
+        for k, (dx, dz, r) in enumerate(((-.50, .62, .34), (.52, -.50, .15))):
+            p = np.array([dx, -math.sqrt(RE ** 2 - dx * dx - dz * dz), dz]); w = p / RE; t1 = np.cross(w, (0, 0, 1)); t1 /= np.linalg.norm(t1); t2 = np.cross(w, t1); v = [ec + p * 1.022] + [ec + (p + r * (math.cos(a) * t1 + math.sin(a) * t2)) / np.linalg.norm(p + r * (math.cos(a) * t1 + math.sin(a) * t2)) * RE * 1.008 for a in np.linspace(0, 2 * math.pi, 20, False)]
+            mesh(f'glint{s}{k}', v, [(0, 1 + (i + 1) % 20, 1 + i) for i in range(20)], M['glint'], g, piv)
         # the lid that closes when they blink: a thin cap that turns about the eye
-        e = np.array([s * EYE[0], EYE[1], HEAD_Z]); n, k = 24, 10; v = []
+        n, k = 24, 10; v = []
         for j in range(k + 1):
-            for i in range(n + 1): b = math.pi * i / n; a = math.radians(-38 + 84 * j / k); p = np.array([math.cos(b), -math.sin(b) * math.cos(a + math.radians(90)), math.sin(b) * math.sin(a + math.radians(90))]); v.append(p * (RE + .055))
+            for i in range(n + 1): b = math.pi * i / n; a = math.radians(-38 + 84 * j / k); p = np.array([math.cos(b), -math.sin(b) * math.cos(a + math.radians(90)), math.sin(b) * math.sin(a + math.radians(90))]); v.append(p * (RE + .07))
         q = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)]
-        o = mesh('lid' + nm, v, q, M['skin'], g, colour=np.tile(np.array(M['skin_rgb']) * .86, (len(v), 1))); o.location = (e - np.array(piv)) * S
-        # lashes and eyebrows
-        xs = np.linspace(-1.45, 1.72, 18); z = lid(xs, True) + .02; rr = np.sqrt(np.maximum(.05, (RE + .33) ** 2 - xs ** 2 - z ** 2)); line = np.stack([s * (EYE[0] + xs), EYE[1] - rr - .02, z], 1) + up
-        P, R = [line], [.085 * np.sin(np.pi * np.linspace(.12, .93, 18)) ** .6 + .015]
-        for u in np.linspace(.18, .99, 17):
-            i = u * 17; b = np.array([np.interp(i, range(18), line[:, c]) for c in range(3)]); L = .34 + .42 * u; d = np.array([s * (.9 * (u - .38)), -.75, .55]); P.append([b, b + d * L * .6 + np.array([0, 0, .02]), b + d * L + np.array([0, 0, .20 * L])]); R.append([.045, .032, .006])
-        strands(f'lash{s}', P, R, M['lash'], g, piv, 5, 1)
-        xs = np.linspace(-1.45, 1.72, 14); z = lid(xs, False) - .02; rr = np.sqrt(np.maximum(.05, (RE + .33) ** 2 - xs ** 2 - z ** 2)); strands(f'lashlow{s}', [np.stack([s * (EYE[0] + xs), EYE[1] - rr, z], 1) + up], [np.linspace(.008, .032, 14)], M['lash'], g, piv, 5, 1)
-        P, R = [], []
-        for i in range(120):
-            u = (i % 30) / 29; w = (i // 30) / 3 - .5; x0 = 1.25 + 3.75 * u + .03 * (i // 30); thick = .62 * (1 - .8 * u ** 1.6); z0 = 2.38 + .55 * math.sin(min(1, u * 1.35) * math.pi * .5) - 1.9 * max(0, u - .58) ** 1.4 + w * thick
-            lean = (1.0 - 1.35 * u - .5 * w); L = .62 - .18 * u; t = np.linspace(0, 1, 4); pts = project(f0, x0 + L * t * math.cos(lean * .9), z0 + L * t * math.sin(lean * .9) * (.9 - .5 * (w > 0)) - .05, .03); pts[:, 0] *= s; P.append(pts + up); R.append([.07, .09, .065, .01])
-        strands(f'brow{s}', P, R, M['brow'], g, piv, 4, .6)
+        o = mesh('lid' + nm, v, q, M['skin'], g, colour=np.repeat(np.array([[.03, .018, .015]] + [list(np.array(M['skin_rgb']) * .97)] * k), n + 1, 0)); o.location = (ec - np.array(piv)) * S
+        # one soft lash line with a small flick, and one smooth eyebrow
+        xs = np.linspace(-1.85, 2.0, 26); z = lid(xs, True) + .12; line = project(f0, EYE[0] + xs, EYE[2] + z, .03); line[:, 0] *= s; u = np.linspace(0, 1, 26); e = line[-1]
+        line = np.concatenate([line, [e + np.array([s * .22, .02, .16]), e + np.array([s * .42, .08, .36])]]); strands(f'lash{s}', [line + up], [np.r_[.03 + .165 * np.sin(np.pi * np.clip(u * .62 + .02, 0, 1)) ** 1.2, .075, .012]], M['lash'], g, piv, 8, .8)
+        u = np.linspace(0, 1, 16); pts = project(f0, 1.55 + 3.9 * u, 3.05 + .55 * np.sin(math.pi * (.25 + .6 * u)) - .60 * u ** 2, .05); pts[:, 0] *= s; strands(f'brow{s}', [pts + up], [.34 * (np.sin(np.pi * np.clip(.10 + u * .88, 0, 1)) ** .6) * (1 - .45 * u) + .02], M['brow'], g, piv, 10, .55)
     hair(M, g, piv, f, LONG); return g, f
 
 # ---------- hair ----------
 def hair(M, g, piv, face, LONG):
     R = np.array([8.15, 9.75, 9.35]); C = np.array([0, 1.25, HEAD_Z + 2.55]); part = -1.5
-    def path(side, a1, lift, n=15, wob=0., drop=0.):
+    def path(side, a1, lift, n=20, wob=0., drop=0.):
         """From the parting, across the head along the shortest arc, then down. a1: 0 front, 180 back."""
         t = np.linspace(0, 1, n); k = np.clip((a1 - 54) / 126, 0, 1); fa = math.radians(63 - 112 * k ** .8); top = np.array([0, -math.sin(fa), math.cos(fa)])
         e = math.radians(97); a = math.radians(a1); end = np.array([math.sin(e) * math.sin(a), -math.sin(e) * math.cos(a), math.cos(e)]); w = math.acos(np.clip(top @ end, -1, 1)); u = np.clip(t / .5, 0, 1)
@@ -180,14 +161,16 @@ def hair(M, g, piv, face, LONG):
         r = 1 + lift * np.minimum(1, .3 + u * 2) + .05 * np.sin(u * math.pi) + (.10 * np.sin(q * math.pi * .8) - .15 * q ** 2.2)
         x = side * R[0] * d[:, 0] * r + part * (1 - u) ** 2; y = R[1] * d[:, 1] * r; z = R[2] * d[:, 2] * r - q * L
         x = x + side * wob * np.sin(q * 5.2 + a1) * q; y = y + wob * .8 * np.cos(q * 4.6 + a1 * 2) * q
-        return np.stack([x, y, z], 1) + C
+        p = np.stack([x, y, z], 1)
+        for _ in range(7): p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4      # no hard bends
+        return p + C
     P, W, T = [], [], []; base = np.array(M['hair_rgb'])
-    for layer, (count, lift, w) in enumerate(((26, -.012, 1.5), (30, .018, 1.1), (30, .040, .6))):
+    for layer, (count, lift, w) in enumerate(((17, -.005, 2.3), (15, .028, 1.9), (9, .050, 1.1))):
         for side in (-1, 1):
             for i in range(count):
-                a1 = 56 + 124 * (i + .5 * (layer % 2)) / (count - 1) + rng.normal(0, 1.2); p = path(side, a1, lift + rng.normal(0, .006), wob=.35 + .25 * layer, drop=rng.normal(0, .8) - (1.6 if layer == 2 else 0))
-                t = np.linspace(0, 1, len(p)); P.append(p); W.append(w * rng.uniform(.85, 1.15) * np.minimum(1, .35 + t * 2.4) * (1 - .93 * np.clip((t - .62) / .38, 0, 1) ** 1.7)); T.append(base * rng.uniform(.72, 1.35))
-    strands('hair', P, W, M['hair'], g, piv, 6, .42, tint=T, centre=(0, 1.25, HEAD_Z - 3))
+                a1 = 61 + 119 * (i + .5 * (layer % 2)) / (count - 1) + rng.normal(0, 1.2); p = path(side, a1, lift + rng.normal(0, .006), wob=.5 + .35 * layer, drop=rng.normal(0, .8) - (1.6 if layer == 2 else 0))
+                t = np.linspace(0, 1, len(p)); P.append(p); W.append(w * rng.uniform(.85, 1.15) * np.minimum(1, .35 + t * 2.4) * (1 - .93 * np.clip((t - .66) / .34, 0, 1) ** 2.4)); T.append(base * rng.uniform(.90, 1.10))
+    strands('hair', P, W, M['hair'], g, piv, 8, .40, tint=T, centre=(0, 1.25, HEAD_Z - 3))
     # a close cap underneath, so no scalp shows between the locks
     def capf(Q):
         q = Q - A(*C); d = egg(q, (0, 0, 0), R * .985); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]
@@ -225,21 +208,19 @@ def blazer(P):
     d = d - .10 * np.sin(ax * .9 - (z - 49.5) * .9) * np.exp(-((z - 49.5) / 4) ** 2 - (ax / 7) ** 2) * front                                   # pull at the button
     L = poly(ax, z, LAPEL); d = d - .50 * (1 - step(-.40, .06, L)) * front; d = d + .10 * np.exp(-((L - .22) / .16) ** 2) * front
     d = d - .22 * step(-.05, .15, x + .6) * (z < 50.5) * front                                                                          # one front laps over the other
-    for px in (1,): d = d - .36 * (1 - step(-.35, .05, poly(ax, z + .12 * ax, [(4.4, 42.6), (9.4, 42.6), (9.4, 45.0), (4.4, 45.0)]))) * (y < -1)          # pocket flaps
-    d = d - .26 * (1 - step(-.3, .05, poly(x, z - .12 * x, [(8.6 - 1.8, 59.2), (10.2, 59.2), (10.2, 60.1), (8.6 - 1.8, 60.1)]))) * front
     shell = np.maximum(d, -(torso(P, .0))); cut = np.maximum(np.where(z > 49.5, V_EDGE(z), np.maximum(0, (45.5 - z)) ** 1.5 * .16) - ax, 0)      # the opening
     open_ = np.where(z > 49.5, ax - V_EDGE(z), np.where(z < 45.5, ax - np.maximum(0, 45.5 - z) ** 1.5 * .14, 9.)); shell = np.where(front, smax(shell, -open_ * .9, .12), shell)
     shell = smax(shell, 36.0 - z, .5); return smax(shell, z - 72.6 - .10 * np.maximum(y, 0), .25)
 def sleeve(pts, rs, bend, axis):
     a, w = np.array(pts[-1], float), np.array(pts[-1], float) - np.array(pts[-2], float); w /= np.linalg.norm(w)
     def f(P):
-        d = chain(P, pts, rs, 1.6) + folds(P, bend, axis, .20, 1.9, 4.6) + folds(P, pts[0], axis, .07, 1.3, 7); u = (P - A(*a)) @ A(*w); d = d - .12 * np.exp(-((u + 1.0) / .18) ** 2) * 0
+        d = chain(P, pts, rs, 1.6) + folds(P, bend, axis, .15, 1.5, 4.6) + folds(P, pts[0], axis, .07, 1.3, 7); u = (P - A(*a)) @ A(*w); d = d - .12 * np.exp(-((u + 1.0) / .18) ** 2) * 0
         d = smax(d, u, .22); inner = np.maximum(chain(P, pts, [r - .55 for r in rs], 1.6), -(u + 3)); return smax(d, -inner, .12)
     return f
 def trousers(P):
     x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; Q = P.copy(); Q[:, 0] = x; d = np.maximum(torso(P, -.5), z - 48); d = np.maximum(d, 38 - z)
     leg = chain(Q, [(5.3, .2, 39), (5.3, -.2, 21), (5.4, .6, 3.4)], [6.0, 4.35, 3.95], 2.5); leg = leg - .20 * np.exp(-((x - 5.35) / .22) ** 2) * (y < 0) * (z < 34)
-    leg = leg + .17 * np.sin(z * 1.25 + 1.2 * np.sin(x + y * .5)) * (np.exp(-((z - 21) / 4) ** 2) + 1.2 * np.exp(-((z - 6) / 2.6) ** 2)) + .12 * np.sin((z + x * 1.3) * 1.1) * np.exp(-((z - 36) / 3) ** 2); leg = np.maximum(leg, .55 - x)
+    leg = leg + .07 * np.sin(z * 1.25 + 1.2 * np.sin(x + y * .5)) * (np.exp(-((z - 21) / 4) ** 2) + 1.2 * np.exp(-((z - 6) / 2.6) ** 2)) + .04 * np.sin((z + x * 1.3) * 1.1) * np.exp(-((z - 36) / 3) ** 2); leg = np.maximum(leg, .55 - x)
     return smax(smin(d, leg, 1.2), 2.9 + .12 * (y + 3) - z, .2)
 def shoe(P, s):
     q = P - A(s * 5.5, 0, 0); q[:, 0] -= -s * .0 + s * .10 * -q[:, 1]; y, z = q[:, 1], q[:, 2]; w = curve([-10.6, -9, -5, -1, 3, 5], [1.6, 2.6, 3.15, 2.5, 2.45, 1.9])(y)
@@ -285,9 +266,9 @@ def person(M, LONG, glasses=False, age=0., iris=(.16, .065, .025)):
     cuff = lambda P, a=np.array(pts[2]), d=d: np.maximum(np.maximum(cap(P, a - d * 3, a + d * .8, 2.45), (P - A(*a)) @ A(*d) - .75), -cap(P, a - d * 4, a + d * 4, 2.05)); sculpt('cuffFree', cuff, (-20, -6, 36), (-11, 5, 44), .15, 700, M['shirt'], arm, sh)
     sculpt('handFree', hand_field(w, (.03, -.2, -1), (1, -.1, 0), .24, .04, 1), (-21, -10, 24), (-8, 5, 43), .13, 5000, M['skin'], arm, sh, skin)
     if glasses:
-        g = bpy.data.objects['head']; piv = np.array((0, 2.0, PIVOT)); P, R = [], []
+        g = bpy.data.objects['head']; piv = np.array((0, 2.0, PIVOT)); P, R = [], []; zz = HEAD_Z + EYE[2]
         for s in (-1, 1):
-            t = np.linspace(0, 2 * math.pi, 41); P.append(np.stack([s * 3.2 + 2.55 * np.cos(t), -9.9 + .10 * np.cos(t) ** 2 + .0 * t, HEAD_Z - .25 + 2.0 * np.sin(t)], 1)); R.append(np.full(41, .17))
-            P.append([(s * 5.7, -9.8, HEAD_Z + .3), (s * 7.0, -7.5, HEAD_Z + .5), (s * 7.7, 0, HEAD_Z + .3), (s * 7.5, 2.6, HEAD_Z - .9)]); R.append([.17] * 4)
-        P.append([(-.75, -9.95, HEAD_Z + .2), (0, -10.15, HEAD_Z + .45), (.75, -9.95, HEAD_Z + .2)]); R.append([.15] * 3); strands('glasses', P, R, M['ink'], g, piv, 8, 1, centre=(0, 30, HEAD_Z - 60))
+            t = np.linspace(0, 2 * math.pi, 49); P.append(np.stack([s * 3.15 + 2.62 * np.cos(t), -8.75 + .55 * np.maximum(0, np.cos(t) * 1.0) ** 2, zz - .1 + 2.35 * np.sin(t)], 1)); R.append(np.full(49, .17))
+            P.append([(s * 5.75, -8.2, zz + .3), (s * 7.2, -6.2, zz + .5), (s * 7.9, 0, zz + .3), (s * 7.6, 2.6, zz - .7)]); R.append([.16] * 4)
+        P.append([(-.56, -8.7, zz + .3), (0, -8.95, zz + .5), (.56, -8.7, zz + .3)]); R.append([.15] * 3); strands('glasses', P, R, M['ink'], g, piv, 8, 1, centre=(0, 30, HEAD_Z - 60))
     return root
