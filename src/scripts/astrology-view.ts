@@ -1,5 +1,6 @@
 // Draws a report from /api/astrology: today, life report and birth chart. Shared by /astrology and /astrology/3d.
 import type { Meanings } from "../kundli3d/content/en.ts";
+import { TIP_LABEL } from "../lib/astrology/tips.ts";
 import { kundaliReader, type Pick } from "./kundali-chart.ts";
 
 export interface Point { text: string; why: string; marathi?: string }
@@ -7,9 +8,9 @@ interface Position { name: string; sign: string; degrees: number; minutes: numbe
 export interface Report {
   ai: boolean; now: string; adult: boolean;
   chart: { rising: Position | null; planets: Position[]; moonSure: boolean; starSure: boolean };
-  today: { points: Point[]; background: Point[]; moonChanges: string | null } | null;
+  today: { points: Point[]; background: Point[]; moonChanges: string | null; tip?: string | null } | null;
   period: { points: Point[]; main: { planet: string; ends: string }; sub: { planet: string; ends: string } } | null;
-  life: { id: string; title: string; points: Point[]; note?: string }[];
+  life: { id: string; title: string; points: Point[]; note?: string; tip?: string | null }[];
 }
 export interface Panels { today: HTMLElement; life: HTMLElement; chart: HTMLElement }
 
@@ -57,6 +58,8 @@ const month = (w: Words, iso: string) => when(w, iso, { month: "long", year: "nu
 export const periodLine = (p: NonNullable<Report["period"]>, w: Words) => w.t(`Main period: ${p.main.planet}, until ${month(w, p.main.ends)}. Shorter period: ${p.sub.planet}, until ${month(w, p.sub.ends)}.`);
 /** One "Why?" note can hold several facts, each its own sentence. */
 const because = (why: string, { t }: Words) => why.split(". ").map(t).join(". ");
+/** Everyday advice that is not from the books, so it always carries its label. */
+export const tipLine = (tip: string | null | undefined, { t }: Words) => (tip ? [`${t(TIP_LABEL)}: ${t(tip)}`] : []);
 function part(w: Words, id: string, title: string, points: Point[], extra: string[] = []) {
   const s = el("section", "", "part"); s.dataset.part = id;
   s.append(el("h3", title), el("div", "", "plain"));
@@ -80,11 +83,11 @@ export function renderReport(report: Report, wording: Record<string, string[]>, 
   const day = when(w, report.now, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), t = panels.today;
   t.replaceChildren();
   if (today) {
-    t.append(part(w, "today", day, today.points, today.moonChanges ? [tr(`The Moon changes sign at ${when(w, today.moonChanges, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "long" })} your time, so the day's mood may shift then.`)] : []));
+    t.append(part(w, "today", day, today.points, [...(today.moonChanges ? [tr(`The Moon changes sign at ${when(w, today.moonChanges, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "long" })} your time, so the day's mood may shift then.`)] : []), ...tipLine(today.tip, w)]));
     if (today.background.length) t.append(part(w, "background", tr("In the background"), today.background));
   } else t.append(el("p", tr("The Moon changed sign on your birth date, so today's report needs a birth time.")));
   if (period) t.append(part(w, "period", tr("Your current life phase"), period.points, [periodLine(period, w)]));
-  panels.life.replaceChildren(...life.map((s) => part(w, s.id, tr(s.title), s.points, s.note ? [tr(s.note)] : [])), ...(report.adult ? [] : [el("p", tr("The love section is shown only to adults."), "hint")]));
+  panels.life.replaceChildren(...life.map((s) => part(w, s.id, tr(s.title), s.points, [...tipLine(s.tip, w), ...(s.note ? [tr(s.note)] : [])])), ...(report.adult ? [] : [el("p", tr("The love section is shown only to adults."), "hint")]));
   ["today", "background", "period", ...life.map((s) => s.id)].forEach((id) => paint(report, wording, panels, id, w));
 
   // Two drawings of the same chart: North Indian first, South Indian as the other choice.
