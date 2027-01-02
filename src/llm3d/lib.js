@@ -75,20 +75,16 @@ export async function loadKit(faces) {
       let x = -wide[r] / 2 + L.pad; for (const c of s) { if (c !== ' ') { const m = new THREE.Mesh(glyph(c), im); m.position.set(x, y - cap / 2, L.depth / 2); g.add(m); chars.push(m); } x += L.advance[c]; } });
     return { g, w: Math.max(...wide), h: lines.length * 1.5 - .2, set: (op, typed = 1) => { g.visible = op > .01; mat.opacity = im.opacity = op; chars.forEach((m, i) => m.visible = i < typed * chars.length); } };
   }
-  // The people are drawn like hand-painted animation: two soft tones and a thin ink line.
-  const tones = new THREE.DataTexture(new Uint8Array(range(64).map(i => { const t = clamp((i / 63 - .52) / .10); return 255 * (.16 + .84 * t * t * (3 - 2 * t)); })), 64, 1, THREE.RedFormat); tones.minFilter = tones.magFilter = THREE.LinearFilter; tones.needsUpdate = true;
-  const line = new THREE.MeshBasicMaterial({ color: '#1d1210', side: THREE.BackSide }), painted = new Map();
-  line.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .0046;'); };
-  const paint = m => { if (!painted.has(m)) { const flat = /^(eye|glint|lash)/.test(m.name), q = flat ? new THREE.MeshBasicMaterial({ color: m.color, vertexColors: m.vertexColors, side: THREE.DoubleSide }) : new THREE.MeshToonMaterial({ color: m.color, vertexColors: m.vertexColors, gradientMap: tones, side: m.side });
-    if (!flat) q.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(.40, .37, .42);'); }; painted.set(m, q); } return painted.get(m); };
-  const draw = g => { const all = []; g.traverse(o => { if (o.isMesh) all.push(o); }); for (const o of all) { const ink = !/^(eye|glint|lid|lash|brow|glasses|haircap|button|shirt|chest|paper|tab)/.test(o.name); o.material = paint(o.material); o.receiveShadow = false; if (ink) { const l = new THREE.Mesh(o.geometry, line); l.castShadow = l.receiveShadow = false; o.add(l); } } return g; };
+  // The people get a little extra even light, so no part of a face falls into hard shadow.
+  const soft = new Set(), gentle = g => { g.traverse(o => { if (!o.isMesh) return; const m = o.material; if (/^(face|eye|glint|brow|smile|glasses)/.test(o.name)) o.receiveShadow = false; if (/^(glint|eye|brow|smile)/.test(o.name)) o.castShadow = false;
+    if (!soft.has(m)) { soft.add(m); m.shadowSide = THREE.BackSide; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .20;'); }; } }); return g; };
   // the intern or the supervisor; pose keys: x y z s(cale) l(ook) n(od) a(rm)
   function person(which = 'intern') {
-    const sfx = which === 'intern' ? '' : '_s', g = draw(shadow(get(which).clone(true))), f = n => g.getObjectByName(n + sfx), head = f('head'), arm = f('armFree'), lids = [f('lidL'), f('lidR')], off = sfx ? 1.7 : 0;
+    const sfx = which === 'intern' ? '' : '_s', g = gentle(shadow(get(which).clone(true))), f = n => g.getObjectByName(n + sfx), head = f('head'), arm = f('armFree'), eyes = [f('eyeL'), f('eyeR')], off = sfx ? 1.7 : 0;
     return { g, set(V, p, t, calm) {
       const v = k => V[p + k] ?? 0, move = calm ? 0 : 1, s = V[p + 's'] ?? 1; g.visible = s > .02; g.position.set(v('x'), v('y'), v('z')); g.scale.setScalar(Math.max(.001, s)); g.rotation.y = v('l') * .45; t += off;
       head.rotation.set(v('n') + .06 + Math.sin(t * .9) * .02 * move, v('l') * .6 + Math.sin(t * .6) * .05 * move, Math.sin(t * .75) * .025 * move);
-      arm.rotation.set(-v('a') * .3, 0, -v('a') * (2.3 + Math.sin(t * 9) * .18 * move)); const b = move ? Math.max(0, 1 - Math.abs(t % 4.1 - .1) / .1) : 0; lids.forEach(e => { e.visible = b > 0; e.rotation.x = b * 1.42; e.scale.setScalar(1.03); });
+      arm.rotation.set(-v('a') * .3, 0, -v('a') * (2.3 + Math.sin(t * 9) * .18 * move)); const b = move ? Math.max(0, 1 - Math.abs(t % 4.1 - .1) / .1) : 0; eyes.forEach(e => { e.scale.y = 1 - .88 * b; e.children.forEach(c => c.visible = b < .2); });
     } };
   }
   // many small rounded boxes, coloured one by one: warm for positive, cool for negative
