@@ -1,6 +1,7 @@
 // Marathi words for the report page and PDF. English text goes in, Marathi comes out.
 // The readings themselves are translated in the private rule table; this file only holds the page's own text,
 // chart names and the "Why?" notes built in facts.ts. tests/astrology-marathi.test.ts fails if any is missing.
+import { TIPS, TIP_LABEL } from "./tips.ts";
 const list = (en: string, mr: string) => { const b = mr.split(","); return en.split(",").map((w, i) => [w, b[i]!] as const); };
 const PLANETS = Object.fromEntries(list("Sun,Moon,Mars,Mercury,Jupiter,Venus,Saturn,Rahu,Ketu", "रवी,चंद्र,मंगळ,बुध,गुरू,शुक्र,शनी,राहू,केतू"));
 const SIGNS = Object.fromEntries(list("Aries,Taurus,Gemini,Cancer,Leo,Virgo,Libra,Scorpio,Sagittarius,Capricorn,Aquarius,Pisces", "मेष,वृषभ,मिथुन,कर्क,सिंह,कन्या,तूळ,वृश्चिक,धनु,मकर,कुंभ,मीन"));
@@ -11,6 +12,7 @@ const ORDINALS = ["", "पहिल्या", "दुसऱ्या", "ति�
 const digits = (s: string) => s.replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]!);
 
 const TEXT: Record<string, string> = {
+  ...Object.fromEntries(Object.values(TIPS)), [TIP_LABEL]: "सर्वसाधारण सूचना, ज्योतिष ग्रंथांतील नाही",
   ...PLANETS, ...SIGNS, ...STARS,
   ...Object.fromEntries(list("Su,Mo,Ma,Me,Ju,Ve,Sa,Ra,Ke,Asc", "र,चं,मं,बु,गु,शु,श,रा,के,ल")),
   "Character": "स्वभाव", "Happiness and fulfilment": "आनंद आणि समाधान", "Lifestyle": "जीवनशैली", "Career": "करिअर", "Occupation": "व्यवसाय", "Health": "आरोग्य", "Luck": "नशीब", "Love": "प्रेम", "Finance": "आर्थिक स्थिती", "Education": "शिक्षण",

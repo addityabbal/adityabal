@@ -9,6 +9,7 @@ import { clientIp, consumeDailyQuota, hasValidSession, json, logRequest, originA
 import { logServerEvent } from "../../lib/analytics";
 import { NAKSHATRAS, PLANETS, SIGNS, birthChart, siderealLongitude, type Chart, type Placement } from "../../lib/astrology/chart";
 import { natalFacts, nextMoonSign, periodFacts, todayFacts } from "../../lib/astrology/facts";
+import { tipFor } from "../../lib/astrology/tips";
 import { choose, lifeSections, type Point, type Rule, type Section } from "../../lib/astrology/report";
 import { SYSTEM, checkWording, prompt } from "../../lib/astrology/wording";
 
@@ -161,7 +162,7 @@ export const POST: APIRoute = async ({ request }) => {
       now: now.toISOString(),
       chart: chartView(report.chart, report.moonSure, report.starSure),
       adult: report.adult,
-      today: report.today && { points: strip(report.today.points), background: strip(report.today.background), moonChanges: change?.toISOString() ?? null },
+      today: report.today && { points: strip(report.today.points), background: strip(report.today.background), moonChanges: change?.toISOString() ?? null, tip: tipFor("today", report.today.points) },
       period: report.period && { points: strip(report.periodPoints), main: { planet: report.period.main.lord, ends: report.period.main.end }, sub: { planet: report.period.sub.lord, ends: report.period.sub.end } },
       life: report.life.map((s) => ({ ...s, points: strip(s.points) })),
     }, headers);

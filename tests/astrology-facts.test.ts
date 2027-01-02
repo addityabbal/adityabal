@@ -40,7 +40,7 @@ test("strength by direction follows the houses chosen for this app", () => {
   for (const [p, h] of Object.entries(at) as [Planet, number][]) assert.equal(f.has(`directional:${p}`), house(p) === h, p);
 });
 test("AI wording comes back as one crisp bullet per rule", () => {
-  const pts = [{ id: "a", text: "Quiet gardens suit you.", why: "", tone: 1 }, { id: "b", text: "Trains may be late; patience pays.", why: "", tone: -1 }, { id: "c", text: "Boats favoured.", why: "", tone: 1 }];
+  const pts = [{ id: "a", text: "Quiet gardens suit you.", why: "", tone: 1, about: "" }, { id: "b", text: "Trains may be late; patience pays.", why: "", tone: -1, about: "" }, { id: "c", text: "Boats favoured.", why: "", tone: 1, about: "" }];
   const good = "[1] Quiet gardens suit you.\n[2] Trains may run late, so patience pays.\n[3] Boats are favoured.";
   assert.equal(checkWording(good, pts)?.length, 3);
   const long = "Quiet gardens suit you very well indeed whenever you happen to be near quiet gardens with other quiet gardens around.";

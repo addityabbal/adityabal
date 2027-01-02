@@ -1,6 +1,6 @@
 // Builds the PDF in the visitor's own browser. Nothing is uploaded.
 import { CHART_KEY, LINES, SIGN_KEY, diamond } from "../lib/astrology/diamond.ts";
-import { ENGLISH, periodLine, say, type Point, type Report, type Words } from "./astrology-view.ts";
+import { ENGLISH, periodLine, say, tipLine, type Point, type Report, type Words } from "./astrology-view.ts";
 import { H, W, drawn, typed } from "./pdf-paper.ts";
 
 export async function makePdf({ report, name, born, wording, words = ENGLISH }: { report: Report; name: string; born: string; wording: Record<string, string[]>; words?: Words }) {
@@ -18,10 +18,10 @@ export async function makePdf({ report, name, born, wording, words = ENGLISH }: 
     y += gap;
   };
   const head = (s: string, size = 14) => { room(size * LEAD + (size > 14 ? 90 : 46)); y += 10; text(s, size, true, "ink", 4); };
-  const part = (id: string, title: string, points: Point[], note?: string) => {
+  const part = (id: string, title: string, points: Point[], notes: string[] = []) => {
     head(title);
     if (points.length) ((!marathi && wording[id]) || points.map((p) => say(p, words))).forEach((s) => text(s, 10.5, false, "ink", 2, true)); else text(t("This part needs a birth time."));
-    if (note) text(note, 9, false, "grey");
+    notes.forEach((n) => text(n, 9, false, "grey"));
   };
   const nameOk = !!name && paper.clean(name) === name, title = t(nameOk ? `${name}'s astrology report` : "Your astrology report");
   text(title, 22, true);
@@ -54,12 +54,12 @@ export async function makePdf({ report, name, born, wording, words = ENGLISH }: 
   y += 8; text(`${chart.rising ? "" : `${t("Without a birth time, positions are for midday and houses are left out.")} `}${t("Sidereal zodiac, Lahiri ayanamsa, whole-sign houses. (R) means retrograde.")}`, 9, false, "grey");
   if (today) {
     head(t(`Report for ${new Date(report.now).toLocaleDateString(words.locale, { day: "numeric", month: "long", year: "numeric" })}`), 16);
-    part("today", t("Today"), today.points);
+    part("today", t("Today"), today.points, tipLine(today.tip, words));
     if (today.background.length) part("background", t("In the background"), today.background);
   }
-  if (period) part("period", t("Your current life phase"), period.points, periodLine(period, words));
+  if (period) part("period", t("Your current life phase"), period.points, [periodLine(period, words)]);
   head(t("Life report"), 16);
-  life.forEach((s) => part(s.id, t(s.title), s.points, s.note && t(s.note)));
+  life.forEach((s) => part(s.id, t(s.title), s.points, [...tipLine(s.tip, words), ...(s.note ? [t(s.note)] : [])]));
   paper.feet((n, of) => `adityabal.com/astrology    ${t(`Page ${n} of ${of}`)}`, M);
   return { bytes: await paper.save("Astrology report", words.lang), nameLeftOut: !!name && !nameOk };
 }
