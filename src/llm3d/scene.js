@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { loadKit, clamp } from './lib.js';
 import { lang, use, tr, nameOf, partOf, beatOf } from './lang.js';
+import { narrator } from './narrate.js';
 import intro from './chapters/intro.js';
 import tokens from './chapters/tokens.js';
 import embeddings from './chapters/embeddings.js';
@@ -30,6 +31,7 @@ function controls() {
   $('#llm3d').lang = lang; $('#main-steps').innerHTML = list(0, 8); $('#training-steps').innerHTML = list(8, 12); delete dots.dataset.c;
   ['header strong', '#menu p:nth-of-type(1)', '#menu p:nth-of-type(2)', '#back', '#replay', '#deep summary', '#hint'].forEach(s => say('#llm3d ' + s));
   stage.setAttribute('aria-label', tr('3D scene. The text next to it describes it.')); $('#llm3d nav').setAttribute('aria-label', tr('Scenes'));
+  $('#listen').hidden = lang === 'mr';   // the recording is in English only
   const b = $('#lang'); b.textContent = lang === 'mr' ? 'English' : 'मराठी'; b.lang = lang === 'mr' ? 'en' : 'mr';
 }
 function show() {
@@ -44,16 +46,18 @@ function show() {
 function go(c, b, push = true) {
   if (c < 0) return; if (c >= CH.length) { c = 0; b = 0; } if (b === 'last') b = CH[c].beats.length - 1; const moved = c !== ch; if (!moved && b === beat) return;
   ch = c; beat = b; if (moved && push) try { history.replaceState(null, '', location.pathname + location.search + '#' + CH[c].id); } catch { /* the frame may not allow it */ }
-  if (moved) enter(); else { show(); play(beat); } if (scrollY > 0) scrollTo({ top: 0, behavior: calmQuery.matches ? 'auto' : 'smooth' });
+  if (moved) enter(); else { show(); play(beat); } voice.scene(); if (scrollY > 0) scrollTo({ top: 0, behavior: calmQuery.matches ? 'auto' : 'smooth' });
 }
+// reads the scenes aloud and moves on by itself
+const voice = narrator({ button: $('#listen'), credit: $('#credit'), scene: () => `${CH[ch].id}-${beat}`, last: () => ch === CH.length - 1 && beat === CH[ch].beats.length - 1, next: () => forward() });
 const forward = () => beat < CH[ch].beats.length - 1 ? go(ch, beat + 1) : go(ch + 1, 0), backward = () => beat ? go(ch, beat - 1) : go(ch - 1, 'last');
-$('#next').onclick = forward; $('#back').onclick = backward; $('#replay').onclick = () => { snap(beat - 1); play(beat); };
+$('#next').onclick = forward; $('#back').onclick = backward; $('#replay').onclick = () => { snap(beat - 1); play(beat); voice.scene(); };
 dots.onclick = e => { const i = [...dots.querySelectorAll('button')].indexOf(e.target); if (i >= 0) go(ch, i); };
 // the language is kept in the address, so a link opens in the same language
 $('#lang').onclick = async () => {
   use(lang === 'mr' ? 'en' : 'mr'); const u = new URL(location.href); lang === 'mr' ? u.searchParams.set('lang', 'mr') : u.searchParams.delete('lang');
   try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch { /* the frame may not allow it */ }
-  toggle(false); controls(); show(); await rebuild();
+  voice.stop(); toggle(false); controls(); show(); await rebuild();
 };
 const toggle = open => { menu.hidden = !open; $('#where').setAttribute('aria-expanded', open); };
 $('#where').onclick = () => { toggle(menu.hidden); if (!menu.hidden) menu.querySelector('[aria-current]')?.focus(); };
