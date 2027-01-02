@@ -15,7 +15,7 @@ export const label = (r: Row) => [r[6] ? `${r[0]} (${r[6]})` : r[0], r[1], r[2]]
 const offsetText = (min: number) => { const a = Math.abs(Math.round(min)); return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`; };
 
 export function setUpForm(done: (e: Entered) => void) {
-  const dialog = $<HTMLDialogElement>("k3-form"), form = $<HTMLFormElement>("k3-birth"), date = birthDate("k3-date-input"), time = birthTime("k3-time"), unknown = $<HTMLInputElement>("k3-unknown"), place = $<HTMLInputElement>("k3-place"), list = $("k3-places"), which = $<HTMLSelectElement>("k3-which"), info = $("k3-place-info");
+  const dialog = $<HTMLDialogElement>("k3-form"), form = $<HTMLFormElement>("k3-birth"), date = birthDate("k3-date-input"), time = birthTime("k3-time"), place = $<HTMLInputElement>("k3-place"), list = $("k3-places"), which = $<HTMLSelectElement>("k3-which"), info = $("k3-place-info");
   const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const files = new Map<string, Promise<Row[]>>();
   let zones: string[] = [], matches: Row[] = [], active = -1, picked: Row | null = null, search = 0;
@@ -70,11 +70,11 @@ export function setUpForm(done: (e: Entered) => void) {
   list.addEventListener("click", (e) => { const li = (e.target as HTMLElement).closest("li"); if (li) pick(matches[[...list.children].indexOf(li)]!); });
   place.addEventListener("blur", close);
 
-  const clock = () => (unknown.checked ? "12:00" : time.value);
+  const clock = () => time.value;
   function moments(): Moment[] | "skipped" | null {
     if (!picked) return null;
     const r = resolveBirthTime(date.value, clock(), zones[picked[5]]!);
-    return r.kind === "ok" ? [r.moment] : r.kind === "twice" ? (unknown.checked ? [r.choices[0]!] : r.choices) : r.kind === "skipped" ? "skipped" : null;
+    return r.kind === "ok" ? [r.moment] : r.kind === "twice" ? r.choices : r.kind === "skipped" ? "skipped" : null;
   }
   function showZone() {
     const found = moments(), twice = Array.isArray(found) && found.length > 1;
@@ -84,7 +84,6 @@ export function setUpForm(done: (e: Entered) => void) {
     info.textContent = Array.isArray(found) ? t.form.zone(at, found.map((m) => offsetText(m.offsetMinutes)).join(" / ")) : at;
     if (twice) { const keep = which.selectedIndex; which.replaceChildren(...found.map((m, i) => new Option(`${i ? t.form.second : t.form.first} (${offsetText(m.offsetMinutes)})`))); which.selectedIndex = Math.max(0, keep); }
   }
-  unknown.addEventListener("change", () => { time.disabled = unknown.checked; if (unknown.checked) { time.value = ""; fail("time", ""); } showZone(); });
   date.onChange(showZone); time.onChange(showZone);
 
   /** The details as entered, or null with the problems marked. */
@@ -99,10 +98,10 @@ export function setUpForm(done: (e: Entered) => void) {
     if (!bad.length) {
       const found = moments();
       if (found === "skipped" || !found) check(false, "time", t.form.errors.skipped);
-      else { utc = found[Math.max(0, found.length > 1 ? which.selectedIndex : 0)]!.utc; check(unknown.checked || utc.getTime() <= Date.now(), "time", t.form.errors.future); }
+      else { utc = found[Math.max(0, found.length > 1 ? which.selectedIndex : 0)]!.utc; check(utc.getTime() <= Date.now(), "time", t.form.errors.future); }
     }
     if (bad.length) { (bad[0] === "date" ? date : bad[0] === "time" ? time : $(`k3-${bad[0]}`)).focus(); return null; }
-    return { birth: { utc: utc!, lat: picked![3], lon: picked![4], zone: zones[picked![5]]!, timeKnown: !unknown.checked }, place: label(picked!), clock: unknown.checked ? null : clock() };
+    return { birth: { utc: utc!, lat: picked![3], lon: picked![4], zone: zones[picked![5]]!, timeKnown: true }, place: label(picked!), clock: clock() };
   }
 
   const submit = $<HTMLButtonElement>("k3-submit"), status = $("k3-human-status");
@@ -125,7 +124,7 @@ export function setUpForm(done: (e: Entered) => void) {
 
   /** Fills the form with details typed on the report page, so they can be changed here. */
   return async (h: Handoff) => {
-    date.value = h.date; time.value = h.clock ?? ""; unknown.checked = time.disabled = !h.clock;
+    date.value = h.date; time.value = h.clock ?? "";
     picked = h.town; place.value = label(h.town);
     try { if (!zones.length) zones = await fetch("/places/zones.json").then((r) => r.json()); showZone(); } catch { if (picked === h.town) { picked = null; place.value = ""; } }
   };
