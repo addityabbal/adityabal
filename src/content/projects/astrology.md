@@ -89,7 +89,6 @@ There is also a [3D kundli](/astrology/3d): the birth chart as a sky you can loo
 - **Code calculates, AI only words.** Planet positions, houses and life periods come from code. AI never estimates them.
 - **Every statement has a rule behind it.** Rules come from astrology books, written in fresh words. Each point shows the chart position it is based on. Where the books give no advice, a short general tip is added and labelled as not from the books.
 - **Careful by design.** It does not predict death, illness or disaster, and it does not give medical, legal or financial advice.
-- **Honest gaps.** Without a birth time, the parts that need one say so.
 
 ## Architecture
 

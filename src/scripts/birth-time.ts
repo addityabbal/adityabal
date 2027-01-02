@@ -1,5 +1,5 @@
 // The birth time box from src/components/BirthTime.astro, read and set as one 24-hour HH:MM time.
-export type Period = "" | "am" | "pm" | "24";
+export type Period = "" | "am" | "pm";
 
 /** Adds the ":" while someone types digits, because many phone number keyboards don't have one. */
 export function withColon(text: string, erasing = false): string {
@@ -20,49 +20,54 @@ export function threeDigits(text: string): string {
 }
 
 const parts = (text: string) => { const m = /^(\d{1,2}):([0-5]\d)$/.exec(text); return m && Number(m[1]) < 24 ? { h: Number(m[1]), m: m[2]! } : null; };
-/** Hours that can only be on a 24-hour clock. */
-const only24 = (text: string) => { const m = /^(\d{1,2}):/.exec(text); return !!m && (Number(m[1]) > 12 || (Number(m[1]) === 0 && m[1]!.length === 2)); };
 
-/** HH:MM on a 24-hour clock, or what is missing. An hour from 1 to 12 counts only once AM, PM or 24-hour is chosen. */
-export function readTime(text: string, period: Period): { time: string } | { missing: "time" | "period" } {
+/** 18:45 as 6:45 PM. Null when the hour is already on a 12-hour clock, or the time isn't complete. */
+export function to12(text: string): { text: string; period: "am" | "pm" } | null {
   const p = parts(text.trim());
+  return p && (p.h > 12 || p.h === 0) ? { text: `${p.h % 12 || 12}:${p.m}`, period: p.h > 12 ? "pm" : "am" } : null;
+}
+/** A 24-hour HH:MM as it is shown to visitors: 6:45 PM. */
+export function show12(time: string): string {
+  const [h, m] = time.split(":"), hour = Number(h);
+  return `${hour % 12 || 12}:${m} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** HH:MM on a 24-hour clock, or what is missing. An hour from 1 to 12 counts only once AM or PM is chosen. */
+export function readTime(text: string, period: Period): { time: string } | { missing: "time" | "period" } {
+  const late = to12(text), p = parts(late?.text ?? text.trim()), half = late?.period ?? period;
   if (!p) return { missing: "time" };
-  const early = p.h >= 1 && p.h <= 12;
-  if (early && !period) return { missing: "period" };
-  const h = early && period !== "24" ? (p.h % 12) + (period === "pm" ? 12 : 0) : p.h;
-  return { time: `${String(h).padStart(2, "0")}:${p.m}` };
+  if (!half) return { missing: "period" };
+  return { time: `${String((p.h % 12) + (half === "pm" ? 12 : 0)).padStart(2, "0")}:${p.m}` };
 }
 
 export function birthTime(id: string) {
   const box = document.getElementById(id) as HTMLInputElement, period = box.parentElement!.querySelector<HTMLSelectElement>("select")!;
-  let last = "", added = false, before: Period | null = null;
+  let last = "", added = false;
 
-  /** Chooses 24-hour for hours such as 18, and goes back if the hour is changed. */
-  function fitPeriod() {
-    if (only24(box.value)) { if (period.value !== "24") { before = period.value as Period; period.value = "24"; } }
-    else if (before !== null && parts(box.value)) { period.value = before; before = null; }
+  /** The box only ever shows a 12-hour time, so a typed 18:45 becomes 6:45 PM. */
+  function fit() {
+    const t = to12(box.value);
+    if (t) { box.value = last = t.text; period.value = t.period; added = false; }
   }
   box.addEventListener("input", () => {
     const text = box.value, half = /[ap]/i.exec(text);
-    if (half) { period.value = `${half[0].toLowerCase()}m`; before = null; }
+    if (half) period.value = `${half[0].toLowerCase()}m`;
     if (box.selectionStart === null || box.selectionStart >= text.length) {
       const next = withColon(text, text.length < last.length);
       if (!/[:.]/.test(text)) added = next.includes(":");
       if (next !== text) box.value = next;
     }
     last = box.value;
-    fitPeriod();
+    fit();
   });
-  box.addEventListener("change", () => { if (added) box.value = last = threeDigits(box.value); fitPeriod(); });
-  period.addEventListener("change", () => { before = null; fitPeriod(); });
-
+  box.addEventListener("change", () => { if (added) box.value = last = threeDigits(box.value); fit(); });
+  
   const read = () => readTime(box.value, period.value as Period);
   return {
     /** Empty until the time is complete. */
     get value() { const r = read(); return "time" in r ? r.time : ""; },
-    set value(time: string) { box.value = last = time; period.value = time ? "24" : ""; before = null; added = false; },
+    set value(time: string) { const [text = "", half = ""] = time ? show12(time).split(" ") : []; box.value = last = text; period.value = half.toLowerCase(); added = false; },
     get missing() { const r = read(); return "missing" in r ? r.missing : null; },
-    set disabled(off: boolean) { box.disabled = period.disabled = off; },
     onChange(f: () => void) { box.addEventListener("change", f); period.addEventListener("change", f); },
     invalid(on: boolean) { const gap = read(), only = "missing" in gap && gap.missing === "period"; box.setAttribute("aria-invalid", String(on && !only)); period.setAttribute("aria-invalid", String(on && only)); },
     focus() { (this.missing === "period" ? period : box).focus(); },

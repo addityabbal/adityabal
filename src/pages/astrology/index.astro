@@ -44,7 +44,6 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
             <label for="time">Birth time</label>
             <BirthTime id="time" error="time-error" />
             <p class="error" id="time-error" hidden></p>
-            <label class="check"><input id="unknown" type="checkbox" data-cta="astro.unknown_time" /> I don't know the time</label>
           </div>
         </div>
         <div class="field place">
@@ -88,7 +87,7 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <button role="tab" data-say id="tab-life" aria-controls="panel-life" aria-selected="false" tabindex="-1" data-cta="astro.tab_life">Life report</button>
           <button role="tab" data-say id="tab-chart" aria-controls="panel-chart" aria-selected="false" tabindex="-1" data-cta="astro.tab_chart">Birth chart</button>
         </div>
-        <div class="actions"><a class="cta" href="/astrology/3d" data-say data-cta="astro.open_mine_3d">See my chart in 3D</a><button class="cta cta-quiet" id="pdf" type="button" data-cta="astro.pdf">Download PDF</button></div>
+        <div class="actions"><button class="cta" id="pdf" type="button" data-cta="astro.pdf">Download report</button><a class="cta cta-quiet" href="/astrology/3d" data-say data-cta="astro.open_mine_3d">See my chart in 3D</a></div>
       </div>
       <p class="sub" id="status" role="status"></p>
       <div role="tabpanel" id="panel-today" aria-labelledby="tab-today" tabindex="0"></div>
@@ -130,14 +129,12 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   .card { display: grid; gap: var(--space-5); padding: clamp(var(--space-5), 5vw, var(--space-7)); border-radius: var(--radius-l); background: var(--tile-on-alt); }
   .field { display: grid; gap: var(--space-2); position: relative; min-width: 0; align-content: start; }
   .field > label, .offset label { font-weight: var(--fw-medium); }
-  .card input:not([type="checkbox"]), .card select { width: 100%; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border: 1px solid var(--text-2); border-radius: var(--radius-s); background: var(--bg); color: var(--text); font: inherit; }
+  .card input, .card select { width: 100%; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border: 1px solid var(--text-2); border-radius: var(--radius-s); background: var(--bg); color: var(--text); font: inherit; }
   .card input:disabled { opacity: 0.45; }
   .card [aria-invalid="true"] { outline: 2px solid var(--bad); outline-offset: 0; }
   .card, #result { --bad: #b3261e; }
   .pair { display: grid; gap: var(--space-5); }
   @media (min-width: 36rem) { .pair { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
-  .check { display: inline-flex; gap: var(--space-2); align-items: center; min-height: 2.75rem; font-size: var(--fs-small); }
-  .check input { width: 1.2rem; height: 1.2rem; }
   .hint, .sub { color: var(--text-2); font-size: var(--fs-small); }
   #human-status:empty { display: none; }
   .error { color: var(--bad); font-size: var(--fs-small); }

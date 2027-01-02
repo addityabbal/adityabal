@@ -3,14 +3,14 @@ import { resolveBirthTime, type Moment } from "../lib/astrology/time";
 import { leave, type Handoff, type Town as Row } from "../kundli3d/ui/handoff";
 import { checkHuman, forgetPass } from "../kundli3d/ui/human";
 import { birthDate } from "./birth-date";
-import { birthTime } from "./birth-time";
+import { birthTime, show12 } from "./birth-time";
 import { ENGLISH, MESSAGES, hasMarathi, languageButtons, paint, post, renderReport, type Panels, type Report, type Words } from "./astrology-view";
 import { kundaliPicture, type Pick } from "./kundali-chart";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", cls = "") => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
 const input = { name: $<HTMLInputElement>("name"), date: birthDate("date"), time: birthTime("time"), place: $<HTMLInputElement>("place"), offset: $<HTMLInputElement>("offset") };
-const unknown = $<HTMLInputElement>("unknown"), list = $("places"), which = $<HTMLSelectElement>("which"), go = $<HTMLButtonElement>("go"), pdf = $<HTMLButtonElement>("pdf");
+const list = $("places"), which = $<HTMLSelectElement>("which"), go = $<HTMLButtonElement>("go"), pdf = $<HTMLButtonElement>("pdf");
 const local = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 function fail(field: string, message: string) {
@@ -74,7 +74,7 @@ input.place.addEventListener("blur", closeList);
 
 // ── Birth time ──────────────────────────────────────────────────────────────
 const offsetText = (min: number) => { const a = Math.abs(Math.round(min)); return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`; };
-const clock = () => (unknown.checked ? "12:00" : input.time.value);
+const clock = () => input.time.value;
 function moments(): Moment[] | "skipped" | null {
   if (!picked) return null;
   const typed = input.offset.value.trim();
@@ -85,7 +85,7 @@ function moments(): Moment[] | "skipped" | null {
     return Math.abs(min) > 900 ? null : [{ utc: new Date(r.moment.utc.getTime() - min * 60000), offsetMinutes: min }];
   }
   const r = resolveBirthTime(input.date.value, clock(), zones[picked[5]]!);
-  return r.kind === "ok" ? [r.moment] : r.kind === "twice" ? (unknown.checked ? [r.choices[0]!] : r.choices) : r.kind === "skipped" ? "skipped" : null;
+  return r.kind === "ok" ? [r.moment] : r.kind === "twice" ? r.choices : r.kind === "skipped" ? "skipped" : null;
 }
 function showZone() {
   const info = $("place-info"), found = moments();
@@ -97,7 +97,6 @@ function showZone() {
   info.textContent = Array.isArray(found) ? `${at} Clocks there were set to ${found.map((m) => offsetText(m.offsetMinutes)).join(" or ")} on that date.` : at;
   if (Array.isArray(found) && found.length > 1) { const keep = which.selectedIndex; which.replaceChildren(...found.map((m, i) => el("option", `${i ? "Second" : "First"} time (${offsetText(m.offsetMinutes)})`))); which.selectedIndex = Math.max(0, keep); }
 }
-unknown.addEventListener("change", () => { input.time.disabled = unknown.checked; if (unknown.checked) { input.time.value = ""; fail("time", ""); } showZone(); });
 input.date.onChange(showZone);
 input.time.onChange(showZone);
 input.offset.addEventListener("change", showZone);
@@ -113,20 +112,19 @@ $("birth").addEventListener("submit", async (e) => {
   const name = input.name.value.trim(), date = input.date.value;
   check(!!name, "name", "Enter a name.");
   check(!!date && date >= "1900-01-01" && date <= local, "date", "Choose the day, month and year. It must be a real date and not in the future.");
-  check(!!clock(), "time", input.time.missing === "period" ? "Choose AM or PM. If you typed a 24-hour time, choose 24-hour." : "Enter the hour and minutes, such as 6:45.");
+  check(!!clock(), "time", input.time.missing === "period" ? "Choose AM or PM." : "Enter the hour and minutes, such as 6:45.");
   check(!!picked, "place", "Choose your birthplace from the list.");
   let utc: Date | null = null;
   if (!bad.length) {
     const found = moments();
     if (found === "skipped") check(false, "time", "The clocks jumped forward past this time that day. Check the birth time.");
     else if (!found) check(false, "offset", "Enter the offset like +05:30, or leave it empty.");
-    else { utc = (found[which.selectedIndex] && found.length > 1 ? found[which.selectedIndex]! : found[0]!).utc; check(utc.getTime() <= Date.now() || unknown.checked, "time", "This birth time is in the future."); }
+    else { utc = (found[which.selectedIndex] && found.length > 1 ? found[which.selectedIndex]! : found[0]!).utc; check(utc.getTime() <= Date.now(), "time", "This birth time is in the future."); }
   }
   if (bad.length) { if (bad[0] === "offset") ($("offset-box") as HTMLDetailsElement).open = true; (bad[0] === "date" ? input.date : bad[0] === "time" ? input.time : $(bad[0]!)).focus(); return; }
-  if (utc!.getTime() > Date.now()) utc = new Date(Date.now() - 60000);
 
-  const sky: Handoff = { utc: utc!.toISOString(), date, clock: unknown.checked ? null : clock(), zone: zones[picked![5]]!, town: picked! };
-  const turn = ++run, birth = { utc: utc!.toISOString(), timeKnown: !unknown.checked, lat: picked![3], lon: picked![4] };
+  const sky: Handoff = { utc: utc!.toISOString(), date, clock: clock(), zone: zones[picked![5]]!, town: picked! };
+  const turn = ++run, birth = { utc: utc!.toISOString(), timeKnown: true, lat: picked![3], lon: picked![4] };
   const say = (text: string) => { $("human-status").textContent = text; };
   go.disabled = true;
   const problem = await checkHuman($("human"), say, new AbortController().signal);
@@ -138,7 +136,7 @@ $("birth").addEventListener("submit", async (e) => {
     const data = (await res.json().catch(() => ({}))) as Report & { error?: string };
     if (data.error === "captcha_required") forgetPass();
     if (!res.ok) { fail("form", MESSAGES[data.error ?? ""] ?? "Something went wrong. Please try again."); return; }
-    const at = unknown.checked ? "" : ` at ${clock()}`, town = label(picked!);
+    const at = ` at ${show12(clock())}`, town = label(picked!);
     const born = (w: Words) => w.t(`Born ${new Date(`${date}T00:00:00Z`).toLocaleDateString(w.locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}${at}, ${town}`);
     current = { report: data, name, born, wording: {}, sky };
     words = ENGLISH; noted = ""; language.reset(); $("language").hidden = !hasMarathi(data);
@@ -222,11 +220,9 @@ pdf.addEventListener("click", async () => {
   if (!current) return;
   pdf.disabled = true; pdf.textContent = words.t("Making the PDF…");
   try {
-    const { makePdf } = await import("./astrology-pdf");
-    const { bytes, nameLeftOut } = await makePdf({ ...current, words, born: current.born(words) });
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" })), a = document.createElement("a");
-    a.href = url; a.download = "astrology-report.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const { savePdf } = await import("./astrology-pdf");
+    const nameLeftOut = await savePdf({ ...current, words, born: current.born(words) });
     if (nameLeftOut) note("The PDF can't print your name in that script, so it was left out.");
   } catch { note("The PDF couldn't be made. Please try again."); }
-  finally { pdf.disabled = false; pdf.textContent = words.t("Download PDF"); }
+  finally { pdf.disabled = false; pdf.textContent = words.t("Download report"); }
 });

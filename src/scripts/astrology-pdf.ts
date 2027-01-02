@@ -23,7 +23,7 @@ export async function makePdf({ report, name, born, wording, words = ENGLISH }: 
     if (points.length) ((!marathi && wording[id]) || points.map((p) => say(p, words))).forEach((s) => text(s, 10.5, false, "ink", 2, true)); else text(t("This part needs a birth time."));
     notes.forEach((n) => text(n, 9, false, "grey"));
   };
-  const nameOk = paper.clean(name) === name, title = t(nameOk ? `${name}'s astrology report` : "Your astrology report");
+  const nameOk = !!name && paper.clean(name) === name, title = t(nameOk ? `${name}'s astrology report` : "Your astrology report");
   text(title, 22, true);
   text(born, 10.5, false, "grey");
   text(t("For guidance and entertainment. This is not medical, legal or financial advice."), 9, false, "grey");
@@ -61,5 +61,14 @@ export async function makePdf({ report, name, born, wording, words = ENGLISH }: 
   head(t("Life report"), 16);
   life.forEach((s) => part(s.id, t(s.title), s.points, [...tipLine(s.tip, words), ...(s.note ? [t(s.note)] : [])]));
   paper.feet((n, of) => `adityabal.com/astrology    ${t(`Page ${n} of ${of}`)}`, M);
-  return { bytes: await paper.save("Astrology report", words.lang), nameLeftOut: !nameOk };
+  return { bytes: await paper.save("Astrology report", words.lang), nameLeftOut: !!name && !nameOk };
+}
+
+/** Makes the PDF and hands it to the browser as a download. Returns whether the name had to be left out. */
+export async function savePdf(input: Parameters<typeof makePdf>[0]) {
+  const { bytes, nameLeftOut } = await makePdf(input);
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" })), a = document.createElement("a");
+  a.href = url; a.download = "astrology-report.pdf"; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return nameLeftOut;
 }

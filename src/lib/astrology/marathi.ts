@@ -33,7 +33,7 @@ const TEXT: Record<string, string> = {
   "Your reading is ready. AI is now smoothing the wording…": "तुमचा अहवाल तयार आहे.", "AI worded parts of this reading from checked rules.": "",
   "The PDF can't print your name in that script, so it was left out.": "",
   "Your kundali": "तुमची कुंडली", "Open my birth chart": "माझी जन्मकुंडली उघडा",
-  "See my chart in 3D": "माझी कुंडली थ्रीडीमध्ये पाहा", "Download PDF": "PDF डाउनलोड करा", "Making the PDF…": "PDF तयार होत आहे…", "The PDF couldn't be made. Please try again.": "PDF तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "See my chart in 3D": "माझी कुंडली थ्रीडीमध्ये पाहा", "Download report": "अहवाल डाउनलोड करा", "Making the PDF…": "PDF तयार होत आहे…", "The PDF couldn't be made. Please try again.": "PDF तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
   "Change the details": "माहिती बदला", "How I built this": "हे कसे बनवले (इंग्रजीत)", "Your astrology report": "तुमचा ज्योतिष अहवाल",
 };
 

@@ -2,6 +2,7 @@
 import { ageOn, bodiesAt, dashaOn, dateAt, daysToNinety, kundli, NAKSHATRAS, SIGNS, type Birth, type Body, type Kundli, type Planet } from "../astro/sky.ts";
 import { houses, planets, signs, t } from "../content/en.ts";
 import { createScene, type Mode, type OffScreen, type Scene } from "../scene/scene.ts";
+import { show12 } from "../../scripts/birth-time.ts";
 import { label, setUpForm, type Entered } from "./form.ts";
 import { collect } from "./handoff.ts";
 import { alreadyPassed, checkHuman, forgetPass } from "./human.ts";
@@ -125,6 +126,8 @@ function onScroll() {
   setReading(y > stage.clientHeight * 0.35);
   markPlace();
 }
+// A visitor who moves the page while the report loads is no longer taken to the part they asked for.
+for (const moved of ["wheel", "touchmove"]) addEventListener(moved, () => { wanted = null; }, { passive: true });
 function goTo(page: Page) {
   if (mode !== "kundli") show("kundli");
   if (report === "none") void loadReport();
@@ -153,25 +156,38 @@ async function loadReport() {
   } catch { problem = t.reports.offline; }
   if (turn !== asked) return;
   report = problem ? "none" : "ready";
-  status.textContent = problem; retry.hidden = !problem; $("k3-read-note").hidden = !!problem;
+  status.textContent = problem; retry.hidden = !problem; $("k3-read-note").hidden = $("k3-download-end").hidden = !!problem;
   for (const k of PAGES) section(k).hidden = !!problem;
-  if (!problem && wanted && reading) { const page = wanted; wanted = null; goTo(page); }
+  if (!problem && wanted) { const page = wanted; wanted = null; goTo(page); }
 }
 let shown: Report | null = null;
 const readNote = $("k3-read-note"), said = [...PAGES.map((k) => $(`k3-h-${k}`)), readNote].map((node) => ({ node, en: node.textContent!.trim() }));
+let inWords: Words = ENGLISH, bornLine: (w: Words) => string = () => "";
 function drawReport(w: Words) {
   if (!shown) return;
+  inWords = w; $("k3-download-status").textContent = "";
+  downloads.forEach((b) => { b.textContent = w.t("Download report"); b.lang = w.lang; });
   renderReport(shown, {}, pages, w);
   said.forEach(({ node, en }) => { node.textContent = w.t(en); node.lang = w.lang; });
   Object.values(pages).forEach((p: HTMLElement) => { p.lang = w.lang; });
 }
 const language = languageButtons(reader, drawReport);
 const offerLanguages = (yes: boolean) => reader.querySelectorAll<HTMLElement>(".language").forEach((box) => { box.hidden = !yes; });
+const downloads = [...document.querySelectorAll<HTMLButtonElement>(".k3-download")];
+async function download() {
+  if (!shown) return;
+  const w = inWords, say = (text: string) => downloads.forEach((b) => { b.textContent = w.t(text); });
+  downloads.forEach((b) => { b.disabled = true; }); say("Making the PDF…"); $("k3-download-status").textContent = "";
+  try { await (await import("../../scripts/astrology-pdf.ts")).savePdf({ report: shown, name: "", born: bornLine(w), wording: {}, words: w }); }
+  catch { $("k3-download-status").textContent = w.t("The PDF couldn't be made. Please try again."); }
+  finally { downloads.forEach((b) => { b.disabled = false; b.textContent = inWords.t("Download report"); }); }
+}
+downloads.forEach((b) => b.addEventListener("click", () => void download()));
 function clearReport() {
   asked++; shown = null; offerLanguages(false); recheck?.abort(); report = "none"; wanted = null;
   for (const k of PAGES) section(k).hidden = true;
   Object.values(pages).forEach((p: HTMLElement) => p.replaceChildren());
-  $("k3-read-status").textContent = ""; $("k3-read-retry").hidden = $("k3-read-note").hidden = true;
+  $("k3-read-status").textContent = ""; $("k3-download-status").textContent = ""; $("k3-read-retry").hidden = $("k3-read-note").hidden = $("k3-download-end").hidden = true;
 }
 
 // ── Views ───────────────────────────────────────────────────────────────────
@@ -272,8 +288,9 @@ export async function run() {
 
   const openOwn = ({ birth, place, clock }: Entered) => {
     begin();
+    bornLine = (w) => w.t(`Born ${birth.utc.toLocaleDateString(w.locale, { day: "numeric", month: "long", year: "numeric", timeZone: birth.zone })}${clock ? ` at ${show12(clock)}` : ""}, ${place}`);
     const date = birth.utc.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: birth.zone });
-    open(birth, t.yours, t.bornIn(`${date}, ${clock ?? t.noTime}`, place));
+    open(birth, t.yours, t.bornIn(`${date}, ${clock ? show12(clock) : t.noTime}`, place));
   };
   const fill = setUpForm(openOwn), brought = collect();
   if (brought && (await alreadyPassed())) {
