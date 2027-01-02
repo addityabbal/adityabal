@@ -111,7 +111,6 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
           <label for="k3-time">{f.time}</label>
           <BirthTime id="k3-time" error="k3-time-error" />
           <p class="k3-error" id="k3-time-error" hidden></p>
-          <label class="k3-check"><input id="k3-unknown" type="checkbox" /> {f.unknown}</label>
         </div>
         <div class="k3-field">
           <label for="k3-place">{f.place}</label>
@@ -154,7 +153,9 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
         <button type="button" class="k3-link" id="k3-read-retry" data-cta="kundli3d.read_retry" hidden>{t.reports.retry}</button>
         {(["today", "life", "chart"] as const).map((k) => <section data-page={k} tabindex="-1" aria-labelledby={`k3-h-${k}`} hidden><div class="k3-head"><h2 id={`k3-h-${k}`}>{t.reports[k]}</h2><div class="styles language" role="group" aria-label="Report language" hidden>
           <button type="button" data-lang="en" aria-pressed="true" data-cta="kundli3d.lang_en">English</button><button type="button" data-lang="mr" lang="mr" aria-pressed="false" data-cta="kundli3d.lang_mr">मराठी</button>
-        </div></div><div id={`k3-read-${k}`}></div></section>)}
+        </div><button type="button" class="cta k3-download" data-cta="kundli3d.download">Download report</button></div><div id={`k3-read-${k}`}></div></section>)}
+        <button type="button" class="cta k3-download" id="k3-download-end" data-cta="kundli3d.download_end" hidden>Download report</button>
+        <p id="k3-download-status" role="status"></p>
         <p class="hint" id="k3-read-note" hidden>{t.reports.note}</p>
       </div>
     </div>
@@ -251,6 +252,10 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   #k3-read .styles [aria-pressed="true"] { background: #f7f7fa; color: #000; }
   .k3-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
   #k3-read .language { margin: 0; }
+  #k3-read .k3-download { background: #2997ff; }
+  #k3-read .k3-download:disabled { opacity: 0.55; cursor: progress; }
+  #k3-download-end:not([hidden]) { display: flex; width: fit-content; margin: var(--space-5) auto 0; }
+  #k3-download-status:not(:empty) { margin-top: var(--space-3); text-align: center; }
   #k3-read .language[hidden] { display: none; }
   #k3-read :lang(mr) { line-height: 1.7; letter-spacing: 0; }
   #k3-read .key { max-width: 27rem; margin-inline: auto; }
@@ -312,11 +317,9 @@ Astro.response.headers.set("referrer-policy", "strict-origin-when-cross-origin")
   #k3-birth { display: grid; gap: var(--space-4); }
   .k3-field { position: relative; display: grid; gap: var(--space-2); }
   .k3-field > label { font-weight: var(--fw-medium); }
-  .k3-field input:not([type="checkbox"]), .k3-field select { width: 100%; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border: 1px solid var(--text-2); border-radius: var(--radius-s); background: #000; color: var(--text); font: inherit; font-size: 1rem; }
+  .k3-field input, .k3-field select { width: 100%; min-width: 0; min-height: 3rem; padding: 0 var(--space-4); border: 1px solid var(--text-2); border-radius: var(--radius-s); background: #000; color: var(--text); font: inherit; font-size: 1rem; }
   .k3-field input:disabled { opacity: 0.45; }
   .k3-field [aria-invalid="true"] { outline: 2px solid var(--bad); }
-  .k3-field .k3-check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 400; }
-  .k3-check input { width: 1.2rem; height: 1.2rem; }
   .k3-error { color: var(--bad); }
   #k3-places { position: absolute; z-index: 5; top: 5rem; left: 0; right: 0; max-height: 13rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); background: #000; }
   #k3-places li { padding: var(--space-3) var(--space-4); cursor: pointer; }
